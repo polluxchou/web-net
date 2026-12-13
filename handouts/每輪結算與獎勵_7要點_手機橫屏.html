@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>每一輪怎麼結算 · 7 要點</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=block" rel="stylesheet">
+<style>
+/* 手機橫屏講稿：每頁 1125×520 px（= 843.75×390 pt，約 19.5:9） */
+@page { size: 1125px 520px; margin: 0; }
+:root {
+  --blue: #257DE0; --blue-soft: #ADCBF4; --blue-field: #E9F1FC; --blue-ink: #135BB0;
+  --orange: #F47130; --orange-field: #FEEDE4; --orange-ink: #B44A12;
+  --ground: #F9F9F9; --card: #FFFFFF; --line: #EBEBEB; --ink: #191919; --muted: #5E5E5E;
+  --font: "Schibsted Grotesk", "PingFang TC", "Noto Sans TC", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: var(--font); color: var(--ink); background: var(--ground); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.num { font-variant-numeric: normal; }
+
+.page { width: 1125px; height: 520px; overflow: hidden; position: relative; background: var(--ground);
+  padding: 32px 56px 0; display: grid; grid-template-rows: auto 1fr auto; break-after: page; }
+.page:last-child { break-after: auto; }
+
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; }
+.top .idx { color: var(--blue-ink); letter-spacing: 0.02em; }
+.top .brand { letter-spacing: -0.04em; font-size: 20px; }
+
+.main { padding-top: 14px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; }
+h2 { margin: 0; text-wrap: balance; font-size: 48px; line-height: 1.18; font-weight: 800; letter-spacing: -0.02em; }
+h2 em { font-style: normal; color: var(--blue); }
+
+.stats { display: grid; gap: 10px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 24px 12px; }
+.stat b { display: block; font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: var(--blue); }
+.stat span { display: block; margin-top: 4px; font-size: 20px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+.stat.o b { color: var(--orange-ink); }
+.stats.two .stat { padding: 22px 26px; }
+.stats.two .stat b { font-size: 56px; }
+
+.src { border-top: 1px solid var(--line); margin-top: 18px; padding: 12px 0 18px; font-size: 15px; line-height: 1.35; color: var(--muted); }
+.src::before { content: "來源　"; font-weight: 800; color: var(--ink); }
+
+/* 封面 */
+.cover { background: var(--blue-field); }
+.cover .main { grid-template-columns: 1fr 1fr; }
+.cover h1 { margin: 0; font-size: 76px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.cover .sub { margin-top: 18px; font-size: 26px; font-weight: 600; color: var(--blue-ink); }
+.toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; counter-reset: t; }
+.toc li { counter-increment: t; display: grid; grid-template-columns: 38px 1fr; font-size: 20px; line-height: 1.3; font-weight: 600; }
+.toc li::before { content: counter(t, decimal-leading-zero); font-weight: 800; color: var(--orange-ink); }
+.cover .src::before { content: none; }
+.cover .src { border-top-color: var(--blue-soft); }
+
+/* 證據缺口頁 */
+.dark { background: var(--ink); color: #fff; }
+.dark .top .idx { color: #FCC8AF; }
+.dark h2 em { color: #FCC8AF; }
+.dark .stat { background: #262626; border-color: #333; }
+.dark .stat b { color: #fff; }
+.dark .stat span { color: #D6D6D6; }
+.dark .stat.o b { color: #FCC8AF; }
+.dark .src { border-top-color: #333; color: #BDBDBD; }
+.dark .src::before { color: #fff; }
+h2.gap { font-size: 46px; }
+.kicker { margin-top: 18px; font-size: 22px; line-height: 1.4; font-weight: 600; color: #D6D6D6; }
+.stats .cap { font-size: 18px; font-weight: 800; color: #FCC8AF; margin-bottom: -2px; }
+</style>
+</head>
+<body>
+
+<!-- 封面 -->
+<section class="page cover">
+  <div class="top"><span class="idx">2026-12</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <div>
+      <h1>每一輪<br>怎麼結算</h1>
+      <p class="sub">規則、裁判與獎勵 · 7 個要點</p>
+    </div>
+    <ol class="toc">
+      <li>一輪分兩段打分</li>
+      <li>選片分：對隱藏的標準答案</li>
+      <li>執行分：只看比例，不看播放</li>
+      <li>多位驗證者取共識，偏離的截掉</li>
+      <li>鏈上排放按 18 / 41 / 41 分</li>
+      <li>沒有真實結算的那份燒掉</li>
+      <li>外部收入另算，發佈者拿大頭</li>
+    </ol>
+  </div>
+  <p class="src">取自《Viraloom 切片挑戰子網設計》與三份調研報告，數字為冷啟動期預設值</p>
+</section>
+
+<!-- 1 -->
+<section class="page">
+  <div class="top"><span class="idx">01 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <h2>一輪分兩段打分：先比<em>挑得準</em>，<br>再比<em>發得好</em></h2>
+    <div class="stats">
+      <div class="stat"><b class="num">先承諾，後揭曉</b><span>礦工截止前只上鏈雜湊，誰也抄不到誰</span></div>
+      <div class="stat"><b class="num">截止後幾小時</b><span>第一段：選片分，評聚合礦工</span></div>
+      <div class="stat o"><b class="num">觀察窗口結束</b><span>第二段：執行分，評發佈者，然後結算</span></div>
+    </div>
+  </div>
+  <p class="src">設計文件第 6、9 節；後台示例的觀察窗口為 72 小時，正式長度留給實作決定</p>
+</section>
+
+<!-- 2 -->
+<section class="page">
+  <div class="top"><span class="idx">02 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <h2>選片分：<br>拿切片對<em>藏起來的</em><br>標準答案</h2>
+    <div class="stats">
+      <div class="stat"><b class="num">截止後才公開</b><span>金標準開賽只上鏈雜湊，切片鎖定後才交給驗證者</span></div>
+      <div class="stat o"><b class="num">抽 10% 重跑</b><span>同模型、同提示詞重跑，重疊太低就扣分</span></div>
+      <div class="stat"><b class="num">15 / 30 / 60 秒</b><span>只收三檔，開頭 3 秒要有高點，不得斷章取義</span></div>
+    </div>
+  </div>
+  <p class="src">設計文件第 6、12 節；金標準冷啟動用 Mr. HiSum（NeurIPS 2023）加自標集，之後改用前幾輪實測表現</p>
+</section>
+
+<!-- 3 -->
+<section class="page">
+  <div class="top"><span class="idx">03 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <h2>執行分只看<em>比例</em>，<br>播放量只用來抓刷量</h2>
+    <div class="stats">
+      <div class="stat"><b class="num">50 / 20 / 30</b><span>完播率、留言率、分享收藏率的權重</span></div>
+      <div class="stat"><b class="num">對自己比</b><span>每項都和發佈者自己帳號的基線比，小號不吃虧</span></div>
+      <div class="stat o"><b class="num">整輪作廢</b><span>播放暴增、完播沒跟上：剔除，該輪執行分歸零</span></div>
+    </div>
+  </div>
+  <p class="src">設計文件第 6、9 節；發佈帳號另有最低帳齡和粉絲門檻，防開小號</p>
+</section>
+
+<!-- 4 -->
+<section class="page">
+  <div class="top"><span class="idx">04 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <h2>幾位驗證者各打各的，<br><em>偏離共識</em>的部分被截掉</h2>
+    <div class="stats">
+      <div class="stat"><b class="num">68 / 71 / 100 → 71</b><span>有人亂給滿分，共識只取多數支持的分數</span></div>
+      <div class="stat"><b class="num">κ = 0.5</b><span>Yuma 共識按質押加權，超出半數支持的部分截斷</span></div>
+      <div class="stat o"><b class="num">打分也要承諾</b><span>驗證者的權重同樣先承諾後揭曉，偏離者收益下降</span></div>
+    </div>
+  </div>
+  <p class="src">《Chutes 靠補貼贏下 Bittensor 排放戰》引 Bittensor 協議文件；設計文件第 9 節；示例分數取自官網互動圖</p>
+</section>
+
+<!-- 5 -->
+<section class="page">
+  <div class="top"><span class="idx">05 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <h2>每輪排放按<br><em style="white-space:nowrap">18 / 41 / 41</em> 分，<br>礦工那份按成績分</h2>
+    <div class="stats">
+      <div class="stat"><b class="num">18% · 41% · 41%</b><span>子網主（金庫）· 驗證者與質押者 · 礦工池</span></div>
+      <div class="stat"><b class="num">0.4 選片 + 0.6 執行</b><span>礦工成績，跨輪平滑後設權重，按比例分礦工池</span></div>
+      <div class="stat o"><b class="num">分數逐條公開</b><span>驗證者簽名公佈每條切片的分數，發佈者能對帳、能換工會</span></div>
+    </div>
+  </div>
+  <p class="src">設計文件第 5、7、11、12 節；18/41/41 為 Bittensor 鏈上預設分潤，權重 0.4/0.6 為建議初始值</p>
+</section>
+
+<!-- 6 -->
+<section class="page dark">
+  <div class="top"><span class="idx">06 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <div>
+      <h2 class="gap">只有<em>真實結算</em>的帖子<br>才發錢，其餘燒掉</h2>
+      <p class="kicker">暫定規則，正式定義待 pollux 確認</p>
+    </div>
+    <div class="stats">
+      <p class="cap">礦工分到的 alpha，平均攤到每條帖子</p>
+      <div class="stat"><b class="num">三個條件</b><span>過審、結算播放 ≥ 2,000、不是刷量</span></div>
+      <div class="stat o"><b class="num">整份燒掉</b><span>不達標的帖子，那一份 alpha 直接銷毀</span></div>
+      <div class="stat"><b class="num">20% · 80%</b><span>可發放部分：礦工服務費 · 按執行分轉給發佈者</span></div>
+    </div>
+  </div>
+  <p class="src">設計文件第 7 節；服務費 20% 為暫定設定，比例須公開</p>
+</section>
+
+<!-- 7 -->
+<section class="page">
+  <div class="top"><span class="idx">07 / 07</span><span class="brand">Viraloom</span></div>
+  <div class="main">
+    <h2>外部收入<em>另算</em>：<br>每 $100<br>發佈者拿 <em>$67.5</em></h2>
+    <div class="stats">
+      <div class="stat"><b class="num">播放 × $1 ÷ 1000</b><span>毛收入；外部任務市場先抽 10%</span></div>
+      <div class="stat"><b class="num">75 / 10 / 15</b><span>其餘 90%：發佈者 · 驗證者 · 金庫</span></div>
+      <div class="stat o"><b class="num">5 萬播放 → $33.75</b><span>一條爆款，發佈者到手；毛收入 $50</span></div>
+    </div>
+  </div>
+  <p class="src">設計文件第 7 節，金庫 15% 為冷啟動期，穩定期降到 5–8%；CPM 約 $1、市場抽 10% 參照 Content Rewards 與抖音星圖投稿任務，見《切片內容生態產品調研》</p>
+</section>
+
+</body>
+</html>
