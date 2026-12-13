@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://www.google.com">
 <title>Viraloom 後台</title>
 <meta name="claude:search" content="Viraloom 影片切片挑戰子網的營運後台：左側欄導航，切片分析頁先上傳影片或選挑戰檔案包影片，看約 10 秒的上傳與分析進度後才顯示模型分析時間軸、候選切片表和挑戰六個階段；礦工看板有選擇分發、72 小時效果追蹤、獎勵結算和礦工與模型排行。可切換聚合礦工或子網主營運身份，表格可篩選。像一個 SaaS 管理後台或礦池控制台。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -302,6 +303,13 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 .stage{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .stage video{width:100%;height:100%;object-fit:contain;display:block}
 .stage .scan{position:absolute;top:0;bottom:0;width:3px;background:var(--orange);box-shadow:0 0 18px 6px rgb(244 113 48/.55);left:0}
+/* 挑戰檔案包：用 YouTube 官方嵌入當背景（不下載、不轉存原片） */
+.stage .yt-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
+.stage .yt-bg iframe{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;opacity:0;transition:opacity .6s ease}
+.stage .yt-bg.on iframe{opacity:1}
+.stage .yt-bg:not(.on) .yt-src{display:none}
+.run .stage .yt-bg.on~.shade{background:linear-gradient(180deg,rgb(0 0 0/0) 45%,rgb(0 0 0/.55))}
+.stage .yt-src{position:absolute;right:12px;top:12px;z-index:4;padding:3px 10px;border-radius:999px;background:rgb(0 0 0/.55);color:#fff;font-size:12px;font-weight:600}
 .stage .eq{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:flex-end;gap:3px;height:36px}
 .stage .eq i{flex:1;background:var(--blue-soft);border-radius:2px;height:20%}
 .up-name{font-weight:800;font-size:17px;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -375,6 +383,41 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 .cold ol{display:flex;flex-wrap:wrap;gap:6px 18px;padding-left:1.2em;font-size:14px;color:var(--muted)}
 .cold ol li.on{color:var(--ink);font-weight:600}
 @media(max-width:600px){.task{grid-template-columns:56px minmax(0,1fr)}.task .btn{grid-column:1/-1;width:100%}.fit{width:50px;height:50px;font-size:18px}.mode-row .sp{margin-left:0}}
+
+/* 行業：為什麼做切片 */
+.cs-two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.cs-two .card h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.cs-two .big{font-size:clamp(26px,2vw + 12px,36px);font-weight:800;letter-spacing:-.04em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.cs-two ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.cs-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.cs{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cs-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cs h3{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.cs dl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 10px;font-size:14px}
+.cs dt{color:var(--muted)}
+.cs-num{background:var(--ground);border-radius:12px;padding:10px 12px}
+.cs-num b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cs-num span{font-size:13px;color:var(--muted)}
+.cs-src{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.cs-src a{color:var(--blue-ink);min-height:28px;display:inline-flex;align-items:center}
+.cr-a{background:var(--blue-field);color:var(--blue-ink)}
+.cr-b{background:#E6F4EC;color:#1D6B43}
+.cr-c{background:var(--ground);color:var(--muted);border:1px solid var(--line)}
+.cr-d{background:var(--orange-field);color:var(--orange-ink)}
+.cr-e{background:transparent;color:var(--orange-ink);border:1px dashed var(--orange)}
+.cs-legend{margin-top:14px;line-height:2}
+.gap-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.gap-list div{border-left:3px solid var(--orange);padding:2px 0 2px 12px}
+.gap-list b{display:block;margin-bottom:4px}
+.gap-list p{font-size:14px;color:var(--muted)}
+.map{display:grid;gap:10px}
+.map-r{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.3fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.map-r .ar{color:var(--blue);font-weight:800;text-align:center}
+.map-r b{display:block}
+.map-r span{font-size:14px;color:var(--muted)}
+.cs-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cs-cta .btn{text-decoration:none}
+@media(max-width:600px){.map-r{grid-template-columns:minmax(0,1fr)}.map-r .ar{display:none}.cs-cta .btn{flex:1 1 100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -390,6 +433,8 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <nav class="nav" aria-label="主選單">
     <div data-grp="pub"><h2>發佈者</h2>
       <a href="#pub-tasks" data-v="pub-tasks"><i></i>推薦任務</a></div>
+    <div data-grp="miner"><h2>行業</h2>
+      <a href="#cases" data-v="cases"><i></i>為什麼做切片</a></div>
     <div data-grp="miner"><h2>切片分析</h2>
       <a href="#analysis" data-v="analysis"><i></i>挑戰與候選切片</a></div>
     <div data-grp="miner"><h2>礦工看板</h2>
@@ -435,6 +480,22 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <div class="card" id="pubLocked" hidden></div>
 </section>
 
+<!-- 行業：為什麼做切片 -->
+<section class="view" id="v-cases" aria-labelledby="h-cases" hidden>
+  <div class="head"><div><h1 id="h-cases">為什麼做切片</h1>
+    <p>推薦流按單條內容打分。一場兩小時的直播、一集三小時的播客，在推薦流裡只有一次冷啟動，下播窗口就關了；切成 20 條，就是 20 次獨立測試，每一條都能在下播後繼續吃推薦流。中國和海外都是這套機制，差別在變現：中國把切片做成直播電商的分銷網路，海外則是按播放付錢買切片。</p></div></div>
+  <div class="kpis" id="csKpis"></div>
+  <div class="cs-two" id="csTwo"></div>
+  <div class="card">
+    <div class="card-h"><h2>行業案例</h2><span class="sub">每張卡的數字照抄調研報告，附可信度和原文連結</span></div>
+    <div class="filters"><div class="segs" id="csSeg" role="group" aria-label="地區"><button data-r="all" aria-pressed="true">全部</button><button data-r="cn">中國內地</button><button data-r="os">海外</button></div><span class="count" id="csCount"></span></div>
+    <div class="cs-grid" id="csGrid"></div>
+    <p class="sub cs-legend">可信度：<span class="tag cr-a">一手／官方</span> <span class="tag cr-b">獨立</span> <span class="tag cr-c">二手</span> <span class="tag cr-d">自述／廠商</span> <span class="tag cr-e">未證實</span></p>
+  </div>
+  <div class="card" id="csGap"></div>
+  <div class="card cs-bridge" id="csBridge"></div>
+</section>
+
 <!-- 切片分析 -->
 <section class="view" id="v-analysis" aria-labelledby="h-analysis">
   <div class="head">
@@ -451,7 +512,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
       <p class="note">支援 mp4、mov、webm、mp3、m4a 等格式，分析約 10 秒。</p>
     </div>
     <div id="upRun" class="run" hidden>
-      <div class="stage" id="upStage"><video id="upVid" playsinline loop preload="auto"></video><span class="stage-t" id="upStageT" hidden></span><span class="shade"></span><span class="scan" id="upScan"></span><span class="tcode num" id="upTime"></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="stage" id="upStage"><video id="upVid" playsinline loop preload="auto"></video><div class="yt-bg" id="upYT" hidden></div><span class="stage-t" id="upStageT" hidden></span><span class="shade"></span><span class="scan" id="upScan"></span><span class="tcode num" id="upTime"></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="run-panel">
         <p class="up-name" id="upName"></p>
         <div class="prog" role="progressbar" aria-label="分析進度" aria-valuemin="0" aria-valuemax="100" id="upProg"><i id="upBar"></i></div>
@@ -1023,7 +1084,21 @@ function audioGraph(){
   try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();const src=AC.createMediaElementSource($('upVid'));AN=AC.createAnalyser();AN.fftSize=64;AN.smoothingTimeConstant=.7;GAIN=AC.createGain();src.connect(AN);AN.connect(GAIN);GAIN.connect(AC.destination);}
     if(AC.state==='suspended')AC.resume().catch(()=>{});return true;}catch(e){return false;}
 }
-const setMute=m=>{const v=$('upVid');if(!m)audioGraph();v.muted=m;$('upMute').textContent=m?'開聲音':'靜音';$('upMute').dataset.m=m?'1':'';if(!m){const pr=v.play();if(pr)pr.catch(()=>{});}};
+const YT={musk:'JN3KPFbWCy8',gibson:'F3Jd9GI6XqE'},YTNAME={musk:'#400',gibson:'#426'};
+function showYT(id){const y=YT[id],box=$('upYT');if(!y)return false;
+  const old=box.querySelector('iframe');if(old&&old.dataset.yt===y){box.hidden=false;if(box.classList.contains('on'))$('upStageT').hidden=true;return true;}
+  box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?start=1800&end=2400&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="Lex Fridman Podcast ${YTNAME[id]}（YouTube 嵌入）" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" data-yt="${y}"></iframe><span class="yt-src">畫面：Lex Fridman Podcast ${YTNAME[id]} · YouTube 嵌入</span>`;
+  box.hidden=false;box.classList.remove('on');
+  const fr=box.querySelector('iframe');fr.addEventListener('load',()=>fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*'));return true;}
+// 影片真的開始播才淡入並收起標題；載不到就維持原本的標題底圖
+addEventListener('message',e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;let d;try{d=JSON.parse(e.data);}catch(x){return;}
+  const box=$('upYT'),fr=box.querySelector('iframe');if(!fr||e.source!==fr.contentWindow)return;
+  if(d.info&&d.info.playerState===1&&!box.classList.contains('on')){box.classList.add('on');$('upStageT').hidden=true;ytCmd('unloadModule',['captions']);}});
+function hideYT(){const box=$('upYT');box.innerHTML='';box.hidden=true;box.classList.remove('on');}
+const ytCmd=(f,a=[])=>{const fr=$('upYT').querySelector('iframe');if(fr)fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a}),'*');};
+const ytOnly=()=>!$('upYT').hidden&&!$('upVid').getAttribute('src');
+const setMute=m=>{if(ytOnly()){ytCmd(m?'mute':'unMute');if(!m)ytCmd('playVideo');$('upMute').textContent=m?'開聲音':'靜音';$('upMute').dataset.m=m?'1':'';return;}
+  const v=$('upVid');if(!m)audioGraph();v.muted=m;$('upMute').textContent=m?'開聲音':'靜音';$('upMute').dataset.m=m?'1':'';if(!m){const pr=v.play();if(pr)pr.catch(()=>{});}};
 // 影片：靜音自動播放當背景，按鈕開聲音；音訊：直接試著出聲，被擋就顯示播放鈕
 function playStage(kind){
   const vid=$('upVid');$('upSound').hidden=true;$('upMute').hidden=false;
@@ -1049,12 +1124,14 @@ function startUpload(file){
     finish:()=>{if(sample){S.done.add(sample);MEDIA[sample]={url,kind,name:file.name,off:dur>900?1800:0};return sample;}
       const v=genAnalysis(file,dec?.dur||dur,url,dec?.rms);v.kind=kind;UP.push(v);return v.id;}});
   playStage(kind);
+  if(sample&&isA)showYT(sample);
 }
 function startSample(id){
   const v=V.find(v=>v.id===id);if(!v)return;
   $('upVid').removeAttribute('src');
   runJob({name:`${vname(v)}（挑戰 #12 檔案包）`,size:Math.round(v.duration*0.3*1048576),url:null,first:'讀取檔案包',log0:'從挑戰 #12 的影片檔案包讀取 30:00–40:00 片段',words:()=>v.words,
     finish:()=>{S.done.add(id);return id;}});
+  if(showYT(id)){$('upMute').hidden=false;$('upMute').textContent='開聲音';$('upMute').dataset.m='1';}
 }
 function runJob(job){
   cancelUpload();
@@ -1086,7 +1163,7 @@ function runJob(job){
   };
   upJob={raf:requestAnimationFrame(tick),url:job.url};
 }
-function stopStage(){$('upTime').textContent='';const v=$('upVid');try{v.pause();}catch(e){}v.removeAttribute('src');v.load();
+function stopStage(){hideYT();$('upTime').textContent='';const v=$('upVid');try{v.pause();}catch(e){}v.removeAttribute('src');v.load();
   $('upStage').classList.remove('running','live');document.querySelectorAll('#upStage .eq i').forEach(b=>b.style.height='');$('upMute').hidden=$('upSound').hidden=true;}
 function finishJob(job){
   upJob=null;const id=job.finish();stopStage();
@@ -1101,6 +1178,9 @@ function cancelUpload(){if(!upJob)return;cancelAnimationFrame(upJob.raf);if(upJo
 function showErr(m){const n=$('upDrop').querySelector('.note');n.textContent=m;n.style.color='var(--orange-ink)';}
 $('upFile').addEventListener('change',e=>startUpload(e.target.files[0]));
 $('samples').addEventListener('click',e=>{const b=e.target.closest('[data-sample]');if(b)startSample(b.dataset.sample);});
+// 滑過或按下示例按鈕就先載入 YouTube 播放器，點下去時畫面已經在播
+const warmYT=e=>{const b=e.target.closest&&e.target.closest('[data-sample]');if(b&&!upJob)showYT(b.dataset.sample);};
+['pointerover','focusin','touchstart'].forEach(t=>$('samples').addEventListener(t,warmYT,{passive:true}));
 $('upCancel').addEventListener('click',()=>{cancelUpload();$('upLog').textContent='已取消';});
 $('upMute').addEventListener('click',()=>setMute(!$('upMute').dataset.m));
 $('upSound').addEventListener('click',()=>playStage('audio'));
@@ -1109,6 +1189,57 @@ const dz=$('upDrop');
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over');}));
 dz.addEventListener('drop',e=>startUpload(e.dataTransfer.files[0]));
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+
+// ---------- 行業：為什麼做切片 ----------
+S.cr='all';
+const CR={'一手':'cr-a','官方':'cr-a','獨立':'cr-b','二手':'cr-c','自述':'cr-d','廠商':'cr-d','當事方':'cr-d','未證實':'cr-e'};
+const crTag=t=>`<span class="tag ${CR[t.split(/[，、／]/)[0]]||'cr-c'}">${t}</span>`;
+const CASES=[
+ {r:'cn',k:'平台',t:'抖音 · 直播回放自動切片與「內容分發號」',who:'抖音（字節系）；頭部電商達人授權第三方帳號',how:'2024-01 下旬上線「直播回放」，支援直播切片自動剪輯和發布；剪映、即創提供 AI 成片',earn:'官方把切片帳號定義為「內容分發號」：授權發布切片二創並掛同款商品分佣。平台限制每個 IP 的授權帳號數和切片銷售額',num:'>50%',numL:'頭部主播直播間來自推薦 feed 的流量；韋雪 >70%',cr:'獨立',crN:'媒體轉述業內說法，2025-03',src:[['騰訊新聞／字母榜 2024-02-08','https://news.qq.com/rain/a/20240208A04EBF00'],['界面 2025-03','https://m.jiemian.com/article/12461757.html']]},
+ {r:'cn',k:'創作者',t:'三隻羊（瘋狂小楊哥）· 眾小二授權切片號',who:'三隻羊網絡（2021 成立），2023-04 上線「眾小二」APP',how:'剪手完成課程考試、簽約綁定 MCN，24 小時內清空無關作品，只上架授權商品，稽查員扣信用分',earn:'掛車賣貨分佣：切片號 3、主播 7 起步，按業績階梯升到 5:5',num:'逾萬人',numL:'2022 年峰值累計授權（1.1 萬人次，人均約 1.7 萬元）；2026-02 簽約只剩 321 人',cr:'當事方',crN:'2022 數字為三隻羊披露；321 人為飛瓜，二手',src:[['騰訊新聞 2024-09-06','https://news.qq.com/rain/a/20240906A07R9T00'],['鈦媒體','https://www.tmtpost.com/6924632.html'],['北京商報 2026-02-03','https://www.bbtnews.com.cn/2026/0203/584127.shtml']]},
+ {r:'cn',k:'創作者',t:'韋雪 · 零門檻分批授權',who:'新晉帶貨主播韋雪',how:'2024-12 起免費、零門檻開放切片授權，每批只放幾百到一千個名額，排隊的有幾萬人',earn:'佣金率依品牌 10%–40%；收入高度集中在頭部切片號',num:'23 個',numL:'一個月切片帶貨破 10 萬元的帳號（144 個破 1 萬元）；操盤手估計真正賺錢的「不到 500 人」',cr:'二手',crN:'蟬媽媽數據經界面報道，含自述',src:[['界面 2025-03-13','https://www.jiemian.com/article/12461757.html']]},
+ {r:'cn',k:'長內容',t:'羅翔 · 民間切片反哺本體',who:'厚大法考的刑法課；B站民間 UP 主',how:'原片是約 40 分鐘的完整課程，真正擴散的是 1–10 分鐘的案例切片',earn:'切片帶來新受眾和個人 IP，觀眾多數不是法律從業者；對完整課程的轉化沒有公開數據',num:'2 天破百萬',numL:'2020-03-09 羅翔入駐 B站後的粉絲數；首支影片播放破 660 萬',cr:'獨立',crN:'2020',src:[['愛範兒','https://www.ifanr.com/1317987'],['南方都市報','https://m.mp.oeeee.com/a/BAAFRD000020200331294956.html']]},
+ {r:'cn',k:'平台',t:'視頻號 · 官方限量授權',who:'微信視頻號',how:'唯一公開說要做「官方授權並限量」的平台，只認在視頻號內發布的切片',earn:'用限量避免同質化；限量測試後是否全量上線查不到',num:'限量',numL:'約 2023 年的說法，後續狀態未知',cr:'二手',crN:'約 2023',src:[['新榜有賺','https://a.newrank.cn/trade/news/1311']]},
+ {r:'cn',k:'市集',t:'抖音星圖 · 短視頻投稿任務',who:'品牌方出預算，創作者投稿',how:'不是專門的切片任務，但機制和海外 CPM 市集幾乎一樣：只計自然播放，DOU+ 加熱不算',earn:'品牌以 CPM 出價為上限瓜分獎金池；計費 7 天、公示 3 天，每週四結算',num:'10%',numL:'平台服務費；品牌最低預算 1 萬元',cr:'一手',crN:'星圖幫助中心，文件更新於 2026-10-28',src:[['星圖幫助中心','https://www.xingtu.cn/help-center/demander/109131']]},
+ {r:'cn',k:'長內容',t:'抖音 × 愛奇藝 · 長視頻從維權到授權',who:'愛奇藝授權抖音創作者',how:'2021-04 七十三家影視機構聯合維權；2022-07 轉向授權長視頻做解說、混剪、拆條',earn:'抖音提供跳轉到愛奇藝看正片，切片被重新定義為受控的導流渠道；跳轉率雙方都沒公開',num:'2022-07',numL:'抖音與愛奇藝二創合作（常被誤記為 2023 年）',cr:'獨立',crN:'',src:[['澎湃','https://www.thepaper.cn/newsDetail_forward_19134745'],['中新網 2021-04','https://www.chinanews.com/sh/2021/04-19/9458351.shtml']]},
+ {r:'os',k:'創作者',t:'JRE Clips · 獨家期靠切片撐住 YouTube',who:'The Joe Rogan Experience 官方 Clips 頻道',how:'2020 年和 Spotify 簽獨家後，完整集只在 Spotify 播，切片繼續無限期上傳 YouTube',earn:'三年多獨家期維持了 YouTube 存在感；2024-02 取消獨家後完整集單集仍有 800 萬級觀看。切片對完整集的貢獻拆不出來',num:'446 萬 → 約 830 萬',numL:'JRE Clips 訂閱，2020 → 2026 年末；近 30 天新增已接近 0',cr:'廠商',crN:'2020 數字為 Tubefilter（獨立），2026 為第三方估算',src:[['Tubefilter 2020-05-19','https://www.tubefilter.com/2020/05/19/joe-rogan-experience-youtube-spotify-video-podcasts/'],['vidIQ','https://vidiq.com/youtube-stats/channel/@jreclips/']]},
+ {r:'os',k:'創作者',t:'The Diary of a CEO Clips · 話題實驗場',who:'Steven Bartlett 團隊自營',how:'放橫版縮短版，不是 Shorts；用來測試話題和標題',earn:'把流量和贊助留在自家；頭部播客把切片當獨立的分發和實驗產品',num:'約 270 萬',numL:'Clips 頻道訂閱',cr:'二手',crN:'訂閱數為第三方統計；做法來自團隊一手訪談',src:[['SponsorRadar','https://sponsorradar.com/channels/thediaryofaceoclips'],['Growing Viral 訪談','https://growingviral.beehiiv.com/p/grace-andrews-the-marketer-behind-steven-bartlett']]},
+ {r:'os',k:'創作者',t:'hololive · 切り抜き登録制',who:'hololive production；にじさんじ 2025-05 起事前登録改為義務',how:'2022 年起寫進指引：可收益化，說明欄開頭標原直播 URL，官方存檔公開前不得發切片',earn:'事務所不付錢，切片師自賺 YouTube 廣告費，事務所保留要求刪除的權力。有分潤的創作者支持切片，沒有分潤的收回授權',num:'過半',numL:'15–19 歲 VTuber 粉絲主要看切片（1,200 人調查，2024）',cr:'獨立',crN:'矢野經濟研究所；規範為官方',src:[['hololive 規範','https://hololivepro.com/en/terms'],['矢野經濟研究所','https://www.yano.co.jp/press-release/more/press_id/3733'],['GameBusiness.jp','https://www.gamebusiness.jp/article/2025/05/24/24313.html']]},
+ {r:'os',k:'平台',t:'Kick · 平台和主播花錢買切片',who:'Kick 平台；主播 N3on、Clavicular',how:'Kick Exclusive Clipping Program，在 Twitch／YouTube 橫式同播的主播會被移出計劃',earn:'把切片當成從 Twitch、TikTok 搶觀眾的獲客成本。N3on 5 週付 140 萬美元給 303 名切片手，每 10 萬播放 40–50 美元',num:'0.4–0.5 美元',numL:'N3on 付給切片手的 CPM；面向切片手的平台費率從未公開',cr:'二手',crN:'Tubefilter、BI 轉述；Kick「單月 30 億觀看」為未證實自述，不採用',src:[['Tubefilter 2026-04-29','https://www.tubefilter.com/2026/04/29/n3on-spending-millions-stream-clippers-tiktok-kick/amp/'],['Streams Charts','https://streamscharts.com/news/manufactured-virality-how-paid-clipping-networks-became-streamer-marketings-hidden-engine']]},
+ {r:'os',k:'市集',t:'Whop × Content Rewards · CPM 賞金市集',who:'品牌、創作者出預算；Whop 做支付和 KYC',how:'品牌發 brief 和自訂 CPM，可設單支最低入審、單支上限、30 天結算窗；觀看經平台 API 驗證並做 bot 評分',earn:'切片手按有效播放領錢，撮合方抽成 7%–10%（各來源說法不一）。Whop 已是西方切片經濟的結算層',num:'1.09 美元',numL:'CPM 中位數（2026-11）；Forbes 報每天付出逾 4 萬美元',cr:'自述',crN:'Content Rewards 自家指數',src:[['RipClip 2026-11-10','https://ripclip.org/whop-clipping-guide'],['Sacra','https://sacra.com/c/whop/']]},
+ {r:'os',k:'市集',t:'MrBeast · Vyro',who:'MrBeast 推出的切片市集（2025-10，邀請制）',how:'設 30 萬美元獎金池徵集《Beast Games》第二季切片；2026-12-09 入金、KYC、付款移到 Whop',earn:'費率隨時間變：早期經代理 0.5 美元 CPM，上線促銷 3 美元，常態約 1 美元、單支上限 1,000 美元',num:'0.5–3 美元',numL:'CPM 區間（常態約 1 美元）',cr:'二手',crN:'Bloomberg 經 Complex 轉述；常態價部分來自廠商',src:[['Tubefilter 2025-10-14','https://www.tubefilter.com/2025/10/14/mrbeast-vyro-clipping-platform-viewstats-expansion/'],['Complex','https://www.complex.com/pop-culture/a/treyalston/mrbeast-content-pay-clippers-50-100-thousand'],['Net Influencer','https://www.netinfluencer.com/mrbeasts-vyro-moves-clipper-deposits-kyc-and-payouts-onto-whops-payments-api/']]},
+ {r:'os',k:'平台',t:'X · 原生切片，原作者和切片者雙方分潤',who:'X（2026-11-09／10 上線）',how:'每則切片帶「Clip from」標籤連回原片，被切方目前不能退出',earn:'雙方都能透過 Original Content Rewards 從切片觀看獲益；費率和分成比例未公布',num:'雙方分潤',numL:'目前唯一官方設計原作者和切片者一起分錢的主流平台',cr:'一手',crN:'官方說法經 TechCrunch 轉述',src:[['TechCrunch 2026-11-10','https://techcrunch.com/2026/11/10/x-launches-its-own-clipping-feature-to-spur-influencer-engagement/']]},
+ {r:'os',k:'平台',t:'YouTube · 下架觀眾端 Clips，收回切片權',who:'YouTube',how:'2026-04-17 停用觀眾端 Clips，改由創作者在 Studio 切；2025-07 起 repetitious content 改名 inauthentic content',earn:'「推廣他人內容（即使取得許可）」不能收益化，處罰以整個頻道為單位；Shorts 創作者分 45% 廣告收入',num:'< 0.20 美元',numL:'Shorts RPM（6 位創作者訪談），長影片 3–6 美元',cr:'一手',crN:'政策為官方；RPM 為 Digiday 獨立訪談',src:[['Tubefilter 2026-04-17','https://www.tubefilter.com/2026/04/17/youtube-clipping-tool-viewer-clips-shorts/'],['YouTube Help','https://support.google.com/youtube/answer/1311392?hl=en'],['Digiday','https://digiday.com/media/how-youtube-shorts-revenue-compares-to-long-form-video-revenue-for-creators']]}
+];
+function drawCases(){
+  $('csKpis').innerHTML=[['10.74 億','中國短影片用戶，佔網民 95.4%（2025-12）','官方'],['2,000 億','YouTube Shorts 日均播放超過此數（2025-06，計數口徑放寬過）','官方'],['1 → 20','2 小時直播切成 20 條，冷啟動從 1 次變 20 次','推論'],['0','公開的「切片 → 本體」轉化率','證據缺口']]
+    .map(([b,s,c])=>`<div class="kpi"><b class="num">${b}</b><span>${s} · ${c}</span></div>`).join('');
+  $('csTwo').innerHTML=`<div class="card"><h2>中國內地：電商分銷</h2><p class="big">30%–50%</p><p class="sub">切片號拿到的佣金比例，3:7 起步、最高 5:5 ${crTag('二手')}</p>
+    <ul><li>主播或 MCN 免費授權，切片號掛同款商品，按佣金分成</li><li>平台只給工具（直播回放、剪映）和分傭管道，授權留給主播自理</li><li>信任錨點是主播個人信用，主播一出事整個矩陣停擺</li></ul></div>
+    <div class="card"><h2>海外：按播放付費</h2><p class="big">約 1 美元 CPM</p><p class="sub">主流價；頭部 IP 只付 0.4–0.5 美元 ${crTag('自述／廠商')}</p>
+    <ul><li>創作者、品牌、直播平台按有效播放付錢給切片手</li><li>Whop、Content Rewards、Vyro 撮合，結算集中在 Whop 支付層</li><li>比社群廣告便宜 4–20 倍，沒命中的切片由切片手自擔成本</li></ul></div>`;
+  document.querySelectorAll('#csSeg [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.cr)));
+  const vis=CASES.filter(c=>S.cr==='all'||c.r===S.cr);
+  $('csCount').textContent=`${vis.length} 個案例`;
+  $('csGrid').innerHTML=vis.map(c=>`<article class="cs"><div class="cs-tags"><span class="tag ${c.r==='cn'?'t-or':'t-blue'}">${c.r==='cn'?'中國內地':'海外'}</span><span class="tag t-grey">${c.k}</span></div>
+    <h3>${c.t}</h3><dl><dt>誰在做</dt><dd>${c.who}</dd><dt>怎麼切</dt><dd>${c.how}</dd><dt>錢與效果</dt><dd>${c.earn}</dd></dl>
+    <div class="cs-num"><b>${c.num}</b><span>${c.numL}</span><div style="margin-top:6px">${crTag(c.cr)}${c.crN?` <span>${c.crN}</span>`:''}</div></div>
+    <div class="cs-src">${c.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div></article>`).join('');
+  $('csGap').innerHTML=`<div class="card-h"><h2>案例裡看到的空白</h2><span class="sub">兩份調研的共同結論</span></div><div class="gap-list">
+    <div><b>授權沒人公示</b><p>記者測 4 個「交個朋友」開頭的切片號，全部未經授權；2023-09 冒出約 2,000 個董宇輝切片號，簽約試點只有 60 個。內地專家呼籲公示授權，沒有平台做。</p></div>
+    <div><b>觀看真不真沒人保證</b><p>海外只有市集自己做 API 取數和 bot 評分；內地只有星圖排除加熱播放。買假觀看違反美國聯邦假評論規則（2024-10 起）。</p></div>
+    <div><b>轉化率沒人公布</b><p>YouTube、TikTok、抖音、B站、愛奇藝和獨立研究都沒公布切片到長內容或直播的轉化率。Metricool 7.1 萬帳號樣本反而顯示長片觀看時長只 +11%。</p></div>
+    <div><b>無差異搬運在貶值</b><p>YouTube、Meta、TikTok 2025 年 7–9 月一起打擊重複內容；付費切片地板價已到 0.5 美元 CPM。溢價轉向評論、翻譯、整合和授權背書。</p></div></div>`;
+  $('csBridge').innerHTML=`<div class="card-h"><h2>Viraloom 補的是這幾塊</h2></div>
+    <div class="map">
+      <div class="map-r"><div><b>選片好壞沒人量</b><span>產量已近零成本，價值在挑對片段</span></div><span class="ar">→</span><div><b>模型評測</b><span>聚合礦工的選片分對照金標準，排行公開</span></div></div>
+      <div class="map-r"><div><b>觀看真不真沒人保證</b><span>付費切片按播放計價，刷量風險在買方</span></div><span class="ar">→</span><div><b>真實播放分帳</b><span>只計外部結算的真實播放，刷量剔除、未過審和未達門檻不計</span></div></div>
+      <div class="map-r"><div><b>抽成和分成說不清</b><span>同一個市集的抽成有 7%、8%、10% 三種說法</span></div><span class="ar">→</span><div><b>分成結構公開</b><span>鏈上排放 18／41／41，外部收入每一筆都能點開看推導</span></div></div>
+      <div class="map-r"><div><b>轉化沒人歸因</b><span>行業只看切片自己的播放</span></div><span class="ar">→</span><div><b>按帖子記錄執行分</b><span>每條帖子的播放、完播和結算都留在帳上，可以回頭算</span></div></div>
+    </div>
+    <div class="cs-cta"><a class="btn" href="#ledger">看分成結構</a><a class="btn ghost" href="#analysis">看挑戰與候選切片</a></div>`;
+}
+$('csSeg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){S.cr=b.dataset.r;drawCases();}});
 
 // ---------- 發佈者：推薦任務 ----------
 S.pf='all';S.pg={};S.scan=0;
@@ -1182,17 +1313,18 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.name==='pg'){S.pg.guild=e.target.value;S.pg.open=false;drawWho();drawPub();}});
 
 // ---------- 路由與繪製 ----------
-const VIEWS={analysis:['切片分析','挑戰與候選切片'],dispatch:['礦工看板','選擇分發'],tracking:['礦工看板','效果追蹤'],rewards:['礦工看板','獎勵結算'],ranking:['礦工看板','礦工與模型排行'],ledger:['分帳','分成結構'],'pub-tasks':['發佈者','推薦任務'],'ledger-table':['分帳','本輪結算明細'],'ledger-params':['分帳','參數與對照例']};
+const VIEWS={analysis:['切片分析','挑戰與候選切片'],dispatch:['礦工看板','選擇分發'],tracking:['礦工看板','效果追蹤'],rewards:['礦工看板','獎勵結算'],ranking:['礦工看板','礦工與模型排行'],cases:['行業','為什麼做切片'],ledger:['分帳','分成結構'],'pub-tasks':['發佈者','推薦任務'],'ledger-table':['分帳','本輪結算明細'],'ledger-params':['分帳','參數與對照例']};
 const BASEV=k=>k.startsWith('ledger')?'ledger':k,ANCHOR={'ledger-table':'lgSum','ledger-params':'lgParams'};
 function render(){
   drawWho();EX={};
-  const v=S.view,bv=BASEV(v);for(const k of ['pub-tasks','analysis','dispatch','tracking','rewards','ranking','ledger'])$('v-'+k).hidden=k!==bv;
+  const v=S.view,bv=BASEV(v);for(const k of ['cases','pub-tasks','analysis','dispatch','tracking','rewards','ranking','ledger'])$('v-'+k).hidden=k!==bv;
   document.querySelectorAll('[data-grp]').forEach(g=>g.hidden=(g.dataset.grp==='pub')!==isPub());
   $('chPill').hidden=$('stagePill').hidden=isPub();document.querySelector('.side-foot').hidden=isPub();
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
   $('crumb').innerHTML=`${VIEWS[v][0]} / <b>${VIEWS[v][1]}</b>`;
   $('stagePill').textContent=`階段：${STEPS[NOW][0]}`;
   if(v==='pub-tasks'){drawPub();return;}
+  if(v==='cases'){drawCases();return;}
   if(v==='analysis'){const has=S.done.size+UP.length>0;$('results').hidden=!has;if(!has)return;drawVids();drawSteps();drawTL();drawCands();return;}
   const rs=all();kpis(rs);
   ({dispatch,tracking,rewards,ranking,ledger})[bv](rs);
