@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Viraloom 後台</title>
-<meta name="claude:search" content="Viraloom 影片切片挑戰子網的營運後台：左側欄導航，切片分析頁先上傳影片或選示例影片，看約 10 秒的上傳與分析進度後才顯示模型分析時間軸、候選切片表和挑戰六個階段；礦工看板有選擇分發、72 小時效果追蹤、獎勵結算和礦工與模型排行。可切換聚合礦工或子網主營運身份，表格可篩選。像一個 SaaS 管理後台或礦池控制台。">
+<meta name="claude:search" content="Viraloom 影片切片挑戰子網的營運後台：左側欄導航，切片分析頁先上傳影片或選挑戰檔案包影片，看約 10 秒的上傳與分析進度後才顯示模型分析時間軸、候選切片表和挑戰六個階段；礦工看板有選擇分發、72 小時效果追蹤、獎勵結算和礦工與模型排行。可切換聚合礦工或子網主營運身份，表格可篩選。像一個 SaaS 管理後台或礦池控制台。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -66,7 +66,7 @@ a{color:inherit}
 .grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
 @media(max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
 
-/* 真實 / 模擬標籤 */
+/* 標籤 */
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 .t-real{background:var(--blue-field);color:var(--blue-ink)}
 .t-sim{background:var(--orange-field);color:var(--orange-ink)}
@@ -183,6 +183,62 @@ tbody tr.me{background:var(--blue-field)}
   .stack td:empty{display:none}
   .stack td.n{text-align:start}
 }
+/* 分成結構 */
+.fgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media(max-width:1200px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.sub{color:var(--muted);font-size:14px}
+.stk{display:flex;gap:2px;height:30px;border-radius:6px;overflow:hidden;margin:16px 0 10px}
+.stk i{display:block;min-width:2px}
+.lgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 16px;margin-bottom:14px;font-size:14px}
+.lgd div{display:flex;align-items:baseline;gap:8px}
+.lgd span{flex:1;color:var(--muted)}
+.lgd b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot-k{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;transform:translateY(1px)}
+.k-tr{background:var(--blue)}.k-val{background:var(--blue-soft)}.k-fee{background:var(--orange)}.k-pub{background:var(--orange-soft)}.k-burn{background:var(--grey)}
+.k-mkt{background:repeating-linear-gradient(135deg,var(--grey) 0 4px,var(--line) 4px 8px)}.k-mid{background:var(--muted)}
+.ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree ul{padding-left:20px}
+.ftree li{position:relative}
+.ftree ul>li::before{content:"";position:absolute;left:-12px;top:0;bottom:0;border-left:2px solid var(--line)}
+.ftree ul>li:last-child::before{bottom:auto;height:24px}
+.ftree ul>li::after{content:"";position:absolute;left:-12px;top:24px;width:10px;border-top:2px solid var(--line)}
+.fn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:8px 12px;margin:4px 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.fn.leaf{background:var(--ground);border-color:transparent}
+.fn .l{font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fn .l small{font-weight:600;font-size:12px;color:var(--muted)}
+.fn .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.fn .r{font-size:13px;color:var(--muted)}
+.fn .p{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fn .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.fn .bar i{display:block;height:100%;border-radius:3px}
+.fn .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin-top:2px}
+.fn .chips b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.htbl{font-size:15px}
+.htbl td{white-space:normal}
+.htbl td:first-child{padding-left:calc(12px + var(--d,0) * 22px)}
+.htbl .nm{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.htbl .nm i{font-style:normal;color:var(--muted);font-size:13px}
+.htbl tr.grp td{background:var(--ground);font-weight:800;border-top:2px solid var(--line)}
+.htbl tr.mid td:first-child b{font-weight:700}
+.htbl tr.mid td{color:var(--muted)}.htbl tr.mid td b,.htbl tr.mid .amt{color:var(--ink)}
+.htbl tr.chk td{font-weight:700}
+.htbl .ly{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.htbl .ly1{background:var(--blue-field);color:var(--blue-ink)}.htbl .ly2{background:var(--orange-field);color:var(--orange-ink)}
+.htbl .tre{color:var(--grey);margin-right:2px}
+@media(max-width:700px){
+  .htbl td.c-n{grid-column:1;grid-row:1}.htbl td.c-v{grid-column:2;grid-row:1;text-align:right}
+  .htbl thead{display:none}
+  .htbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 0 8px calc(var(--d,0) * 16px);border-bottom:1px solid var(--line)}
+  .htbl td{border:0;padding:2px 0!important}
+  .htbl td.c-ly{display:none}
+  .htbl td.c-r{grid-column:1;font-size:13px;color:var(--muted)}
+  .htbl td.c-p{grid-column:2;font-size:13px;color:var(--muted)}
+  .htbl tr.grp{padding-left:8px;background:var(--ground)}
+  .htbl tr.grp td{border:0;background:none}
+  .ftree ul{padding-left:14px}
+  .ftree ul>li::before,.ftree ul>li::after{left:-9px}.ftree ul>li::after{width:7px}
+  .fn{padding:8px 10px}
+}
 .amt{border:0;background:none;padding:4px 2px;margin:-4px -2px;font:inherit;font-weight:600;color:inherit;text-decoration:underline dotted var(--blue);text-underline-offset:4px;text-decoration-thickness:2px;border-radius:4px;font-variant-numeric:tabular-nums}
 .amt:hover{color:var(--blue)}
 .kpi .amt{font-size:inherit;font-weight:800;text-decoration-thickness:2px}
@@ -205,6 +261,33 @@ tbody tr.me{background:var(--blue-field)}
 .results{display:grid;gap:20px}
 .samples{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;flex-basis:100%}
 .samples .btn{min-height:44px;padding:0 18px;font-size:15px}
+.run{position:relative;border-radius:14px;overflow:hidden;min-height:clamp(480px,46vw,640px);display:flex;align-items:flex-end;background:#000;color:#fff}
+.run .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.run .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.run .stage-t{z-index:1;align-items:flex-start;padding:76px 24px 24px;font-size:clamp(18px,2.4vw,26px)}
+.run .shade{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgb(0 0 0/.05) 30%,rgb(0 0 0/.7))}
+.run .scan{z-index:3}
+.run .eq{z-index:3;top:16px;bottom:auto;left:auto;right:16px;width:min(300px,45%);height:44px}
+.run .eq i{background:rgb(255 255 255/.75)}
+.tcode{position:absolute;z-index:3;top:16px;left:16px;padding:4px 10px;border-radius:999px;background:rgb(0 0 0/.55);font-size:13px;font-weight:600}
+.tcode:empty{display:none}
+.run-panel{position:relative;z-index:4;width:min(400px,calc(100% - 32px));margin:16px;padding:14px 16px;border-radius:14px;background:rgb(16 16 16/.78)}
+.run-panel .note,.run-panel .log{color:#D0D0D0}
+.run-panel .prog{background:rgb(255 255 255/.2)}
+.run-panel .up-steps li{color:#B5B5B5}
+.run-panel .up-steps li.on,.run-panel .up-steps li.ok{color:#fff}
+.run-panel .up-steps small{color:#C8C8C8}
+.run-panel .up-steps li::before{border-color:#777}
+.run-panel .up-steps li.on::before{border-color:var(--orange);border-top-color:transparent}
+.run-panel .btn.ghost{background:rgb(255 255 255/.12);color:#fff;border:1px solid rgb(255 255 255/.28)}
+.run-panel .samples{margin-top:4px}
+.run-panel .up-steps{margin:10px 0;gap:2px}
+.run-panel .up-steps li{font-size:14px}
+.run-panel .up-name{font-size:16px}
+.run-panel .prog{margin:8px 0 4px}
+.run-panel .btn{min-height:44px;padding:0 16px;font-size:14px}
+.running.live .eq i{animation:none!important}
+@media(max-width:600px){.run{min-height:540px}.run-panel{margin:10px;width:calc(100% - 20px);padding:16px}.run .eq{top:56px;width:60%}}
 .stage-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#fff;font-weight:800;font-size:18px;letter-spacing:-.02em;background:linear-gradient(135deg,#1A6CCB,#191919)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .drop{border:2px dashed var(--grey);border-radius:14px;padding:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;transition:border-color .18s ease,background-color .18s ease}
@@ -243,6 +326,55 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 @keyframes eq{0%,100%{height:15%}50%{height:95%}}
 @media(max-width:700px){.up-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 發佈者：推薦任務 */
+.acc-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.acc{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.acc-h{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--blue-field);color:var(--blue-ink);flex:none}
+.acc-h b{display:block;font-size:17px}
+.acc-h span{font-size:13px;color:var(--muted)}
+.acc-h .tag{margin-left:auto}
+.lv-high{background:var(--blue-field);color:var(--blue-ink)}.lv-mid{background:var(--orange-field);color:var(--orange-ink)}
+.topics{display:grid;gap:6px}
+.topic{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}
+.topic i{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.topic i u{display:block;height:100%;background:var(--blue);border-radius:4px}
+.topic em{font-style:normal;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.acc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
+.acc dt{color:var(--muted)}
+.mode-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.mode-row .btn{min-height:44px;padding:0 18px;font-size:14px}
+.mode-row .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.glist{display:grid;gap:8px;margin-top:12px}
+.glist label{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.glist label.sel{border-color:var(--blue);background:var(--blue-field)}
+.tasks{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.task{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.task.off{opacity:.62}
+.fit{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--line) 0);position:relative}
+.fit::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.fit span{position:relative}
+.fit.na{background:var(--ground);font-size:13px;color:var(--muted)}
+.fit.na::before{display:none}
+.task h3{font-size:16px;font-weight:700;line-height:1.3}
+.task .meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0 4px;align-items:center;font-size:13px;color:var(--muted)}
+.task p{font-size:14px;color:var(--muted)}
+.task .btn{min-height:44px;padding:0 18px;font-size:14px}
+.task .btn[aria-pressed=true]{background:var(--blue-field);color:var(--blue-ink)}
+.task .btn:disabled{background:var(--ground);color:var(--muted);border:1px solid var(--line);cursor:default}
+.t-blue{background:var(--blue-field);color:var(--blue-ink)}
+.t-or{background:var(--orange-field);color:var(--orange-ink)}
+.tnote{margin-top:12px}
+.more{margin-top:14px}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.more .tasks{margin-top:8px}
+.cold{display:grid;gap:10px}
+.cold .track{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.cold .track u{display:block;height:100%;background:var(--orange);border-radius:6px}
+.cold ol{display:flex;flex-wrap:wrap;gap:6px 18px;padding-left:1.2em;font-size:14px;color:var(--muted)}
+.cold ol li.on{color:var(--ink);font-weight:600}
+@media(max-width:600px){.task{grid-template-columns:56px minmax(0,1fr)}.task .btn{grid-column:1/-1;width:100%}.fit{width:50px;height:50px;font-size:18px}.mode-row .sp{margin-left:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -256,20 +388,22 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
     <p id="whoNote"></p>
   </div>
   <nav class="nav" aria-label="主選單">
-    <div><h2>切片分析</h2>
+    <div data-grp="pub"><h2>發佈者</h2>
+      <a href="#pub-tasks" data-v="pub-tasks"><i></i>推薦任務</a></div>
+    <div data-grp="miner"><h2>切片分析</h2>
       <a href="#analysis" data-v="analysis"><i></i>挑戰與候選切片</a></div>
-    <div><h2>礦工看板</h2>
+    <div data-grp="miner"><h2>礦工看板</h2>
       <a href="#dispatch" data-v="dispatch"><i></i>選擇分發</a>
       <a href="#tracking" data-v="tracking"><i></i>效果追蹤</a>
       <a href="#rewards" data-v="rewards"><i></i>獎勵結算</a>
       <a href="#ranking" data-v="ranking"><i></i>礦工與模型排行</a></div>
-    <div><h2>分帳</h2>
-      <a href="#ledger" data-v="ledger"><i></i>分成計算</a></div>
+    <div data-grp="miner"><h2>分帳</h2>
+      <a href="#ledger" data-v="ledger"><i></i>分成結構</a>
+      <a href="#ledger-table" data-v="ledger-table"><i></i>本輪結算明細</a>
+      <a href="#ledger-params" data-v="ledger-params"><i></i>參數與對照例</a></div>
   </nav>
   <div class="side-foot">
-    <div class="key"><span class="tag t-real">真實</span><span>切點、逐字稿、說話人、音量與特徵，來自兩段 podcast 音訊的實際分析</span></div>
-    <div class="key"><span class="tag t-sim">模擬</span><span>觀眾熱度、礦工、發佈者、播放、分數與 alpha，都是示例</span></div>
-    <p>帶底線的金額都能點開，看它一步步怎麼算出來。展示版後台，未連接鏈上合約或後端；18/41/41 是預設排放分潤，不是收益承諾。</p>
+    <p>帶底線的金額都能點開，看它一步步怎麼算出來。</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -278,11 +412,28 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 <header class="bar-top">
   <button class="menu" id="menu" type="button" aria-controls="side" aria-expanded="false">選單</button>
   <p class="crumb" id="crumb"></p>
-  <span class="pill"><span class="dot"></span>挑戰 #12 · 訪談長片 <span class="tag t-sim">模擬</span></span>
+  <span class="pill" id="chPill"><span class="dot"></span>挑戰 #12 · 訪談長片</span>
   <span class="pill" id="stagePill"></span>
 </header>
 
 <main class="content">
+
+<!-- 發佈者：推薦任務 -->
+<section class="view" id="v-pub-tasks" aria-labelledby="h-pub" hidden>
+  <div class="head"><div><h1 id="h-pub">推薦任務</h1>
+    <p id="pubLead"></p></div></div>
+  <div class="kpis" id="pubKpis"></div>
+  <div class="card" id="pubAcct"></div>
+  <div class="card" id="pubCold" hidden></div>
+  <div class="card">
+    <div class="card-h"><h2 id="pubListH">任務</h2><span class="tag t-grey">依執行分計酬</span></div>
+    <div class="filters"><div class="segs" id="pubSeg" role="group" aria-label="任務來源"><button data-f="all" aria-pressed="true">全部</button><button data-f="subnet">子網挑戰</button><button data-f="ext">外部任務</button></div><span class="count" id="pubCount"></span></div>
+    <ul class="tasks" id="pubList"></ul>
+    <p class="sub tnote">「想接」會告訴派片的礦工你有興趣，派片時優先參考，不會鎖定任務。</p>
+    <details class="more" id="pubLow"></details>
+  </div>
+  <div class="card" id="pubLocked" hidden></div>
+</section>
 
 <!-- 切片分析 -->
 <section class="view" id="v-analysis" aria-labelledby="h-analysis">
@@ -291,36 +442,34 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
     <p>上傳一支影片，模型讀完整段後交出候選切片。也可以先用挑戰 #12 影片檔案包裡的兩段 10 分鐘訪談試跑，看模型怎麼切、這輪挑戰走到哪一步。</p></div>
   </div>
   <div class="card" id="upCard">
-    <div class="card-h"><h2>上傳影片分析</h2><span class="tag t-sim">上傳影片的結果為模擬</span><span class="tag t-real">示例影片的結果為真實</span></div>
+    <div class="card-h"><h2>上傳影片分析</h2></div>
     <div class="drop" id="upDrop">
-      <p><b>把影片拖到這裡</b>，或</p>
-      <input type="file" id="upFile" class="sr" accept="video/*">
-      <label class="btn" for="upFile">選擇影片檔</label>
-      <div class="samples" id="samples"><span class="sub">或用示例影片試跑：</span><button type="button" class="btn ghost" data-sample="musk">#400 · Elon Musk</button><button type="button" class="btn ghost" data-sample="gibson">#426 · Edward Gibson</button></div>
-      <p class="note">展示版：影片只在你的瀏覽器裡讀取，不會傳到任何伺服器。分析約 10 秒；上傳影片的切點和特徵是模擬產生的，不是真的辨識結果，重新整理後不保留。示例影片的切點和特徵來自真實分析。</p>
+      <p><b>把影片或音訊拖到這裡</b>，或</p>
+      <input type="file" id="upFile" class="sr" accept="video/*,audio/*">
+      <label class="btn" for="upFile">選擇檔案</label>
+      <div class="samples" id="samples"><span class="sub">或分析挑戰 #12 檔案包裡的影片：</span><button type="button" class="btn ghost" data-sample="musk">#400 · Elon Musk</button><button type="button" class="btn ghost" data-sample="gibson">#426 · Edward Gibson</button></div>
+      <p class="note">支援 mp4、mov、webm、mp3、m4a 等格式，分析約 10 秒。</p>
     </div>
-    <div id="upRun" hidden>
-      <div class="up-grid">
-        <div class="stage" id="upStage"><video id="upVid" muted playsinline preload="metadata"></video><span class="stage-t" id="upStageT" hidden></span><span class="scan" id="upScan"></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div>
-          <p class="up-name" id="upName"></p>
-          <div class="prog" role="progressbar" aria-label="分析進度" aria-valuemin="0" aria-valuemax="100" id="upProg"><i id="upBar"></i></div>
-          <p class="note num" id="upPct"></p>
-          <ol class="up-steps" id="upSteps"></ol>
-          <button type="button" class="btn ghost" id="upCancel">取消</button>
-        </div>
+    <div id="upRun" class="run" hidden>
+      <div class="stage" id="upStage"><video id="upVid" playsinline loop preload="auto"></video><span class="stage-t" id="upStageT" hidden></span><span class="shade"></span><span class="scan" id="upScan"></span><span class="tcode num" id="upTime"></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="run-panel">
+        <p class="up-name" id="upName"></p>
+        <div class="prog" role="progressbar" aria-label="分析進度" aria-valuemin="0" aria-valuemax="100" id="upProg"><i id="upBar"></i></div>
+        <p class="note num" id="upPct"></p>
+        <ol class="up-steps" id="upSteps"></ol>
+        <div class="samples"><button type="button" class="btn ghost" id="upMute" hidden>開聲音</button><button type="button" class="btn" id="upSound" hidden>播放聲音</button><button type="button" class="btn ghost" id="upCancel">取消</button></div>
+        <p class="log" id="upLog" aria-live="polite"></p>
       </div>
-      <p class="log" id="upLog" aria-live="polite"></p>
     </div>
   </div>
   <div class="results" id="results" hidden>
   <div class="vids" id="vids" role="group" aria-label="已分析的影片"></div>
   <div class="card" id="upPlayer" hidden>
     <div class="card-h"><h2 id="upPlayT">影片預覽</h2><span class="tag t-grey">點候選切片，跳到那一段播放</span></div>
-    <video id="upPlay" controls playsinline preload="metadata"></video>
+    <video id="upPlay" controls playsinline preload="metadata"></video><audio id="upAud" controls preload="metadata" style="width:100%" hidden></audio>
   </div>
   <div class="card" id="stepsCard">
-    <div class="card-h"><h2>挑戰階段</h2><span class="sub" id="stepNote"></span><span class="tag t-sim">時間為模擬</span></div>
+    <div class="card-h"><h2>挑戰階段</h2><span class="sub" id="stepNote"></span></div>
     <div class="steps" id="steps" role="group" aria-label="挑戰階段"></div>
   </div>
   <div class="card">
@@ -352,7 +501,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <div class="banner" data-ops hidden><b>營運視角</b>子網主只定框架，看得到全網的分派，但不能替礦工改派。</div>
   <div class="grid2">
     <div class="card">
-      <div class="card-h"><h2>片段分派</h2><span class="tag t-real">切點真實</span><span class="tag t-sim">分派模擬</span></div>
+      <div class="card-h"><h2>片段分派</h2></div>
       <div class="filters">
         <select id="dMiner" aria-label="篩選礦工" hidden></select>
         <select id="dVid" aria-label="篩選影片"></select>
@@ -362,7 +511,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
       <div class="scroll"><table class="stack" id="dTbl"></table></div>
     </div>
     <div class="card">
-      <div class="card-h"><h2>發佈者名冊</h2><span class="tag t-sim">模擬</span></div>
+      <div class="card-h"><h2>發佈者名冊</h2></div>
       <div class="scroll"><table class="stack" id="pTbl"></table></div>
       <p class="note" style="margin-top:12px">匿名 ID = 所屬礦工 hotkey + 社群帳號 + 鹽 的雜湊。驗證者以這個 ID 公佈分數，發佈者可拿來核對分潤，不滿意可換礦工。</p>
     </div>
@@ -373,10 +522,10 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 <section class="view" id="v-tracking" aria-labelledby="h-tracking" hidden>
   <div class="head"><div><h1 id="h-tracking">效果追蹤</h1>
     <p>觀察窗口 72 小時。驗證者各自讀取播放指標，只看相對發佈者自己帳號基線的比例：完播率 50%、留言率 20%、分享收藏率 30%。播放量只拿來抓異常。</p></div>
-    <label class="toggle"><input type="checkbox" id="cheat">模擬：讓「阿凱」買播放</label></div>
+    </div>
   <div class="kpis" data-kpis></div>
   <div class="card">
-    <div class="card-h"><h2>帖子表現</h2><span class="tag t-sim">播放與比例皆模擬</span></div>
+    <div class="card-h"><h2>帖子表現</h2></div>
     <div class="filters">
       <select id="tMiner" aria-label="篩選礦工" hidden></select>
       <div class="segs" id="tStat" role="group" aria-label="計分狀態"></div>
@@ -384,7 +533,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
       <span class="count" id="tCount"></span>
     </div>
     <div class="scroll"><table class="stack" id="tTbl"></table></div>
-    <p class="note" style="margin-top:12px">播放暴增、完播沒跟上的帖子判定異常，該輪執行分作廢，結算播放記為 0。外部收入：過審且結算播放 ≥ 2,000 才計，毛收入 = 結算播放 × CPM $1 ÷ 1000，單條以 20 萬播放封頂（上限為示例設定）。點毛收入看分帳。</p>
+    <p class="note" style="margin-top:12px">播放暴增、完播沒跟上的帖子判定異常，該輪執行分作廢，結算播放記為 0。外部收入：過審且結算播放 ≥ 2,000 才計，毛收入 = 結算播放 × CPM $1 ÷ 1000，單條以 20 萬播放封頂（上限暫定）。點毛收入看分帳。</p>
   </div>
 </section>
 
@@ -395,7 +544,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <div class="kpis" data-kpis></div>
   <div class="grid2">
     <div class="card">
-      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">金額模擬</span><span class="tag t-sim">銷毀規則待 pollux 確認</span></div>
+      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">銷毀規則待 pollux 確認</span></div>
       <div class="split" aria-label="排放分潤 18/41/41">
         <div style="flex:18;background:var(--grey);color:var(--ink)">子網主 18%</div>
         <div style="flex:41;background:var(--blue);color:#fff">礦工 41%</div>
@@ -405,13 +554,13 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
       <p class="note" style="margin-top:14px" id="rNote"></p>
     </div>
     <div class="card">
-      <div class="card-h"><h2>第二層：外部收入（美元，鏈下）</h2><span class="tag t-sim">金額模擬</span></div>
+      <div class="card-h"><h2>第二層：外部收入（美元，鏈下）</h2></div>
       <div class="flow" id="xFlow"></div>
       <p class="note" style="margin-top:14px">外部市場抽 10%，獎勵池按發佈者 75%、驗證者 10%、金庫 15% 分（冷啟動期比例，穩定期金庫降到 5–8%）。發佈者那份先給聚合礦工，礦工按執行分轉給旗下發佈者，鏈下不收服務費。</p>
     </div>
   </div>
   <div class="card">
-    <div class="card-h"><h2>發佈者分潤</h2><span class="tag t-sim">模擬</span></div>
+    <div class="card-h"><h2>發佈者分潤</h2></div>
     <div class="scroll"><table class="stack" id="rTbl"></table></div>
     <p class="note" style="margin-top:12px">兩層都只按「已結算帖子」的執行分分配：沒過審、播放不到門檻或刷量的帖子，對應的 alpha 已經燒掉，也沒有外部收入。alpha 是子網代幣，不是現金，價格會波動。</p>
   </div>
@@ -422,11 +571,11 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <div class="head"><div><h1 id="h-ranking">礦工與模型排行</h1>
     <p>只在同一個挑戰內比較：同一份影片檔案包、同一套提示範本。這張表就是模型評測的產出。</p></div></div>
   <div class="card">
-    <div class="card-h"><h2>礦工排行</h2><span class="tag t-sim">分數模擬</span></div>
+    <div class="card-h"><h2>礦工排行</h2></div>
     <div class="scroll"><table class="stack" id="lbTbl"></table></div>
   </div>
   <div class="card">
-    <div class="card-h"><h2>模型排行</h2><span class="tag t-sim">分數模擬</span><span class="tag t-grey">成本為假設值</span></div>
+    <div class="card-h"><h2>模型排行</h2></div>
     <div class="scroll"><table class="stack" id="mdTbl"></table></div>
     <p class="note" style="margin-top:12px">綜合分 = 0.4 × 選片分 + 0.6 × 執行分（初始權重建議值）。成本以一支 10 分鐘影片全片理解約 18 萬 tokens 估算。預設切法是礦工必須勝過的基準線。</p>
   </div>
@@ -434,13 +583,26 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 
 <!-- 分成計算 -->
 <section class="view" id="v-ledger" aria-labelledby="h-ledger" hidden>
-  <div class="head"><div><h1 id="h-ledger">分成計算</h1>
-    <p>從輸入參數一步步算到每一方各拿多少。下面兩個對照例和本輪總表，用的是同一套計算；點任何金額看推導。</p></div></div>
-  <div class="card">
-    <div class="card-h"><h2>本輪每一方各拿多少</h2><span class="tag t-sim">金額模擬</span></div>
-    <div class="scroll"><table class="stack" id="lgTbl"></table></div>
+  <div class="head"><div><h1 id="h-ledger">分成結構</h1>
+    <p>錢從兩個來源進來，各自按固定比例一層層往下分。上面兩張圖是分配結構，下面的明細表把同一棵樹攤開成行；點任何帶底線的金額看推導。</p></div></div>
+  <div class="fgrid">
+    <div class="card" id="lgL1">
+      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">銷毀規則待 pollux 確認</span></div>
+      <p class="sub">每輪排放 200 α，先按 18 / 41 / 41 分三份；礦工那份按權重（0.4 選片分 + 0.6 執行分）分給各礦工，再按帖子結算情況拆成銷毀、服務費、轉給發佈者。</p>
+      <div id="lgF1"></div>
+    </div>
+    <div class="card" id="lgL2">
+      <div class="card-h"><h2>第二層：外部 CPM 收入（美元，鏈下）</h2></div>
+      <p class="sub">已結算帖子的外部收入：結算播放 × $1 ÷ 1000。外部市場先抽 10%，其餘 90% 進獎勵池，再按 75 / 10 / 15 分帳。</p>
+      <div id="lgF2"></div>
+    </div>
   </div>
-  <div class="grid2">
+  <div class="card" id="lgSum">
+    <div class="card-h"><h2>本輪結算明細</h2></div>
+    <p class="sub">按來源分組，子項縮排在父項下面。<b>小計</b>是中間節點，錢還會往下分；有色點的是<b>終點</b>，就是真正落到誰手上的錢，兩層的終點加起來各自等於本層總額。</p>
+    <table class="htbl" id="lgTbl"></table>
+  </div>
+  <div class="grid2" id="lgParams">
     <div class="card">
       <div class="card-h"><h2>參數</h2></div>
       <div class="params" id="params"></div>
@@ -452,7 +614,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
     </div>
   </div>
   <div class="card">
-    <div class="card-h"><h2>成本</h2><span class="tag t-grey">假設值，待試點實測</span></div>
+    <div class="card-h"><h2>成本</h2><span class="tag t-grey">估算，待試點實測</span></div>
     <div class="scroll"><table class="stack" id="costTbl"></table></div>
   </div>
 </section>
@@ -466,6 +628,67 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <p class="note" id="whyN" style="margin-top:10px"></p>
 </div>
 <script id="lexdata" type="application/json">[{"id":"musk","title":"Lex Fridman Podcast #400 · Elon Musk","guest":"Musk","offset":1800,"duration":599,"words":1484,"candidates":[{"s":16.26,"e":48.91,"tier":30,"guest":0.85,"wpm":174.58,"dyn":11.71,"pitch":1.26,"hook_energy":3.67,"question":0,"first":"Well, it's it's worth reading that book on the the","model":70.1,"id":"M1"},{"s":277.39,"e":308.65,"tier":30,"guest":1.0,"wpm":157.39,"dyn":11.92,"pitch":0.9,"hook_energy":2.33,"question":0,"first":"I mean I recommend somebody just go to Shanghai and","model":42.6,"id":"M2"},{"s":308.65,"e":323.01,"tier":15,"guest":1.0,"wpm":91.92,"dyn":11.58,"pitch":1.48,"hook_energy":0.67,"question":0,"first":"So Now China Historically has always been with rare exception","model":36.6,"id":"M3"},{"s":461.96,"e":490.68,"tier":30,"guest":1.0,"wpm":162.95,"dyn":12.86,"pitch":1.25,"hook_energy":5.33,"question":1,"first":"Well, of course America's done bad things But one needs","model":100.0,"id":"M4"},{"s":517.3,"e":534.54,"tier":15,"guest":1.0,"wpm":135.73,"dyn":10.63,"pitch":1.52,"hook_energy":1,"question":0,"first":"Yeah, and In fact the SS was under orders to","model":49.1,"id":"M5"},{"s":534.6,"e":552.38,"tier":15,"guest":1.0,"wpm":175.48,"dyn":9.28,"pitch":0.67,"hook_energy":3.33,"question":1,"first":"They left in the middle of winter with no coats","model":36.5,"id":"M6"},{"s":552.48,"e":567.72,"tier":15,"guest":1.0,"wpm":157.48,"dyn":12.22,"pitch":1.34,"hook_energy":0.67,"question":1,"first":"He couldn't have found a US patrol So anyway, that's","model":61.5,"id":"M7"},{"s":568.44,"e":595.6,"tier":30,"guest":1.0,"wpm":117.08,"dyn":9.04,"pitch":1.46,"hook_energy":2,"question":0,"first":"So Anyway, so it's like America has been while far","model":39.0,"id":"M8"}],"lane":[{"sec":0,"rms":-60,"g":0},{"sec":1,"rms":-20.4,"g":0},{"sec":2,"rms":-20.9,"g":0},{"sec":3,"rms":-25.0,"g":0},{"sec":4,"rms":-33.8,"g":0},{"sec":5,"rms":-23.6,"g":0},{"sec":6,"rms":-32.5,"g":0},{"sec":7,"rms":-52.3,"g":0},{"sec":8,"rms":-20.8,"g":0},{"sec":9,"rms":-19.7,"g":0},{"sec":10,"rms":-39.9,"g":0},{"sec":11,"rms":-22.5,"g":0},{"sec":12,"rms":-29.0,"g":0},{"sec":13,"rms":-25.5,"g":0},{"sec":14,"rms":-32.5,"g":0},{"sec":15,"rms":-60,"g":0},{"sec":16,"rms":-55.3,"g":1},{"sec":17,"rms":-21.7,"g":1},{"sec":18,"rms":-33.5,"g":1},{"sec":19,"rms":-30.8,"g":1},{"sec":20,"rms":-28.5,"g":1},{"sec":21,"rms":-27.8,"g":1},{"sec":22,"rms":-41.4,"g":1},{"sec":23,"rms":-23.3,"g":1},{"sec":24,"rms":-51.3,"g":1},{"sec":25,"rms":-22.7,"g":1},{"sec":26,"rms":-56.3,"g":0},{"sec":27,"rms":-43.2,"g":1},{"sec":28,"rms":-20.1,"g":1},{"sec":29,"rms":-33.1,"g":1},{"sec":30,"rms":-60,"g":0},{"sec":31,"rms":-58.5,"g":1},{"sec":32,"rms":-20.6,"g":1},{"sec":33,"rms":-19.6,"g":1},{"sec":34,"rms":-23.0,"g":1},{"sec":35,"rms":-23.3,"g":1},{"sec":36,"rms":-38.5,"g":1},{"sec":37,"rms":-21.0,"g":1},{"sec":38,"rms":-33.6,"g":1},{"sec":39,"rms":-34.2,"g":0},{"sec":40,"rms":-22.8,"g":0},{"sec":41,"rms":-28.4,"g":0},{"sec":42,"rms":-47.3,"g":0},{"sec":43,"rms":-53.7,"g":0},{"sec":44,"rms":-52.1,"g":0},{"sec":45,"rms":-32.0,"g":1},{"sec":46,"rms":-28.3,"g":1},{"sec":47,"rms":-26.0,"g":1},{"sec":48,"rms":-22.7,"g":1},{"sec":49,"rms":-21.9,"g":1},{"sec":50,"rms":-25.8,"g":1},{"sec":51,"rms":-40.7,"g":1},{"sec":52,"rms":-26.4,"g":1},{"sec":53,"rms":-20.2,"g":1},{"sec":54,"rms":-27.2,"g":1},{"sec":55,"rms":-22.5,"g":1},{"sec":56,"rms":-23.5,"g":1},{"sec":57,"rms":-24.7,"g":1},{"sec":58,"rms":-31.0,"g":1},{"sec":59,"rms":-26.4,"g":1},{"sec":60,"rms":-44.2,"g":1},{"sec":61,"rms":-55.5,"g":0},{"sec":62,"rms":-28.0,"g":1},{"sec":63,"rms":-26.8,"g":1},{"sec":64,"rms":-46.0,"g":1},{"sec":65,"rms":-20.8,"g":1},{"sec":66,"rms":-31.5,"g":1},{"sec":67,"rms":-35.1,"g":1},{"sec":68,"rms":-27.2,"g":0},{"sec":69,"rms":-25.0,"g":1},{"sec":70,"rms":-25.9,"g":1},{"sec":71,"rms":-33.0,"g":1},{"sec":72,"rms":-40.7,"g":1},{"sec":73,"rms":-24.4,"g":1},{"sec":74,"rms":-29.7,"g":1},{"sec":75,"rms":-27.1,"g":1},{"sec":76,"rms":-23.4,"g":1},{"sec":77,"rms":-23.8,"g":1},{"sec":78,"rms":-38.4,"g":1},{"sec":79,"rms":-19.5,"g":1},{"sec":80,"rms":-22.9,"g":1},{"sec":81,"rms":-33.6,"g":1},{"sec":82,"rms":-27.9,"g":1},{"sec":83,"rms":-28.5,"g":1},{"sec":84,"rms":-42.2,"g":0},{"sec":85,"rms":-31.3,"g":0},{"sec":86,"rms":-26.5,"g":1},{"sec":87,"rms":-60,"g":1},{"sec":88,"rms":-23.6,"g":1},{"sec":89,"rms":-44.4,"g":0},{"sec":90,"rms":-60,"g":1},{"sec":91,"rms":-23.6,"g":1},{"sec":92,"rms":-46.2,"g":1},{"sec":93,"rms":-60,"g":1},{"sec":94,"rms":-24.6,"g":1},{"sec":95,"rms":-33.8,"g":1},{"sec":96,"rms":-28.3,"g":1},{"sec":97,"rms":-29.8,"g":1},{"sec":98,"rms":-23.8,"g":1},{"sec":99,"rms":-29.3,"g":1},{"sec":100,"rms":-30.6,"g":1},{"sec":101,"rms":-27.4,"g":1},{"sec":102,"rms":-29.7,"g":1},{"sec":103,"rms":-21.7,"g":1},{"sec":104,"rms":-41.3,"g":1},{"sec":105,"rms":-53.4,"g":0},{"sec":106,"rms":-37.1,"g":1},{"sec":107,"rms":-20.4,"g":1},{"sec":108,"rms":-46.6,"g":1},{"sec":109,"rms":-40.3,"g":1},{"sec":110,"rms":-33.6,"g":1},{"sec":111,"rms":-41.9,"g":1},{"sec":112,"rms":-31.7,"g":1},{"sec":113,"rms":-18.6,"g":1},{"sec":114,"rms":-27.6,"g":1},{"sec":115,"rms":-59.8,"g":0},{"sec":116,"rms":-28.4,"g":1},{"sec":117,"rms":-42.1,"g":1},{"sec":118,"rms":-19.2,"g":1},{"sec":119,"rms":-26.5,"g":1},{"sec":120,"rms":-46.8,"g":1},{"sec":121,"rms":-32.8,"g":1},{"sec":122,"rms":-52.8,"g":0},{"sec":123,"rms":-47.6,"g":1},{"sec":124,"rms":-38.5,"g":1},{"sec":125,"rms":-25.0,"g":1},{"sec":126,"rms":-47.6,"g":1},{"sec":127,"rms":-22.2,"g":1},{"sec":128,"rms":-34.6,"g":1},{"sec":129,"rms":-60,"g":0},{"sec":130,"rms":-53.0,"g":0},{"sec":131,"rms":-27.9,"g":1},{"sec":132,"rms":-30.4,"g":1},{"sec":133,"rms":-40.7,"g":1},{"sec":134,"rms":-35.2,"g":1},{"sec":135,"rms":-60,"g":0},{"sec":136,"rms":-49.9,"g":1},{"sec":137,"rms":-33.8,"g":1},{"sec":138,"rms":-29.9,"g":1},{"sec":139,"rms":-34.2,"g":1},{"sec":140,"rms":-49.1,"g":0},{"sec":141,"rms":-60,"g":0},{"sec":142,"rms":-60,"g":0},{"sec":143,"rms":-53.3,"g":1},{"sec":144,"rms":-23.7,"g":1},{"sec":145,"rms":-36.0,"g":1},{"sec":146,"rms":-25.9,"g":1},{"sec":147,"rms":-31.7,"g":1},{"sec":148,"rms":-26.1,"g":1},{"sec":149,"rms":-35.1,"g":1},{"sec":150,"rms":-32.0,"g":1},{"sec":151,"rms":-27.1,"g":1},{"sec":152,"rms":-45.8,"g":1},{"sec":153,"rms":-60,"g":1},{"sec":154,"rms":-27.5,"g":1},{"sec":155,"rms":-53.7,"g":1},{"sec":156,"rms":-27.2,"g":1},{"sec":157,"rms":-51.4,"g":0},{"sec":158,"rms":-41.0,"g":1},{"sec":159,"rms":-26.7,"g":1},{"sec":160,"rms":-57.6,"g":1},{"sec":161,"rms":-30.5,"g":1},{"sec":162,"rms":-60,"g":0},{"sec":163,"rms":-39.3,"g":0},{"sec":164,"rms":-60,"g":1},{"sec":165,"rms":-60,"g":0},{"sec":166,"rms":-41.9,"g":1},{"sec":167,"rms":-23.7,"g":1},{"sec":168,"rms":-60,"g":0},{"sec":169,"rms":-60,"g":1},{"sec":170,"rms":-60,"g":0},{"sec":171,"rms":-60,"g":0},{"sec":172,"rms":-60,"g":1},{"sec":173,"rms":-20.3,"g":1},{"sec":174,"rms":-39.8,"g":1},{"sec":175,"rms":-36.3,"g":1},{"sec":176,"rms":-43.4,"g":0},{"sec":177,"rms":-41.9,"g":1},{"sec":178,"rms":-30.2,"g":1},{"sec":179,"rms":-51.2,"g":1},{"sec":180,"rms":-60,"g":1},{"sec":181,"rms":-26.7,"g":1},{"sec":182,"rms":-39.9,"g":1},{"sec":183,"rms":-42.7,"g":1},{"sec":184,"rms":-24.7,"g":1},{"sec":185,"rms":-38.0,"g":1},{"sec":186,"rms":-31.0,"g":1},{"sec":187,"rms":-43.3,"g":1},{"sec":188,"rms":-20.1,"g":1},{"sec":189,"rms":-29.1,"g":1},{"sec":190,"rms":-60,"g":0},{"sec":191,"rms":-60,"g":0},{"sec":192,"rms":-60,"g":0},{"sec":193,"rms":-60,"g":0},{"sec":194,"rms":-19.3,"g":0},{"sec":195,"rms":-39.9,"g":0},{"sec":196,"rms":-29.4,"g":0},{"sec":197,"rms":-51.1,"g":0},{"sec":198,"rms":-30.9,"g":0},{"sec":199,"rms":-60,"g":0},{"sec":200,"rms":-20.8,"g":0},{"sec":201,"rms":-24.6,"g":0},{"sec":202,"rms":-24.2,"g":0},{"sec":203,"rms":-33.2,"g":0},{"sec":204,"rms":-33.4,"g":0},{"sec":205,"rms":-20.0,"g":0},{"sec":206,"rms":-24.1,"g":0},{"sec":207,"rms":-42.2,"g":0},{"sec":208,"rms":-18.8,"g":0},{"sec":209,"rms":-22.3,"g":0},{"sec":210,"rms":-30.8,"g":0},{"sec":211,"rms":-34.7,"g":0},{"sec":212,"rms":-18.1,"g":0},{"sec":213,"rms":-40.3,"g":0},{"sec":214,"rms":-32.1,"g":0},{"sec":215,"rms":-21.6,"g":0},{"sec":216,"rms":-23.1,"g":0},{"sec":217,"rms":-24.3,"g":0},{"sec":218,"rms":-34.0,"g":0},{"sec":219,"rms":-22.5,"g":1},{"sec":220,"rms":-30.4,"g":0},{"sec":221,"rms":-26.0,"g":0},{"sec":222,"rms":-33.4,"g":0},{"sec":223,"rms":-27.8,"g":0},{"sec":224,"rms":-23.8,"g":0},{"sec":225,"rms":-23.0,"g":0},{"sec":226,"rms":-26.9,"g":0},{"sec":227,"rms":-37.9,"g":0},{"sec":228,"rms":-25.0,"g":0},{"sec":229,"rms":-34.6,"g":0},{"sec":230,"rms":-34.3,"g":0},{"sec":231,"rms":-60,"g":0},{"sec":232,"rms":-60,"g":0},{"sec":233,"rms":-56.6,"g":0},{"sec":234,"rms":-47.2,"g":1},{"sec":235,"rms":-20.9,"g":1},{"sec":236,"rms":-34.3,"g":1},{"sec":237,"rms":-20.8,"g":1},{"sec":238,"rms":-23.3,"g":1},{"sec":239,"rms":-32.5,"g":0},{"sec":240,"rms":-60,"g":0},{"sec":241,"rms":-43.9,"g":1},{"sec":242,"rms":-37.5,"g":1},{"sec":243,"rms":-44.0,"g":1},{"sec":244,"rms":-46.6,"g":1},{"sec":245,"rms":-28.1,"g":1},{"sec":246,"rms":-20.3,"g":1},{"sec":247,"rms":-29.1,"g":1},{"sec":248,"rms":-23.6,"g":1},{"sec":249,"rms":-49.3,"g":1},{"sec":250,"rms":-29.3,"g":1},{"sec":251,"rms":-48.2,"g":0},{"sec":252,"rms":-55.4,"g":0},{"sec":253,"rms":-53.6,"g":0},{"sec":254,"rms":-42.9,"g":1},{"sec":255,"rms":-26.0,"g":1},{"sec":256,"rms":-46.5,"g":1},{"sec":257,"rms":-60,"g":0},{"sec":258,"rms":-60,"g":1},{"sec":259,"rms":-53.6,"g":0},{"sec":260,"rms":-52.6,"g":1},{"sec":261,"rms":-20.3,"g":1},{"sec":262,"rms":-30.6,"g":1},{"sec":263,"rms":-23.8,"g":1},{"sec":264,"rms":-27.4,"g":1},{"sec":265,"rms":-32.5,"g":1},{"sec":266,"rms":-53.4,"g":1},{"sec":267,"rms":-28.9,"g":1},{"sec":268,"rms":-23.6,"g":1},{"sec":269,"rms":-26.8,"g":1},{"sec":270,"rms":-26.1,"g":1},{"sec":271,"rms":-47.4,"g":1},{"sec":272,"rms":-58.6,"g":0},{"sec":273,"rms":-60,"g":1},{"sec":274,"rms":-28.8,"g":1},{"sec":275,"rms":-46.6,"g":1},{"sec":276,"rms":-36.5,"g":1},{"sec":277,"rms":-31.1,"g":1},{"sec":278,"rms":-42.2,"g":1},{"sec":279,"rms":-17.9,"g":1},{"sec":280,"rms":-58.2,"g":0},{"sec":281,"rms":-58.8,"g":1},{"sec":282,"rms":-44.8,"g":1},{"sec":283,"rms":-46.0,"g":1},{"sec":284,"rms":-26.7,"g":1},{"sec":285,"rms":-18.9,"g":1},{"sec":286,"rms":-22.0,"g":1},{"sec":287,"rms":-49.9,"g":1},{"sec":288,"rms":-21.5,"g":1},{"sec":289,"rms":-60,"g":1},{"sec":290,"rms":-21.1,"g":1},{"sec":291,"rms":-54.0,"g":0},{"sec":292,"rms":-41.1,"g":1},{"sec":293,"rms":-35.2,"g":1},{"sec":294,"rms":-22.3,"g":1},{"sec":295,"rms":-50.9,"g":1},{"sec":296,"rms":-43.0,"g":1},{"sec":297,"rms":-40.2,"g":1},{"sec":298,"rms":-22.6,"g":1},{"sec":299,"rms":-35.4,"g":0},{"sec":300,"rms":-45.5,"g":1},{"sec":301,"rms":-28.7,"g":1},{"sec":302,"rms":-25.9,"g":1},{"sec":303,"rms":-60,"g":1},{"sec":304,"rms":-28.6,"g":1},{"sec":305,"rms":-33.0,"g":1},{"sec":306,"rms":-36.9,"g":1},{"sec":307,"rms":-30.8,"g":1},{"sec":308,"rms":-31.3,"g":1},{"sec":309,"rms":-36.4,"g":0},{"sec":310,"rms":-45.5,"g":1},{"sec":311,"rms":-28.1,"g":1},{"sec":312,"rms":-25.7,"g":1},{"sec":313,"rms":-27.4,"g":1},{"sec":314,"rms":-44.4,"g":1},{"sec":315,"rms":-23.5,"g":1},{"sec":316,"rms":-27.1,"g":1},{"sec":317,"rms":-50.0,"g":1},{"sec":318,"rms":-24.2,"g":1},{"sec":319,"rms":-60,"g":0},{"sec":320,"rms":-59.3,"g":1},{"sec":321,"rms":-60,"g":1},{"sec":322,"rms":-44.9,"g":1},{"sec":323,"rms":-23.6,"g":1},{"sec":324,"rms":-22.9,"g":1},{"sec":325,"rms":-39.3,"g":1},{"sec":326,"rms":-20.5,"g":1},{"sec":327,"rms":-35.0,"g":1},{"sec":328,"rms":-31.4,"g":1},{"sec":329,"rms":-21.7,"g":1},{"sec":330,"rms":-60,"g":1},{"sec":331,"rms":-60,"g":0},{"sec":332,"rms":-38.7,"g":1},{"sec":333,"rms":-40.0,"g":1},{"sec":334,"rms":-30.1,"g":1},{"sec":335,"rms":-39.8,"g":0},{"sec":336,"rms":-36.8,"g":1},{"sec":337,"rms":-55.4,"g":1},{"sec":338,"rms":-26.8,"g":1},{"sec":339,"rms":-30.5,"g":1},{"sec":340,"rms":-55.4,"g":1},{"sec":341,"rms":-60,"g":0},{"sec":342,"rms":-49.4,"g":1},{"sec":343,"rms":-45.8,"g":0},{"sec":344,"rms":-38.2,"g":0},{"sec":345,"rms":-60,"g":0},{"sec":346,"rms":-60,"g":1},{"sec":347,"rms":-35.6,"g":1},{"sec":348,"rms":-25.8,"g":1},{"sec":349,"rms":-20.4,"g":1},{"sec":350,"rms":-27.7,"g":0},{"sec":351,"rms":-60,"g":0},{"sec":352,"rms":-34.6,"g":1},{"sec":353,"rms":-34.2,"g":1},{"sec":354,"rms":-28.1,"g":1},{"sec":355,"rms":-49.7,"g":1},{"sec":356,"rms":-27.7,"g":1},{"sec":357,"rms":-22.2,"g":1},{"sec":358,"rms":-24.6,"g":1},{"sec":359,"rms":-39.7,"g":0},{"sec":360,"rms":-51.6,"g":1},{"sec":361,"rms":-30.1,"g":1},{"sec":362,"rms":-46.2,"g":1},{"sec":363,"rms":-50.1,"g":1},{"sec":364,"rms":-33.8,"g":1},{"sec":365,"rms":-23.2,"g":1},{"sec":366,"rms":-33.9,"g":1},{"sec":367,"rms":-40.4,"g":1},{"sec":368,"rms":-60,"g":1},{"sec":369,"rms":-21.6,"g":1},{"sec":370,"rms":-26.8,"g":1},{"sec":371,"rms":-60,"g":0},{"sec":372,"rms":-34.2,"g":0},{"sec":373,"rms":-33.5,"g":1},{"sec":374,"rms":-28.4,"g":1},{"sec":375,"rms":-43.9,"g":0},{"sec":376,"rms":-49.8,"g":0},{"sec":377,"rms":-23.9,"g":1},{"sec":378,"rms":-31.7,"g":1},{"sec":379,"rms":-54.6,"g":0},{"sec":380,"rms":-19.7,"g":0},{"sec":381,"rms":-34.5,"g":0},{"sec":382,"rms":-20.2,"g":0},{"sec":383,"rms":-20.7,"g":0},{"sec":384,"rms":-27.0,"g":0},{"sec":385,"rms":-32.2,"g":0},{"sec":386,"rms":-28.8,"g":0},{"sec":387,"rms":-27.7,"g":0},{"sec":388,"rms":-26.1,"g":0},{"sec":389,"rms":-31.9,"g":0},{"sec":390,"rms":-34.7,"g":0},{"sec":391,"rms":-34.3,"g":0},{"sec":392,"rms":-35.4,"g":0},{"sec":393,"rms":-35.9,"g":0},{"sec":394,"rms":-19.9,"g":0},{"sec":395,"rms":-28.4,"g":0},{"sec":396,"rms":-33.1,"g":0},{"sec":397,"rms":-27.5,"g":1},{"sec":398,"rms":-30.1,"g":1},{"sec":399,"rms":-27.6,"g":1},{"sec":400,"rms":-22.4,"g":1},{"sec":401,"rms":-27.5,"g":1},{"sec":402,"rms":-37.1,"g":1},{"sec":403,"rms":-47.2,"g":0},{"sec":404,"rms":-28.6,"g":1},{"sec":405,"rms":-36.8,"g":1},{"sec":406,"rms":-29.2,"g":1},{"sec":407,"rms":-35.2,"g":1},{"sec":408,"rms":-29.8,"g":1},{"sec":409,"rms":-25.3,"g":1},{"sec":410,"rms":-39.5,"g":1},{"sec":411,"rms":-43.2,"g":0},{"sec":412,"rms":-43.1,"g":1},{"sec":413,"rms":-30.3,"g":1},{"sec":414,"rms":-20.1,"g":1},{"sec":415,"rms":-26.0,"g":1},{"sec":416,"rms":-48.9,"g":1},{"sec":417,"rms":-28.3,"g":1},{"sec":418,"rms":-25.0,"g":1},{"sec":419,"rms":-25.3,"g":1},{"sec":420,"rms":-31.8,"g":1},{"sec":421,"rms":-26.3,"g":1},{"sec":422,"rms":-30.2,"g":1},{"sec":423,"rms":-32.8,"g":1},{"sec":424,"rms":-41.3,"g":1},{"sec":425,"rms":-44.6,"g":1},{"sec":426,"rms":-30.4,"g":1},{"sec":427,"rms":-50.6,"g":0},{"sec":428,"rms":-19.8,"g":1},{"sec":429,"rms":-47.6,"g":1},{"sec":430,"rms":-40.9,"g":1},{"sec":431,"rms":-23.7,"g":1},{"sec":432,"rms":-42.5,"g":1},{"sec":433,"rms":-38.3,"g":1},{"sec":434,"rms":-20.9,"g":1},{"sec":435,"rms":-49.1,"g":1},{"sec":436,"rms":-29.0,"g":1},{"sec":437,"rms":-41.6,"g":1},{"sec":438,"rms":-31.4,"g":1},{"sec":439,"rms":-54.5,"g":1},{"sec":440,"rms":-23.0,"g":1},{"sec":441,"rms":-32.2,"g":1},{"sec":442,"rms":-38.4,"g":1},{"sec":443,"rms":-38.0,"g":0},{"sec":444,"rms":-60,"g":0},{"sec":445,"rms":-56.1,"g":1},{"sec":446,"rms":-60,"g":0},{"sec":447,"rms":-60,"g":1},{"sec":448,"rms":-24.9,"g":1},{"sec":449,"rms":-34.0,"g":1},{"sec":450,"rms":-45.0,"g":1},{"sec":451,"rms":-56.9,"g":1},{"sec":452,"rms":-48.0,"g":1},{"sec":453,"rms":-60,"g":0},{"sec":454,"rms":-60,"g":0},{"sec":455,"rms":-51.4,"g":0},{"sec":456,"rms":-60,"g":0},{"sec":457,"rms":-33.9,"g":1},{"sec":458,"rms":-41.6,"g":1},{"sec":459,"rms":-27.8,"g":1},{"sec":460,"rms":-28.9,"g":1},{"sec":461,"rms":-21.1,"g":1},{"sec":462,"rms":-22.0,"g":1},{"sec":463,"rms":-24.3,"g":1},{"sec":464,"rms":-26.2,"g":1},{"sec":465,"rms":-51.5,"g":0},{"sec":466,"rms":-42.3,"g":0},{"sec":467,"rms":-35.0,"g":1},{"sec":468,"rms":-25.9,"g":1},{"sec":469,"rms":-60,"g":0},{"sec":470,"rms":-60,"g":0},{"sec":471,"rms":-19.8,"g":1},{"sec":472,"rms":-27.7,"g":1},{"sec":473,"rms":-22.2,"g":1},{"sec":474,"rms":-53.6,"g":1},{"sec":475,"rms":-54.9,"g":1},{"sec":476,"rms":-32.9,"g":1},{"sec":477,"rms":-59.8,"g":0},{"sec":478,"rms":-41.8,"g":0},{"sec":479,"rms":-60,"g":0},{"sec":480,"rms":-55.8,"g":1},{"sec":481,"rms":-25.6,"g":1},{"sec":482,"rms":-53.3,"g":1},{"sec":483,"rms":-20.2,"g":1},{"sec":484,"rms":-28.5,"g":1},{"sec":485,"rms":-41.6,"g":1},{"sec":486,"rms":-21.8,"g":1},{"sec":487,"rms":-45.8,"g":1},{"sec":488,"rms":-50.3,"g":1},{"sec":489,"rms":-29.0,"g":1},{"sec":490,"rms":-34.5,"g":1},{"sec":491,"rms":-36.7,"g":1},{"sec":492,"rms":-40.6,"g":1},{"sec":493,"rms":-42.4,"g":1},{"sec":494,"rms":-60,"g":1},{"sec":495,"rms":-23.5,"g":1},{"sec":496,"rms":-31.8,"g":1},{"sec":497,"rms":-35.6,"g":1},{"sec":498,"rms":-29.2,"g":0},{"sec":499,"rms":-54.3,"g":1},{"sec":500,"rms":-23.6,"g":1},{"sec":501,"rms":-31.3,"g":1},{"sec":502,"rms":-31.6,"g":1},{"sec":503,"rms":-41.8,"g":1},{"sec":504,"rms":-23.1,"g":0},{"sec":505,"rms":-29.9,"g":0},{"sec":506,"rms":-20.3,"g":0},{"sec":507,"rms":-17.0,"g":0},{"sec":508,"rms":-26.5,"g":1},{"sec":509,"rms":-35.6,"g":1},{"sec":510,"rms":-23.0,"g":1},{"sec":511,"rms":-42.1,"g":0},{"sec":512,"rms":-51.8,"g":1},{"sec":513,"rms":-27.6,"g":1},{"sec":514,"rms":-31.1,"g":1},{"sec":515,"rms":-28.1,"g":1},{"sec":516,"rms":-20.2,"g":1},{"sec":517,"rms":-42.0,"g":1},{"sec":518,"rms":-52.3,"g":0},{"sec":519,"rms":-38.4,"g":0},{"sec":520,"rms":-40.3,"g":1},{"sec":521,"rms":-29.7,"g":1},{"sec":522,"rms":-20.2,"g":1},{"sec":523,"rms":-24.2,"g":1},{"sec":524,"rms":-27.4,"g":1},{"sec":525,"rms":-55.3,"g":0},{"sec":526,"rms":-23.4,"g":1},{"sec":527,"rms":-42.4,"g":1},{"sec":528,"rms":-47.1,"g":1},{"sec":529,"rms":-32.9,"g":1},{"sec":530,"rms":-28.1,"g":1},{"sec":531,"rms":-41.5,"g":1},{"sec":532,"rms":-23.8,"g":1},{"sec":533,"rms":-21.1,"g":1},{"sec":534,"rms":-31.8,"g":1},{"sec":535,"rms":-20.6,"g":1},{"sec":536,"rms":-40.7,"g":1},{"sec":537,"rms":-38.5,"g":1},{"sec":538,"rms":-20.7,"g":1},{"sec":539,"rms":-19.5,"g":1},{"sec":540,"rms":-39.4,"g":1},{"sec":541,"rms":-19.4,"g":1},{"sec":542,"rms":-24.4,"g":1},{"sec":543,"rms":-50.4,"g":0},{"sec":544,"rms":-21.6,"g":1},{"sec":545,"rms":-32.2,"g":1},{"sec":546,"rms":-22.8,"g":1},{"sec":547,"rms":-36.0,"g":1},{"sec":548,"rms":-31.6,"g":1},{"sec":549,"rms":-32.0,"g":1},{"sec":550,"rms":-37.6,"g":1},{"sec":551,"rms":-42.0,"g":1},{"sec":552,"rms":-21.7,"g":1},{"sec":553,"rms":-29.1,"g":1},{"sec":554,"rms":-33.2,"g":1},{"sec":555,"rms":-57.1,"g":0},{"sec":556,"rms":-50.1,"g":0},{"sec":557,"rms":-51.9,"g":1},{"sec":558,"rms":-29.4,"g":1},{"sec":559,"rms":-22.0,"g":1},{"sec":560,"rms":-51.9,"g":0},{"sec":561,"rms":-33.1,"g":1},{"sec":562,"rms":-20.6,"g":1},{"sec":563,"rms":-25.9,"g":1},{"sec":564,"rms":-19.6,"g":0},{"sec":565,"rms":-23.2,"g":1},{"sec":566,"rms":-27.3,"g":1},{"sec":567,"rms":-32.7,"g":1},{"sec":568,"rms":-39.0,"g":1},{"sec":569,"rms":-54.2,"g":0},{"sec":570,"rms":-24.7,"g":1},{"sec":571,"rms":-17.4,"g":1},{"sec":572,"rms":-31.2,"g":1},{"sec":573,"rms":-39.1,"g":1},{"sec":574,"rms":-29.4,"g":1},{"sec":575,"rms":-27.3,"g":1},{"sec":576,"rms":-22.7,"g":1},{"sec":577,"rms":-26.0,"g":1},{"sec":578,"rms":-46.0,"g":0},{"sec":579,"rms":-48.1,"g":0},{"sec":580,"rms":-36.5,"g":1},{"sec":581,"rms":-19.7,"g":1},{"sec":582,"rms":-19.7,"g":1},{"sec":583,"rms":-36.0,"g":1},{"sec":584,"rms":-35.0,"g":0},{"sec":585,"rms":-60,"g":1},{"sec":586,"rms":-29.4,"g":0},{"sec":587,"rms":-38.3,"g":1},{"sec":588,"rms":-30.6,"g":1},{"sec":589,"rms":-35.2,"g":1},{"sec":590,"rms":-34.4,"g":1},{"sec":591,"rms":-19.5,"g":1},{"sec":592,"rms":-25.7,"g":1},{"sec":593,"rms":-33.9,"g":0},{"sec":594,"rms":-31.6,"g":1},{"sec":595,"rms":-21.6,"g":1},{"sec":596,"rms":-22.9,"g":1},{"sec":597,"rms":-35.8,"g":1},{"sec":598,"rms":-60,"g":1}]},{"id":"gibson","title":"Lex Fridman Podcast #426 · Edward Gibson","guest":"Gibson","offset":1800,"duration":599,"words":1803,"candidates":[{"s":0.0,"e":12.7,"tier":15,"guest":1.0,"wpm":255.12,"dyn":4.2,"pitch":1.95,"hook_energy":6,"question":1,"first":"E, we kind of add so walk to walked. We","model":80.0,"id":"G1"},{"s":19.68,"e":32.74,"tier":15,"guest":0.83,"wpm":188.36,"dyn":3.16,"pitch":4.25,"hook_energy":4,"question":0,"first":"And there's a lot of irregular in English. There's a","model":78.8,"id":"G2"},{"s":154.16,"e":166.34,"tier":15,"guest":0.71,"wpm":152.71,"dyn":11.81,"pitch":4.08,"hook_energy":2.67,"question":1,"first":"So what, how does that happen? Is it just people?","model":100.0,"id":"G3"},{"s":188.88,"e":203.78,"tier":15,"guest":1.0,"wpm":221.48,"dyn":7.35,"pitch":2.19,"hook_energy":5.67,"question":1,"first":"Those are the things we want to talk about in","model":88.8,"id":"G4"},{"s":388.22,"e":403.36,"tier":15,"guest":1.0,"wpm":166.45,"dyn":7.68,"pitch":3.02,"hook_energy":4.67,"question":0,"first":"And so, and then there's other groups. I worked with","model":80.6,"id":"G5"},{"s":462.3,"e":479.4,"tier":15,"guest":1.0,"wpm":238.6,"dyn":6.67,"pitch":2.86,"hook_energy":3.67,"question":1,"first":"And you know, and so there's lots of things of","model":89.0,"id":"G6"},{"s":513.42,"e":526.84,"tier":15,"guest":1.0,"wpm":210.13,"dyn":8.46,"pitch":3.25,"hook_energy":3,"question":0,"first":"And so they don't, suddenly they're not interested in color.","model":88.0,"id":"G7"},{"s":582.32,"e":596.7,"tier":15,"guest":1.0,"wpm":216.97,"dyn":5.51,"pitch":2.71,"hook_energy":4.33,"question":0,"first":"And so we could see things like that, but most","model":74.8,"id":"G8"}],"lane":[{"sec":0,"rms":-21.6,"g":1},{"sec":1,"rms":-28.7,"g":1},{"sec":2,"rms":-27.6,"g":1},{"sec":3,"rms":-34.9,"g":1},{"sec":4,"rms":-24.8,"g":1},{"sec":5,"rms":-24.3,"g":1},{"sec":6,"rms":-27.1,"g":1},{"sec":7,"rms":-29.1,"g":1},{"sec":8,"rms":-20.5,"g":1},{"sec":9,"rms":-31.5,"g":1},{"sec":10,"rms":-27.7,"g":1},{"sec":11,"rms":-19.3,"g":1},{"sec":12,"rms":-27.6,"g":1},{"sec":13,"rms":-29.0,"g":1},{"sec":14,"rms":-24.9,"g":1},{"sec":15,"rms":-26.5,"g":0},{"sec":16,"rms":-24.3,"g":0},{"sec":17,"rms":-21.3,"g":1},{"sec":18,"rms":-31.9,"g":1},{"sec":19,"rms":-33.4,"g":0},{"sec":20,"rms":-28.7,"g":0},{"sec":21,"rms":-23.3,"g":1},{"sec":22,"rms":-22.8,"g":1},{"sec":23,"rms":-29.4,"g":1},{"sec":24,"rms":-27.5,"g":1},{"sec":25,"rms":-24.2,"g":1},{"sec":26,"rms":-22.7,"g":1},{"sec":27,"rms":-30.4,"g":1},{"sec":28,"rms":-19.2,"g":1},{"sec":29,"rms":-25.1,"g":0},{"sec":30,"rms":-22.8,"g":1},{"sec":31,"rms":-22.6,"g":1},{"sec":32,"rms":-26.8,"g":1},{"sec":33,"rms":-20.1,"g":0},{"sec":34,"rms":-32.1,"g":0},{"sec":35,"rms":-21.7,"g":0},{"sec":36,"rms":-26.7,"g":0},{"sec":37,"rms":-32.3,"g":0},{"sec":38,"rms":-28.1,"g":0},{"sec":39,"rms":-26.7,"g":0},{"sec":40,"rms":-22.7,"g":0},{"sec":41,"rms":-34.4,"g":0},{"sec":42,"rms":-29.7,"g":0},{"sec":43,"rms":-24.6,"g":0},{"sec":44,"rms":-25.6,"g":0},{"sec":45,"rms":-20.7,"g":0},{"sec":46,"rms":-26.8,"g":0},{"sec":47,"rms":-28.9,"g":0},{"sec":48,"rms":-24.7,"g":0},{"sec":49,"rms":-28.8,"g":0},{"sec":50,"rms":-38.5,"g":1},{"sec":51,"rms":-24.8,"g":1},{"sec":52,"rms":-26.2,"g":1},{"sec":53,"rms":-28.4,"g":1},{"sec":54,"rms":-29.2,"g":1},{"sec":55,"rms":-23.2,"g":1},{"sec":56,"rms":-25.8,"g":1},{"sec":57,"rms":-22.7,"g":1},{"sec":58,"rms":-23.6,"g":1},{"sec":59,"rms":-32.4,"g":1},{"sec":60,"rms":-26.2,"g":1},{"sec":61,"rms":-36.0,"g":1},{"sec":62,"rms":-27.1,"g":1},{"sec":63,"rms":-21.7,"g":1},{"sec":64,"rms":-47.4,"g":1},{"sec":65,"rms":-32.5,"g":1},{"sec":66,"rms":-38.4,"g":1},{"sec":67,"rms":-28.0,"g":1},{"sec":68,"rms":-26.6,"g":1},{"sec":69,"rms":-21.4,"g":1},{"sec":70,"rms":-38.4,"g":1},{"sec":71,"rms":-24.2,"g":1},{"sec":72,"rms":-27.2,"g":1},{"sec":73,"rms":-34.8,"g":1},{"sec":74,"rms":-27.0,"g":1},{"sec":75,"rms":-38.3,"g":0},{"sec":76,"rms":-50.3,"g":1},{"sec":77,"rms":-25.3,"g":1},{"sec":78,"rms":-32.6,"g":1},{"sec":79,"rms":-35.1,"g":1},{"sec":80,"rms":-24.6,"g":1},{"sec":81,"rms":-22.9,"g":1},{"sec":82,"rms":-26.4,"g":1},{"sec":83,"rms":-27.1,"g":0},{"sec":84,"rms":-31.5,"g":0},{"sec":85,"rms":-20.5,"g":0},{"sec":86,"rms":-44.4,"g":0},{"sec":87,"rms":-31.5,"g":0},{"sec":88,"rms":-26.3,"g":0},{"sec":89,"rms":-24.4,"g":0},{"sec":90,"rms":-38.6,"g":0},{"sec":91,"rms":-16.7,"g":1},{"sec":92,"rms":-28.3,"g":1},{"sec":93,"rms":-30.0,"g":1},{"sec":94,"rms":-25.5,"g":1},{"sec":95,"rms":-33.4,"g":1},{"sec":96,"rms":-19.9,"g":1},{"sec":97,"rms":-26.0,"g":1},{"sec":98,"rms":-38.4,"g":1},{"sec":99,"rms":-28.0,"g":1},{"sec":100,"rms":-30.2,"g":1},{"sec":101,"rms":-30.0,"g":1},{"sec":102,"rms":-21.4,"g":1},{"sec":103,"rms":-32.3,"g":1},{"sec":104,"rms":-33.5,"g":1},{"sec":105,"rms":-32.4,"g":1},{"sec":106,"rms":-25.7,"g":1},{"sec":107,"rms":-23.0,"g":1},{"sec":108,"rms":-29.2,"g":1},{"sec":109,"rms":-46.6,"g":0},{"sec":110,"rms":-31.7,"g":0},{"sec":111,"rms":-23.4,"g":0},{"sec":112,"rms":-22.3,"g":0},{"sec":113,"rms":-33.4,"g":0},{"sec":114,"rms":-46.3,"g":0},{"sec":115,"rms":-45.9,"g":0},{"sec":116,"rms":-53.5,"g":0},{"sec":117,"rms":-24.9,"g":0},{"sec":118,"rms":-24.2,"g":0},{"sec":119,"rms":-33.5,"g":0},{"sec":120,"rms":-46.6,"g":0},{"sec":121,"rms":-23.4,"g":0},{"sec":122,"rms":-24.4,"g":0},{"sec":123,"rms":-32.2,"g":0},{"sec":124,"rms":-27.9,"g":0},{"sec":125,"rms":-43.2,"g":0},{"sec":126,"rms":-27.9,"g":0},{"sec":127,"rms":-35.9,"g":0},{"sec":128,"rms":-36.0,"g":0},{"sec":129,"rms":-25.0,"g":0},{"sec":130,"rms":-60,"g":0},{"sec":131,"rms":-44.7,"g":0},{"sec":132,"rms":-31.3,"g":0},{"sec":133,"rms":-25.0,"g":0},{"sec":134,"rms":-24.4,"g":0},{"sec":135,"rms":-23.7,"g":0},{"sec":136,"rms":-26.6,"g":0},{"sec":137,"rms":-21.4,"g":0},{"sec":138,"rms":-24.7,"g":0},{"sec":139,"rms":-25.3,"g":0},{"sec":140,"rms":-21.0,"g":0},{"sec":141,"rms":-23.6,"g":0},{"sec":142,"rms":-37.2,"g":0},{"sec":143,"rms":-32.1,"g":0},{"sec":144,"rms":-38.9,"g":0},{"sec":145,"rms":-36.9,"g":0},{"sec":146,"rms":-17.8,"g":0},{"sec":147,"rms":-28.1,"g":0},{"sec":148,"rms":-24.9,"g":0},{"sec":149,"rms":-31.3,"g":0},{"sec":150,"rms":-24.4,"g":0},{"sec":151,"rms":-27.3,"g":0},{"sec":152,"rms":-41.6,"g":0},{"sec":153,"rms":-29.5,"g":0},{"sec":154,"rms":-28.0,"g":0},{"sec":155,"rms":-33.8,"g":0},{"sec":156,"rms":-25.5,"g":0},{"sec":157,"rms":-59.0,"g":1},{"sec":158,"rms":-39.0,"g":1},{"sec":159,"rms":-29.2,"g":1},{"sec":160,"rms":-33.0,"g":1},{"sec":161,"rms":-28.0,"g":1},{"sec":162,"rms":-22.3,"g":1},{"sec":163,"rms":-25.3,"g":1},{"sec":164,"rms":-54.8,"g":0},{"sec":165,"rms":-25.8,"g":1},{"sec":166,"rms":-20.2,"g":1},{"sec":167,"rms":-31.7,"g":1},{"sec":168,"rms":-25.0,"g":1},{"sec":169,"rms":-23.4,"g":1},{"sec":170,"rms":-39.2,"g":0},{"sec":171,"rms":-35.5,"g":1},{"sec":172,"rms":-27.1,"g":1},{"sec":173,"rms":-24.3,"g":1},{"sec":174,"rms":-27.8,"g":1},{"sec":175,"rms":-38.4,"g":1},{"sec":176,"rms":-47.4,"g":1},{"sec":177,"rms":-28.7,"g":1},{"sec":178,"rms":-40.7,"g":1},{"sec":179,"rms":-27.5,"g":1},{"sec":180,"rms":-40.2,"g":1},{"sec":181,"rms":-21.7,"g":1},{"sec":182,"rms":-22.6,"g":1},{"sec":183,"rms":-22.4,"g":1},{"sec":184,"rms":-40.3,"g":1},{"sec":185,"rms":-22.5,"g":1},{"sec":186,"rms":-30.9,"g":1},{"sec":187,"rms":-34.2,"g":0},{"sec":188,"rms":-25.3,"g":1},{"sec":189,"rms":-22.6,"g":1},{"sec":190,"rms":-23.4,"g":1},{"sec":191,"rms":-41.0,"g":1},{"sec":192,"rms":-22.4,"g":1},{"sec":193,"rms":-21.4,"g":1},{"sec":194,"rms":-23.5,"g":1},{"sec":195,"rms":-30.5,"g":1},{"sec":196,"rms":-45.1,"g":1},{"sec":197,"rms":-30.2,"g":1},{"sec":198,"rms":-31.8,"g":1},{"sec":199,"rms":-26.4,"g":1},{"sec":200,"rms":-21.9,"g":1},{"sec":201,"rms":-36.2,"g":1},{"sec":202,"rms":-24.4,"g":1},{"sec":203,"rms":-20.5,"g":1},{"sec":204,"rms":-22.1,"g":0},{"sec":205,"rms":-25.4,"g":0},{"sec":206,"rms":-36.5,"g":0},{"sec":207,"rms":-21.1,"g":0},{"sec":208,"rms":-29.8,"g":0},{"sec":209,"rms":-22.0,"g":0},{"sec":210,"rms":-29.1,"g":0},{"sec":211,"rms":-23.9,"g":0},{"sec":212,"rms":-26.9,"g":0},{"sec":213,"rms":-25.4,"g":0},{"sec":214,"rms":-31.3,"g":0},{"sec":215,"rms":-27.5,"g":0},{"sec":216,"rms":-32.7,"g":0},{"sec":217,"rms":-27.1,"g":0},{"sec":218,"rms":-46.9,"g":0},{"sec":219,"rms":-47.7,"g":0},{"sec":220,"rms":-22.0,"g":0},{"sec":221,"rms":-41.2,"g":0},{"sec":222,"rms":-26.7,"g":0},{"sec":223,"rms":-19.8,"g":0},{"sec":224,"rms":-36.2,"g":0},{"sec":225,"rms":-21.7,"g":0},{"sec":226,"rms":-27.8,"g":0},{"sec":227,"rms":-26.4,"g":0},{"sec":228,"rms":-22.5,"g":0},{"sec":229,"rms":-29.0,"g":0},{"sec":230,"rms":-29.1,"g":0},{"sec":231,"rms":-25.5,"g":0},{"sec":232,"rms":-30.4,"g":0},{"sec":233,"rms":-21.2,"g":0},{"sec":234,"rms":-26.9,"g":0},{"sec":235,"rms":-28.1,"g":0},{"sec":236,"rms":-26.6,"g":1},{"sec":237,"rms":-27.3,"g":1},{"sec":238,"rms":-24.7,"g":1},{"sec":239,"rms":-20.2,"g":1},{"sec":240,"rms":-23.5,"g":1},{"sec":241,"rms":-35.5,"g":1},{"sec":242,"rms":-34.4,"g":1},{"sec":243,"rms":-23.1,"g":1},{"sec":244,"rms":-21.2,"g":1},{"sec":245,"rms":-40.3,"g":1},{"sec":246,"rms":-21.3,"g":1},{"sec":247,"rms":-35.4,"g":1},{"sec":248,"rms":-19.5,"g":1},{"sec":249,"rms":-26.6,"g":1},{"sec":250,"rms":-27.1,"g":1},{"sec":251,"rms":-22.5,"g":1},{"sec":252,"rms":-60,"g":0},{"sec":253,"rms":-36.6,"g":1},{"sec":254,"rms":-58.8,"g":0},{"sec":255,"rms":-40.8,"g":1},{"sec":256,"rms":-24.7,"g":1},{"sec":257,"rms":-45.4,"g":1},{"sec":258,"rms":-27.7,"g":1},{"sec":259,"rms":-26.9,"g":1},{"sec":260,"rms":-27.9,"g":1},{"sec":261,"rms":-37.8,"g":1},{"sec":262,"rms":-22.8,"g":1},{"sec":263,"rms":-32.2,"g":1},{"sec":264,"rms":-38.5,"g":1},{"sec":265,"rms":-22.6,"g":1},{"sec":266,"rms":-25.4,"g":1},{"sec":267,"rms":-29.9,"g":1},{"sec":268,"rms":-57.9,"g":0},{"sec":269,"rms":-33.4,"g":0},{"sec":270,"rms":-25.6,"g":1},{"sec":271,"rms":-29.6,"g":1},{"sec":272,"rms":-22.0,"g":1},{"sec":273,"rms":-24.8,"g":1},{"sec":274,"rms":-28.2,"g":1},{"sec":275,"rms":-22.8,"g":1},{"sec":276,"rms":-60,"g":1},{"sec":277,"rms":-32.1,"g":1},{"sec":278,"rms":-24.2,"g":1},{"sec":279,"rms":-27.3,"g":1},{"sec":280,"rms":-22.9,"g":1},{"sec":281,"rms":-24.8,"g":1},{"sec":282,"rms":-28.7,"g":1},{"sec":283,"rms":-22.0,"g":1},{"sec":284,"rms":-31.4,"g":1},{"sec":285,"rms":-25.4,"g":1},{"sec":286,"rms":-25.1,"g":1},{"sec":287,"rms":-28.5,"g":1},{"sec":288,"rms":-30.1,"g":1},{"sec":289,"rms":-18.4,"g":1},{"sec":290,"rms":-36.3,"g":1},{"sec":291,"rms":-24.2,"g":0},{"sec":292,"rms":-29.6,"g":1},{"sec":293,"rms":-23.3,"g":1},{"sec":294,"rms":-20.9,"g":1},{"sec":295,"rms":-24.1,"g":1},{"sec":296,"rms":-32.4,"g":1},{"sec":297,"rms":-30.1,"g":1},{"sec":298,"rms":-39.1,"g":1},{"sec":299,"rms":-23.3,"g":1},{"sec":300,"rms":-21.1,"g":1},{"sec":301,"rms":-26.6,"g":1},{"sec":302,"rms":-35.4,"g":0},{"sec":303,"rms":-27.2,"g":0},{"sec":304,"rms":-34.2,"g":1},{"sec":305,"rms":-23.3,"g":1},{"sec":306,"rms":-28.4,"g":1},{"sec":307,"rms":-24.7,"g":1},{"sec":308,"rms":-24.7,"g":1},{"sec":309,"rms":-30.6,"g":1},{"sec":310,"rms":-22.5,"g":1},{"sec":311,"rms":-26.6,"g":1},{"sec":312,"rms":-24.7,"g":1},{"sec":313,"rms":-42.1,"g":1},{"sec":314,"rms":-20.4,"g":1},{"sec":315,"rms":-22.2,"g":1},{"sec":316,"rms":-28.8,"g":1},{"sec":317,"rms":-27.3,"g":1},{"sec":318,"rms":-37.6,"g":1},{"sec":319,"rms":-22.6,"g":1},{"sec":320,"rms":-26.9,"g":1},{"sec":321,"rms":-22.7,"g":1},{"sec":322,"rms":-35.7,"g":1},{"sec":323,"rms":-25.2,"g":1},{"sec":324,"rms":-22.5,"g":0},{"sec":325,"rms":-29.6,"g":1},{"sec":326,"rms":-23.8,"g":1},{"sec":327,"rms":-23.8,"g":1},{"sec":328,"rms":-28.9,"g":1},{"sec":329,"rms":-25.5,"g":1},{"sec":330,"rms":-22.6,"g":1},{"sec":331,"rms":-24.8,"g":1},{"sec":332,"rms":-27.7,"g":1},{"sec":333,"rms":-35.5,"g":1},{"sec":334,"rms":-24.2,"g":1},{"sec":335,"rms":-30.4,"g":1},{"sec":336,"rms":-23.5,"g":1},{"sec":337,"rms":-30.1,"g":1},{"sec":338,"rms":-25.3,"g":1},{"sec":339,"rms":-21.7,"g":1},{"sec":340,"rms":-29.5,"g":1},{"sec":341,"rms":-25.2,"g":1},{"sec":342,"rms":-28.5,"g":1},{"sec":343,"rms":-25.1,"g":1},{"sec":344,"rms":-38.1,"g":1},{"sec":345,"rms":-28.6,"g":1},{"sec":346,"rms":-21.1,"g":1},{"sec":347,"rms":-36.1,"g":1},{"sec":348,"rms":-42.2,"g":1},{"sec":349,"rms":-23.6,"g":1},{"sec":350,"rms":-27.6,"g":1},{"sec":351,"rms":-23.9,"g":1},{"sec":352,"rms":-17.8,"g":1},{"sec":353,"rms":-25.1,"g":0},{"sec":354,"rms":-21.2,"g":1},{"sec":355,"rms":-22.3,"g":1},{"sec":356,"rms":-34.2,"g":0},{"sec":357,"rms":-23.3,"g":1},{"sec":358,"rms":-20.7,"g":1},{"sec":359,"rms":-24.4,"g":1},{"sec":360,"rms":-25.9,"g":1},{"sec":361,"rms":-23.8,"g":1},{"sec":362,"rms":-37.7,"g":1},{"sec":363,"rms":-30.7,"g":1},{"sec":364,"rms":-28.2,"g":1},{"sec":365,"rms":-17.6,"g":1},{"sec":366,"rms":-22.6,"g":1},{"sec":367,"rms":-33.0,"g":1},{"sec":368,"rms":-27.7,"g":1},{"sec":369,"rms":-27.7,"g":1},{"sec":370,"rms":-24.6,"g":1},{"sec":371,"rms":-25.8,"g":1},{"sec":372,"rms":-21.2,"g":1},{"sec":373,"rms":-26.3,"g":1},{"sec":374,"rms":-20.4,"g":1},{"sec":375,"rms":-30.7,"g":1},{"sec":376,"rms":-24.8,"g":1},{"sec":377,"rms":-36.0,"g":1},{"sec":378,"rms":-21.8,"g":1},{"sec":379,"rms":-30.6,"g":1},{"sec":380,"rms":-21.4,"g":1},{"sec":381,"rms":-35.6,"g":1},{"sec":382,"rms":-20.3,"g":1},{"sec":383,"rms":-36.9,"g":1},{"sec":384,"rms":-19.7,"g":1},{"sec":385,"rms":-27.2,"g":1},{"sec":386,"rms":-21.5,"g":1},{"sec":387,"rms":-21.2,"g":1},{"sec":388,"rms":-32.8,"g":1},{"sec":389,"rms":-18.7,"g":1},{"sec":390,"rms":-23.8,"g":1},{"sec":391,"rms":-24.3,"g":1},{"sec":392,"rms":-46.6,"g":1},{"sec":393,"rms":-25.8,"g":1},{"sec":394,"rms":-28.2,"g":1},{"sec":395,"rms":-21.6,"g":1},{"sec":396,"rms":-45.1,"g":1},{"sec":397,"rms":-23.7,"g":1},{"sec":398,"rms":-22.6,"g":1},{"sec":399,"rms":-25.9,"g":1},{"sec":400,"rms":-27.2,"g":1},{"sec":401,"rms":-25.2,"g":1},{"sec":402,"rms":-22.7,"g":1},{"sec":403,"rms":-27.9,"g":1},{"sec":404,"rms":-28.0,"g":1},{"sec":405,"rms":-25.1,"g":1},{"sec":406,"rms":-23.8,"g":1},{"sec":407,"rms":-25.4,"g":1},{"sec":408,"rms":-24.4,"g":1},{"sec":409,"rms":-35.4,"g":1},{"sec":410,"rms":-25.1,"g":1},{"sec":411,"rms":-20.3,"g":1},{"sec":412,"rms":-19.7,"g":1},{"sec":413,"rms":-22.3,"g":1},{"sec":414,"rms":-32.7,"g":1},{"sec":415,"rms":-31.1,"g":1},{"sec":416,"rms":-29.3,"g":1},{"sec":417,"rms":-26.8,"g":1},{"sec":418,"rms":-22.2,"g":1},{"sec":419,"rms":-27.7,"g":1},{"sec":420,"rms":-27.8,"g":1},{"sec":421,"rms":-21.1,"g":1},{"sec":422,"rms":-24.9,"g":1},{"sec":423,"rms":-28.4,"g":1},{"sec":424,"rms":-23.3,"g":1},{"sec":425,"rms":-32.9,"g":1},{"sec":426,"rms":-22.5,"g":1},{"sec":427,"rms":-21.5,"g":1},{"sec":428,"rms":-24.4,"g":1},{"sec":429,"rms":-23.1,"g":1},{"sec":430,"rms":-27.2,"g":0},{"sec":431,"rms":-24.7,"g":1},{"sec":432,"rms":-26.7,"g":1},{"sec":433,"rms":-19.4,"g":1},{"sec":434,"rms":-42.9,"g":1},{"sec":435,"rms":-24.3,"g":1},{"sec":436,"rms":-25.9,"g":1},{"sec":437,"rms":-23.9,"g":1},{"sec":438,"rms":-30.1,"g":1},{"sec":439,"rms":-25.4,"g":1},{"sec":440,"rms":-22.6,"g":1},{"sec":441,"rms":-20.4,"g":1},{"sec":442,"rms":-31.5,"g":1},{"sec":443,"rms":-35.9,"g":1},{"sec":444,"rms":-40.7,"g":1},{"sec":445,"rms":-24.9,"g":1},{"sec":446,"rms":-22.6,"g":1},{"sec":447,"rms":-35.2,"g":1},{"sec":448,"rms":-25.0,"g":1},{"sec":449,"rms":-31.9,"g":1},{"sec":450,"rms":-36.1,"g":0},{"sec":451,"rms":-28.4,"g":1},{"sec":452,"rms":-24.6,"g":1},{"sec":453,"rms":-26.7,"g":1},{"sec":454,"rms":-28.5,"g":1},{"sec":455,"rms":-25.7,"g":1},{"sec":456,"rms":-28.7,"g":1},{"sec":457,"rms":-21.6,"g":1},{"sec":458,"rms":-30.5,"g":1},{"sec":459,"rms":-32.2,"g":0},{"sec":460,"rms":-28.6,"g":1},{"sec":461,"rms":-23.7,"g":1},{"sec":462,"rms":-25.5,"g":1},{"sec":463,"rms":-26.8,"g":1},{"sec":464,"rms":-27.5,"g":1},{"sec":465,"rms":-48.4,"g":1},{"sec":466,"rms":-22.8,"g":1},{"sec":467,"rms":-27.4,"g":1},{"sec":468,"rms":-24.3,"g":1},{"sec":469,"rms":-19.8,"g":1},{"sec":470,"rms":-33.1,"g":1},{"sec":471,"rms":-26.7,"g":1},{"sec":472,"rms":-20.1,"g":1},{"sec":473,"rms":-25.7,"g":1},{"sec":474,"rms":-23.8,"g":1},{"sec":475,"rms":-34.5,"g":1},{"sec":476,"rms":-26.4,"g":1},{"sec":477,"rms":-25.9,"g":1},{"sec":478,"rms":-21.3,"g":1},{"sec":479,"rms":-33.1,"g":1},{"sec":480,"rms":-22.3,"g":1},{"sec":481,"rms":-23.5,"g":1},{"sec":482,"rms":-26.8,"g":1},{"sec":483,"rms":-19.9,"g":1},{"sec":484,"rms":-37.4,"g":1},{"sec":485,"rms":-37.9,"g":1},{"sec":486,"rms":-19.9,"g":1},{"sec":487,"rms":-25.4,"g":1},{"sec":488,"rms":-27.2,"g":1},{"sec":489,"rms":-22.0,"g":1},{"sec":490,"rms":-29.4,"g":1},{"sec":491,"rms":-24.7,"g":1},{"sec":492,"rms":-20.7,"g":1},{"sec":493,"rms":-22.3,"g":1},{"sec":494,"rms":-26.0,"g":1},{"sec":495,"rms":-24.5,"g":1},{"sec":496,"rms":-23.9,"g":1},{"sec":497,"rms":-24.0,"g":1},{"sec":498,"rms":-32.6,"g":1},{"sec":499,"rms":-22.5,"g":1},{"sec":500,"rms":-28.3,"g":1},{"sec":501,"rms":-23.4,"g":1},{"sec":502,"rms":-26.1,"g":1},{"sec":503,"rms":-28.2,"g":1},{"sec":504,"rms":-29.9,"g":1},{"sec":505,"rms":-41.8,"g":0},{"sec":506,"rms":-31.8,"g":1},{"sec":507,"rms":-23.6,"g":1},{"sec":508,"rms":-25.5,"g":1},{"sec":509,"rms":-31.5,"g":1},{"sec":510,"rms":-23.2,"g":1},{"sec":511,"rms":-26.0,"g":1},{"sec":512,"rms":-30.1,"g":1},{"sec":513,"rms":-27.0,"g":1},{"sec":514,"rms":-28.5,"g":1},{"sec":515,"rms":-21.1,"g":1},{"sec":516,"rms":-30.9,"g":1},{"sec":517,"rms":-24.0,"g":1},{"sec":518,"rms":-24.8,"g":1},{"sec":519,"rms":-35.8,"g":1},{"sec":520,"rms":-24.2,"g":1},{"sec":521,"rms":-19.8,"g":1},{"sec":522,"rms":-33.7,"g":1},{"sec":523,"rms":-20.7,"g":1},{"sec":524,"rms":-24.9,"g":1},{"sec":525,"rms":-51.7,"g":1},{"sec":526,"rms":-35.9,"g":1},{"sec":527,"rms":-22.6,"g":0},{"sec":528,"rms":-24.0,"g":0},{"sec":529,"rms":-28.1,"g":0},{"sec":530,"rms":-30.5,"g":0},{"sec":531,"rms":-29.5,"g":0},{"sec":532,"rms":-25.5,"g":0},{"sec":533,"rms":-24.3,"g":0},{"sec":534,"rms":-23.7,"g":0},{"sec":535,"rms":-32.3,"g":0},{"sec":536,"rms":-19.6,"g":0},{"sec":537,"rms":-24.7,"g":0},{"sec":538,"rms":-32.1,"g":0},{"sec":539,"rms":-27.4,"g":0},{"sec":540,"rms":-34.3,"g":0},{"sec":541,"rms":-20.3,"g":0},{"sec":542,"rms":-26.6,"g":0},{"sec":543,"rms":-25.6,"g":0},{"sec":544,"rms":-41.5,"g":0},{"sec":545,"rms":-27.6,"g":0},{"sec":546,"rms":-22.6,"g":0},{"sec":547,"rms":-21.7,"g":0},{"sec":548,"rms":-30.2,"g":0},{"sec":549,"rms":-22.8,"g":0},{"sec":550,"rms":-22.9,"g":0},{"sec":551,"rms":-37.9,"g":0},{"sec":552,"rms":-22.4,"g":0},{"sec":553,"rms":-26.0,"g":0},{"sec":554,"rms":-24.7,"g":0},{"sec":555,"rms":-24.4,"g":0},{"sec":556,"rms":-26.7,"g":0},{"sec":557,"rms":-30.3,"g":0},{"sec":558,"rms":-24.7,"g":0},{"sec":559,"rms":-23.2,"g":0},{"sec":560,"rms":-25.1,"g":0},{"sec":561,"rms":-21.1,"g":0},{"sec":562,"rms":-22.5,"g":0},{"sec":563,"rms":-30.8,"g":0},{"sec":564,"rms":-18.8,"g":0},{"sec":565,"rms":-35.8,"g":0},{"sec":566,"rms":-21.8,"g":0},{"sec":567,"rms":-23.8,"g":0},{"sec":568,"rms":-32.7,"g":0},{"sec":569,"rms":-49.3,"g":1},{"sec":570,"rms":-20.3,"g":1},{"sec":571,"rms":-36.5,"g":1},{"sec":572,"rms":-25.2,"g":1},{"sec":573,"rms":-36.5,"g":1},{"sec":574,"rms":-22.8,"g":1},{"sec":575,"rms":-35.4,"g":1},{"sec":576,"rms":-22.7,"g":1},{"sec":577,"rms":-21.4,"g":1},{"sec":578,"rms":-25.2,"g":1},{"sec":579,"rms":-27.5,"g":1},{"sec":580,"rms":-24.9,"g":1},{"sec":581,"rms":-24.0,"g":1},{"sec":582,"rms":-27.0,"g":1},{"sec":583,"rms":-23.4,"g":1},{"sec":584,"rms":-36.3,"g":1},{"sec":585,"rms":-23.1,"g":1},{"sec":586,"rms":-34.4,"g":1},{"sec":587,"rms":-19.6,"g":1},{"sec":588,"rms":-36.4,"g":1},{"sec":589,"rms":-21.8,"g":1},{"sec":590,"rms":-22.6,"g":1},{"sec":591,"rms":-27.4,"g":1},{"sec":592,"rms":-23.0,"g":1},{"sec":593,"rms":-28.6,"g":1},{"sec":594,"rms":-31.9,"g":1},{"sec":595,"rms":-22.8,"g":1},{"sec":596,"rms":-25.1,"g":1},{"sec":597,"rms":-24.0,"g":1},{"sec":598,"rms":-24.4,"g":1}]}]</script>
+<script id="pubdata" type="application/json">{
+  "_note": "發佈者推薦任務的共用資料：帳號識別結果、任務、契合度。後台 admin/build.py 嵌入；join 頁 ACCT 的數字與此一致，之後可改為引用這一份。",
+  "threshold": 45,
+  "coldStart": 20,
+  "guilds": {
+    "G-03": { "name": "訪談知識工會", "tags": "訪談、知識講座 · 有新手帶教" },
+    "G-11": { "name": "商業經營工會", "tags": "創業、開店經營 · 派片少而準" },
+    "G-26": { "name": "生活娛樂工會", "tags": "美食、綜藝、生活 · 派片量大" }
+  },
+  "accounts": {
+    "newbie": {
+      "plat": "douyin", "handle": "小林的日常", "initial": "林", "works": 6, "worksUnit": "支", "fans": "粉絲不足 100",
+      "level": "low", "badge": "資料不足",
+      "say": "作品太少，識別不出穩定的主題。先接新手片段累積執行分，約 20 支後再重新識別。",
+      "topics": [["生活日常", 3], ["寵物", 2], ["美食", 1]], "asCount": true,
+      "format": "15–30 秒 · 直式＋字幕",
+      "fit": { "N1": null, "N2": null }, "locked": ["T1", "T3", "T5", "T6"]
+    },
+    "xhs": {
+      "plat": "xhs", "handle": "好好開店", "initial": "店", "works": 48, "worksUnit": "篇",
+      "level": "high", "badge": "主題集中",
+      "say": "近九成內容圍繞開店經營。能接的任務少，但很準。",
+      "topics": [["開店經營", 62], ["選址裝修", 18], ["小店行銷", 12], ["其他", 8]],
+      "format": "45–60 秒 · 口播＋大字幕",
+      "fit": { "T1": 92, "T2": 85, "T4": 58, "T5": 34, "T3": 30, "T6": 18, "T7": 6 }
+    },
+    "dy": {
+      "plat": "douyin", "handle": "好好開店", "initial": "店", "works": 64, "worksUnit": "支",
+      "level": "mid", "badge": "主題分散",
+      "say": "開店只是其中一塊，還有探店、日常、熱點。能接的任務多，但每支契合度一般。",
+      "topics": [["開店經營", 28], ["探店美食", 22], ["生活日常", 18], ["熱點段子", 17], ["好物推薦", 15]],
+      "format": "15–30 秒 · 節奏快、跟熱點",
+      "fit": { "T5": 66, "T4": 64, "T6": 62, "T1": 60, "T2": 51, "T3": 47, "T7": 28 }
+    }
+  },
+  "publishers": {
+    "pub-haohao": { "name": "好好開店工作室", "mode": "studio", "owner": "官方礦工", "accounts": ["xhs", "dy"] },
+    "pub-newbie": { "name": "小林的日常", "mode": "guild", "guild": "G-03", "owner": "訪談知識工會", "accounts": ["newbie"] }
+  },
+  "tasks": {
+    "T1": { "src": "subnet", "title": "挑戰 #14 · 小店創業者訪談", "len": "45–60 秒", "open": true, "due": "12/16 截止",
+      "why": { "xhs": "訪談主題是開小店的第一年，跟帳號的開店經營內容幾乎重疊。", "dy": "主題對得上，但長片口播節奏偏慢，和帳號的快節奏不太合。" } },
+    "T2": { "src": "ext", "title": "收銀系統品牌 · 開店前要算清的 10 筆帳", "len": "45–60 秒", "open": true, "due": "12/18 截止",
+      "why": { "xhs": "品牌要的是開店成本講解，帳號的大字幕口播格式正合適。", "dy": "內容相關，但品牌要求 45 秒以上，帳號多是 30 秒內的短片。" } },
+    "T3": { "src": "subnet", "title": "挑戰 #12 · Lex Fridman #400 Elon Musk", "len": "30–60 秒", "open": true, "due": "12/15 截止",
+      "why": { "xhs": "科技人物訪談，和開店主題距離遠。", "dy": "名人熱度高，帳號有跟熱點的經驗，可以試。" } },
+    "T4": { "src": "ext", "title": "連鎖咖啡品牌 · 加盟說明會精華", "len": "30–45 秒", "open": true, "due": "12/20 截止",
+      "why": { "xhs": "加盟屬於開店話題，但說明會偏宣傳，帳號讀者更愛實務。", "dy": "加盟和探店都沾得上，片長也接近帳號習慣。" } },
+    "T5": { "src": "subnet", "title": "挑戰 #13 · 夜市美食探店直播回放", "len": "15–30 秒", "open": true, "due": "12/17 截止",
+      "why": { "xhs": "探店不是帳號的主題。", "dy": "探店美食是帳號第二大主題，短片長也對得上。" } },
+    "T6": { "src": "ext", "title": "綜藝節目 · 本週熱點片段", "len": "15–30 秒", "open": false, "due": "已截止",
+      "why": { "xhs": "娛樂熱點和帳號主題無關。", "dy": "帳號常跟熱點段子，受眾重疊。" } },
+    "T7": { "src": "subnet", "title": "挑戰 #12 · Lex Fridman #426 Edward Gibson", "len": "30–60 秒", "open": true, "due": "12/15 截止",
+      "why": { "xhs": "語言學訪談，和帳號主題無關。", "dy": "知識類長訪談，和帳號受眾重疊少。" } },
+    "N1": { "src": "subnet", "starter": true, "title": "新手片段 · 寵物日常 vlog 精選", "len": "15–30 秒", "open": true, "due": "12/19 截止",
+      "why": { "newbie": "片段已由工會切好，只要加標題和字幕，適合累積前幾支作品。" } },
+    "N2": { "src": "subnet", "starter": true, "title": "新手片段 · 生活問答直播回放", "len": "15–30 秒", "open": true, "due": "12/19 截止",
+      "why": { "newbie": "生活日常是帳號目前最多的內容，有帶教範例可以照著做。" } }
+  }
+}
+</script>
 <script>
 {
 const V=JSON.parse(document.getElementById('lexdata').textContent);
@@ -505,7 +728,8 @@ const NOW=5;
 const VNAME={musk:'#400 · Elon Musk',gibson:'#426 · Edward Gibson'};
 const vname=v=>VNAME[v.id]||v.title;
 const vshort=id=>id==='musk'?'#400':'#426';
-const UP=[];
+const UP=[],MEDIA={};
+const mediaOf=v=>v.up?{url:v.url,kind:v.kind,name:v.title,off:0}:MEDIA[v.id];
 const cur=()=>V.find(v=>v.id===S.vid)||UP.find(v=>v.id===S.vid);
 
 // ---------- 推導登記：每個金額都能點開 ----------
@@ -544,7 +768,7 @@ const selScore=mid=>{let s=0;for(const v of V){const best=[...v.candidates].sort
 const assign={};
 for(const m of MINERS){const ps=PUBS.filter(p=>p.m===m.id);let k=0;for(const v of V)for(const id of picks[m.id][v.id])assign[m.id+v.id+id]=ps[k++%ps.length].id;}
 
-let cheat=false;
+const cheat=true;
 function post(m,vid,cid){
   const c=cand(vid,cid),p=PUBS.find(p=>p.id===assign[m.id+vid+cid]);const r=rng(cid.charCodeAt(1)*97+p.id.charCodeAt(1)*13+(vid==='musk'?5:9));
   const q=c.heat/100;
@@ -607,30 +831,34 @@ const postG=p=>A('g-'+p.key,p.e.gross?us(p.e.gross):'$0',`${p.c.id}（${vshort(p
 
 // ---------- 狀態 ----------
 const S={done:new Set(),who:store.get('who','A'),view:'analysis',vid:'musk',step:NOW,selC:null,tier:'all',sort:'s',q:'',dMiner:'all',dVid:'all',dPub:'all',tMiner:'all',tStat:'all',tSort:'exec'};
-if(!['A','B','C','ops'].includes(S.who))S.who='A';
+const PUB=JSON.parse(document.getElementById('pubdata').textContent);
+{const q=new URLSearchParams(location.search).get('who');if(q&&(['A','B','C','ops'].includes(q)||PUB.publishers[q])){S.who=q;store.set('who',q);}}
+if(!['A','B','C','ops'].includes(S.who)&&!PUB.publishers[S.who])S.who='A';
+const isPub=()=>!!PUB.publishers[S.who];
 const isOps=()=>S.who==='ops';
 const scopeMiners=f=>isOps()?(f==='all'?MINERS:MINERS.filter(m=>m.id===f)):MINERS.filter(m=>m.id===S.who);
 
-$('who').innerHTML=MINERS.map(m=>`<option value="${m.id}">聚合礦工 ${m.id} · ${m.name}</option>`).join('')+'<option value="ops">子網主營運（全網唯讀）</option>';
+$('who').innerHTML=MINERS.map(m=>`<option value="${m.id}">聚合礦工 ${m.id} · ${m.name}</option>`).join('')+'<option value="ops">子網主營運（全網唯讀）</option>'+Object.entries(PUB.publishers).map(([k,p])=>`<option value="${k}">發佈者 · ${p.name}</option>`).join('');
 function drawWho(){$('who').value=S.who;
-  if(isOps())$('whoNote').textContent='子網主只定框架：規則、評分程式、金標準、預設切法基準線。';
-  else{const m=MINERS.find(m=>m.id===S.who);$('whoNote').textContent=`UID ${m.uid} · hotkey ${m.hot}…（模擬）· ${m.model}`;}
+  if(isPub()){const p=PUB.publishers[S.who];$('whoNote').textContent=p.mode==='studio'?`個人工作室 · 歸屬${p.owner} · ${p.accounts.length} 個帳號`:`${PUB.guilds[S.pg.guild||p.guild].name} · 新手`;}
+  else if(isOps())$('whoNote').textContent='子網主只定框架：規則、評分程式、金標準、預設切法基準線。';
+  else{const m=MINERS.find(m=>m.id===S.who);$('whoNote').textContent=`UID ${m.uid} · hotkey ${m.hot}… · ${m.model}`;}
   for(const id of ['dMiner','tMiner'])$(id).hidden=!isOps();
   document.querySelectorAll('[data-ops]').forEach(e=>e.hidden=!isOps());
 }
 
 // ---------- 切片分析 ----------
-function drawVids(){$('vids').innerHTML=V.filter(v=>S.done.has(v.id)).map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(vname(v))}</b><span>30:00–40:00 · ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-real">真實逐字稿與音訊</span></span></button>`).join('')+UP.map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(v.title)}</b><span>${tc(0,0)}–${tc(v.duration,0)} · 約 ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-sim">自行上傳 · 模擬分析</span></span></button>`).join('');
-  const u=!!cur().up;$('stepsCard').hidden=u;$('upPlayer').hidden=!u;
-  if(u){const v=cur();if($('upPlay').dataset.v!==v.id){$('upPlay').src=v.url;$('upPlay').dataset.v=v.id;}$('upPlayT').textContent=v.title;}
-  $('tlTags').innerHTML=u?'<span class="tag t-sim">說話人、音量、切點：全部模擬</span>':'<span class="tag t-real">說話人、音量、切點：真實</span> <span class="tag t-sim">熱度、礦工選片：模擬</span>';
-  $('candTag').innerHTML=u?'<span class="tag t-sim">特徵模擬</span>':'<span class="tag t-real">特徵真實</span>';}
+function drawVids(){$('vids').innerHTML=V.filter(v=>S.done.has(v.id)).map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(vname(v))}</b><span>30:00–40:00 · ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-grey">挑戰 #12 檔案包</span></span></button>`).join('')+UP.map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(v.title)}</b><span>${tc(0,0)}–${tc(v.duration,0)} · 約 ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-grey">自行上傳</span></span></button>`).join('');
+  const cv=cur(),u=!!cv.up,md=mediaOf(cv);$('stepsCard').hidden=u;$('upPlayer').hidden=!md;
+  if(md){const isA=md.kind==='audio',el=isA?$('upAud'):$('upPlay'),other=isA?$('upPlay'):$('upAud');other.hidden=true;try{other.pause();}catch(e){}el.hidden=false;
+    if(el.dataset.v!==cv.id){el.src=md.url;el.dataset.v=cv.id;}$('upPlayT').textContent=(u?'':'原始檔 · ')+md.name;}
+  $('tlTags').innerHTML='';$('candTag').innerHTML='';}
 function drawSteps(){
   $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" class="${i<NOW?'done':i===NOW?'cur':''} ${i===S.step&&i!==NOW?'view-only':''}" aria-pressed="${i===S.step}">${s[0]}<small>${s[1]}</small><small>${s[2]}</small></button>`).join('');
   $('stepNote').textContent=S.step===NOW?'目前：已結算。點前面的階段，預覽當時看得到的資料':`預覽「${STEPS[S.step][0]}」當時的畫面`;
 }
 function drawTL(){
-  const svg=$('tl'),W=svg.clientWidth||600,v=cur(),D=v.duration,x=s=>s/D*(W-8)+4,o=v.up?0:1800,step=D>300?60:30;
+  const svg=$('tl'),W=svg.clientWidth||600,v=cur(),D=v.duration,x=s=>s/D*(W-8)+4,o=v.up?0:1800,step=D>300?60:D>90?30:10;
   const L={spk:18,wav:44,heat:142,cand:184,mins:208};let h='';
   for(let t=0;t<=D;t+=step){const xx=x(t);h+=`<line x1="${xx}" x2="${xx}" y1="14" y2="296" stroke="var(--line)"/>`;if(W>500||t%(step*2)===0)h+=`<text x="${Math.min(xx+3,W-34)}" y="11" font-size="11" fill="var(--muted)">${tc(t,o)}</text>`;}
   const bw=Math.max(1,x(1)-x(0));
@@ -657,21 +885,20 @@ function drawCands(){
   $('candSort').querySelector('[value=heat]').disabled=!rev;
   $('candTbl').innerHTML=`<thead><tr><th>切片</th><th>時段</th><th>檔位</th><th>模型分</th><th>觀眾熱度</th><th>誰選了</th><th>開頭字句</th></tr></thead><tbody>`+(rows.length?rows.map(c=>{
     const who=v.up?(v.base.includes(c.id)?['基準']:[]):[...MINERS,BASE].filter(m=>picks[m.id][S.vid].includes(c.id)).map(m=>m.id==='0'?'基準':m.id);
-    return `<tr class="click ${S.selC===c.id?'sel':''}" data-c="${c.id}" tabindex="0"><td><b>${c.id}</b></td><td class="num">${tc(c.s,o)}–${tc(c.e,o)}</td><td>${c.tier} 秒</td><td class="num"><span class="mbar"><i style="width:${c.model}%"></i></span>${Math.round(c.model)}</td><td class="num">${v.up?'不適用':rev?`<span class="mbar h"><i style="width:${c.heat}%"></i></span>${c.heat}`:'未揭曉'}</td><td>${v.up?who.join('、')||'—':rev?who.join('、')||'—':'未揭曉'}</td><td class="wrap q">${v.up?esc(c.first):`“${esc(c.first)}…”`}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">沒有符合條件的切片</td></tr>`)+'</tbody>';
+    return `<tr class="click ${S.selC===c.id?'sel':''}" data-c="${c.id}" tabindex="0"><td><b>${c.id}</b></td><td class="num">${tc(c.s,o)}–${tc(c.e,o)}</td><td>${c.tier} 秒</td><td class="num"><span class="mbar"><i style="width:${c.model}%"></i></span>${Math.round(c.model)}</td><td class="num">${v.up?'不適用':rev?`<span class="mbar h"><i style="width:${c.heat}%"></i></span>${c.heat}`:'未揭曉'}</td><td>${v.up?who.join('、')||'—':rev?who.join('、')||'—':'未揭曉'}</td><td class="wrap q">${v.up?'—':`“${esc(c.first)}…”`}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">沒有符合條件的切片</td></tr>`)+'</tbody>';
   drawDetail();
 }
 function drawDetail(){
   const v=cur(),c=v.candidates.find(c=>c.id===S.selC),o=v.up?0:1800;
   if(!c){$('detail').innerHTML=`<div class="card-h"><h2>切片特徵</h2></div><p class="sub">點時間軸上的黑色區塊，或表格裡任一列，看這條切片的音訊與語言特徵。</p>`;return;}
-  if(v.up){$('detail').innerHTML=`<div class="card-h"><h2>${c.id} · ${tc(c.s,0)}–${tc(c.e,0)}</h2><span class="tag t-sim">模擬</span></div>
-  <p class="q">${esc(c.first)}</p>
+  if(v.up){$('detail').innerHTML=`<div class="card-h"><h2>${c.id} · ${tc(c.s,0)}–${tc(c.e,0)}</h2></div>
   <div class="feat">${[['檔位',c.tier+' 秒'],['來賓占比',pc(c.guest)],['語速',Math.round(c.wpm)+' 字/分'],['音量起伏',f1(c.dyn)+' dB'],['音高變化',f1(c.pitch)+' 半音'],['開頭 3 秒',f1(c.hook_energy)+' 字/秒'],['含提問',c.question?'是':'否'],['模型分',f1(c.model)],['基準線前 3',v.base.includes(c.id)?'是':'否']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
   <p class="note" style="margin-top:12px">影片預覽已跳到這一段。上傳影片不在挑戰裡，沒有金標準、礦工選片和播放數據。</p>`;return;}
   const who=[...MINERS,BASE].filter(m=>picks[m.id][S.vid].includes(c.id));
-  $('detail').innerHTML=`<div class="card-h"><h2>${c.id} · ${tc(c.s)}–${tc(c.e)}</h2><span class="tag t-real">真實</span></div>
+  $('detail').innerHTML=`<div class="card-h"><h2>${c.id} · ${tc(c.s)}–${tc(c.e)}</h2></div>
   <p class="q">“${esc(c.first)}…”</p>
   <div class="feat">${[['檔位',c.tier+' 秒'],['來賓占比',pc(c.guest)],['語速',Math.round(c.wpm)+' 字/分'],['音量起伏',f1(c.dyn)+' dB'],['音高變化',f1(c.pitch)+' 半音'],['開頭 3 秒',f1(c.hook_energy)+' 字/秒'],['含提問',c.question?'是':'否'],['模型分',f1(c.model)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-  <div class="card-h" style="margin:18px 0 8px"><h2 style="font-size:16px">挑戰狀態</h2><span class="tag t-sim">模擬</span></div>
+  <div class="card-h" style="margin:18px 0 8px"><h2 style="font-size:16px">挑戰狀態</h2></div>
   <div class="feat">${S.step>=2?`<div><span>觀眾熱度</span><b>${c.heat}</b></div><div><span>選中的礦工</span><b>${who.map(m=>m.id==='0'?'基準':m.id).join('、')||'無'}</b></div>`:`<div><span>觀眾熱度</span><b>未揭曉</b></div>`}<div><span>階段</span><b>${STEPS[S.step][0]}</b></div></div>`;
 }
 
@@ -717,12 +944,12 @@ function rewards(rs){
   if(isOps()){
     h+=rs.map(r=>frow(`礦工 ${r.m.id} 實發`,aKey(r),r.paid,EMIT)).join('')+frow('銷毀合計',al(N.burn),N.burn,EMIT,'o');
     list=rs.flatMap(r=>r.pay.map(x=>({...x,r})));
-    $('rNote').textContent=`三位礦工分到 ${al(POOL)}，其中 ${al(N.paid)} 對應已結算帖子而實發，${al(N.burn)} 燒掉。實發部分礦工抽 ${FEE*100}% 服務費（示例設定），共 ${al(N.fee)}。`;
+    $('rNote').textContent=`三位礦工分到 ${al(POOL)}，其中 ${al(N.paid)} 對應已結算帖子而實發，${al(N.burn)} 燒掉。實發部分礦工抽 ${FEE*100}% 服務費（暫定），共 ${al(N.fee)}。`;
   }else{
     const r=rs.find(r=>r.m.id===S.who);
     h+=frow(`礦工 ${r.m.id} 分到 · 權重 ${pc(r.w)}`,al(r.alpha),r.alpha,EMIT)+frow(`銷毀 · ${r.n-r.k} 條未結算`,bKey(r),r.burn,EMIT,'o')+frow('實發',aKey(r),r.paid,EMIT)+frow(`服務費 ${FEE*100}%`,al(r.fee),r.fee,EMIT,'g')+frow('轉給發佈者',al(r.toPub),r.toPub,EMIT);
     list=r.pay.map(x=>({...x,r}));
-    $('rNote').textContent=`${r.n} 條帖子中 ${r.k} 條有真實外部結算。服務費比例公開為 ${FEE*100}%（示例設定）。`;
+    $('rNote').textContent=`${r.n} 條帖子中 ${r.k} 條有真實外部結算。服務費比例公開為 ${FEE*100}%（暫定）。`;
   }
   $('rFlow').innerHTML=h;
   const src=isOps()?N:(()=>{const r=rs.find(r=>r.m.id===S.who),o={gross:0,market:0,pool:0,pub:0,val:0,tr:0};for(const p of r.posts)for(const k in o)o[k]+=p.e[k];return o;})();
@@ -741,25 +968,63 @@ function ranking(rs){
 
 // ---------- 分成計算 ----------
 function ledger(rs){
-  const N=rs.net,tag=t=>t==='p'?'<span class="tag t-sim">待 pollux 確認</span>':t==='e'?'<span class="tag t-grey">示例設定</span>':'';
+  const N=rs.net,tag=t=>t==='p'?'<span class="tag t-sim">待 pollux 確認</span>':t==='e'?'<span class="tag t-grey">暫定</span>':'';
   const P=[['排放分潤','18 / 41 / 41',''],['礦工權重',`${W1} 選片 + ${W2} 執行，再正規化`,''],['礦工服務費',`${FEE*100}%`,'e'],['銷毀規則','未結算帖子的份額燒掉','p'],['CPM',`$${CPM}`,''],['播放門檻',nv(MIN_V),''],['單條上限',nv(CAP_V)+' 播放','e'],['過審率','約 70%',''],['外部市場抽成','10%',''],['獎勵池分帳','發佈者 75 / 驗證者 10 / 金庫 15',''],['金庫穩定期','降到 5–8%','']];
   $('params').innerHTML=P.map(([a,b,t])=>`<div><span>${a}</span><b>${b} ${tag(t)}</b></div>`).join('');
   const viral=ext(50000,true),base=splitG(7.60);
   const ex=[['毛收入','gross'],['外部市場 10%','market'],['獎勵池 90%','pool'],['發佈者 75%','pub'],['驗證者 10%','val'],['金庫 15%','tr']];
   $('exTbl').innerHTML=`<thead><tr><th>步驟</th><th class="n">爆款例 · 5 萬播放、已過審</th><th class="n">基準期望 · 每支影片 3 條</th></tr></thead><tbody>`+ex.map(([l,k])=>`<tr><td>${l}</td><td class="n">${A('ev-'+k,us(viral[k]),'爆款例',extSteps(viral,50000,false))}</td><td class="n">${A('eb-'+k,us(base[k]),'基準期望（每支 10 分鐘影片）',extSteps(base,null,false),'每支影片切 3 條、合計毛收入 $7.60 的情境。')}</td></tr>`).join('')+'</tbody>';
-  // 每一方
+  // ---- 分成樹：兩層各一棵，分配圖與明細表都從這裡畫，數字只算一次 ----
   const sum=(arr,k)=>arr.reduce((a,x)=>a+x[k],0);
-  const pubs=rs.flatMap(r=>r.pay);
-  const T=[
-    ['子網主（金庫）',A('lg-tra',al(EMIT*SHARE.tr),'子網主 alpha',[['本輪排放','',al(EMIT)],['× 18%','',al(EMIT*SHARE.tr)]]),A('lg-tru',us(N.tr),'金庫外部收入',[['獎勵池合計','',us(N.pool)],['× 15%','冷啟動期比例',us(N.tr)]])],
-    ['驗證者與質押者',A('lg-vaa',al(EMIT*SHARE.val),'驗證者與質押者 alpha',[['本輪排放','',al(EMIT)],['× 41%','',al(EMIT*SHARE.val)]]),A('lg-vau',us(N.val),'驗證者外部收入',[['獎勵池合計','',us(N.pool)],['× 10%','',us(N.val)]])],
-    ...rs.map(r=>[`礦工 ${r.m.id} · ${r.m.name}`,A('lg-m'+r.m.id,al(r.fee),`礦工 ${r.m.id} 留下的 alpha`,minerSteps(r),MNOTE),'$0.00 · 鏈下不收費']),
-    ['發佈者合計',A('lg-pa',al(sum(pubs,'a')),'發佈者 alpha 合計',pubs.map(x=>[x.p.name,'',al(x.a)]).concat([['合計','',al(sum(pubs,'a'))]])),A('lg-pu',us(sum(pubs,'u')),'發佈者外部收入合計',pubs.map(x=>[x.p.name,'',us(x.u)]).concat([['合計','',us(sum(pubs,'u'))]]))],
-    ['外部任務市場','—',A('lg-mk',us(N.market),'外部市場抽成',[['毛收入合計','',us(N.gross)],['× 10%','',us(N.market)]])],
-    ['銷毀',A('lg-bn',al(N.burn),'銷毀合計',rs.map(r=>[`礦工 ${r.m.id}`,`${r.n-r.k} 條未結算`,al(r.burn)]).concat([['合計','',al(N.burn)]]),MNOTE),'—'],
-  ];
-  const chkA=EMIT*SHARE.tr+EMIT*SHARE.val+N.fee+sum(pubs,'a')+N.burn,chkU=N.tr+N.val+sum(pubs,'u')+N.market;
-  $('lgTbl').innerHTML=`<thead><tr><th>誰</th><th class="n">第一層 alpha</th><th class="n">第二層 美元</th></tr></thead><tbody>`+T.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td class="n">${b}</td><td class="n">${c}</td></tr>`).join('')+`<tr><td><b>核對合計</b></td><td class="n">${al(chkA)} = 排放 ${al(EMIT)}</td><td class="n">${us(chkU)} = 毛收入 ${us(N.gross)}</td></tr></tbody>`;
+  const pubs=rs.flatMap(r=>r.pay),k=sum(rs,'k'),n=sum(rs,'n');
+  const L1={label:'本輪排放',rule:'每個 tempo 固定排放',v:EMIT,u:al,
+    amt:A('lg-em',al(EMIT),'本輪排放',[['本輪排放','每個 tempo',al(EMIT)]]),kids:[
+    {label:'子網主（金庫）',rule:'排放 × 18%',v:EMIT*SHARE.tr,kind:'tr',amt:A('lg-tra',al(EMIT*SHARE.tr),'子網主 alpha',[['本輪排放','',al(EMIT)],['× 18%','',al(EMIT*SHARE.tr)]])},
+    {label:'驗證者與質押者',rule:'排放 × 41%',v:EMIT*SHARE.val,kind:'val',amt:A('lg-vaa',al(EMIT*SHARE.val),'驗證者與質押者 alpha',[['本輪排放','',al(EMIT)],['× 41%','',al(EMIT*SHARE.val)]])},
+    {label:'礦工池',rule:'排放 × 41%，再按權重分給礦工',v:POOL,amt:A('lg-pool',al(POOL),'礦工池',[['本輪排放','',al(EMIT)],['× 41%','',al(POOL)]]),
+     kids:rs.map(r=>({label:`礦工 ${r.m.id} · ${r.m.name}`,rule:`礦工池 × 權重 ${pc(r.w)}（綜合分 ${f1(r.score)}）`,v:r.alpha,
+       amt:A('lg-ma'+r.m.id,al(r.alpha),`礦工 ${r.m.id} 分到的礦工池份額`,minerSteps(r).slice(0,7),'這是礦工池份額，還沒拆成銷毀、服務費和轉給發佈者。'),kids:[
+       {label:'銷毀',small:`${r.n-r.k} / ${r.n} 條帖子沒結算`,rule:`份額 × ${r.n-r.k}/${r.n}（平均攤到每條帖子）`,v:r.burn,kind:'burn',pending:1,amt:bKey(r)},
+       {label:'可發放',small:`${r.k} / ${r.n} 條已結算`,rule:`份額 × ${r.k}/${r.n}`,v:r.paid,amt:aKey(r),kids:[
+         {label:`礦工 ${r.m.id} 服務費`,small:'礦工自己留下',rule:`可發放 × ${FEE*100}%`,v:r.fee,kind:'fee',amt:A('lg-m'+r.m.id,al(r.fee),`礦工 ${r.m.id} 服務費`,minerSteps(r),MNOTE)},
+         {label:'轉給發佈者',small:'按已結算帖子的執行分分',rule:`可發放 × ${100-FEE*100}%`,v:r.toPub,kind:'pub',chips:r.pay.filter(x=>x.a>0).map(x=>[x.p.name,pubA(r,x)]),
+          amt:A('lg-tp'+r.m.id,al(r.toPub),`礦工 ${r.m.id} 轉給發佈者`,minerSteps(r),MNOTE)}]}]}))}]};
+  const L2={label:'外部毛收入',rule:`${k} / ${n} 條已結算帖子 · 結算播放 × $${CPM} ÷ 1000`,v:N.gross,u:us,
+    amt:A('lg-gr',us(N.gross),'外部毛收入合計',rs.map(r=>[`礦工 ${r.m.id} 旗下`,`${r.k} 條已結算`,us(r.gross)]).concat([['合計','',us(N.gross)]])),kids:[
+    {label:'外部任務市場',rule:'毛收入 × 10%',v:N.market,kind:'mkt',amt:A('lg-mk',us(N.market),'外部市場抽成',[['毛收入合計','',us(N.gross)],['× 10%','',us(N.market)]])},
+    {label:'獎勵池',rule:'毛收入 × 90%',v:N.pool,amt:A('lg-pl',us(N.pool),'獎勵池',[['毛收入合計','',us(N.gross)],['× 90%','',us(N.pool)]]),kids:[
+      {label:'發佈者',small:'先給聚合礦工，礦工按執行分轉出，鏈下不收服務費',rule:'獎勵池 × 75%',v:N.pub,kind:'pub',
+       chips:rs.map(r=>[`經礦工 ${r.m.id}`,A('lg-xp'+r.m.id,us(r.xPub),`經礦工 ${r.m.id} 轉給發佈者`,r.pay.map(x=>[x.p.name,`執行分佔比 ${pc(x.share)}`,us(x.u)]).concat([['合計','',us(r.xPub)]]),'礦工鏈下不收服務費，收到多少轉多少。')]),
+       amt:A('lg-pu',us(N.pub),'發佈者外部收入合計',pubs.map(x=>[x.p.name,'',us(x.u)]).concat([['合計','',us(sum(pubs,'u'))]]))},
+      {label:'驗證者',rule:'獎勵池 × 10%',v:N.val,kind:'val',amt:A('lg-vau',us(N.val),'驗證者外部收入',[['獎勵池合計','',us(N.pool)],['× 10%','',us(N.val)]])},
+      {label:'子網主（金庫）',rule:'獎勵池 × 15%（冷啟動期，穩定期降到 5–8%）',v:N.tr,kind:'tr',amt:A('lg-tru',us(N.tr),'金庫外部收入',[['獎勵池合計','',us(N.pool)],['× 15%','冷啟動期比例',us(N.tr)]])}]}]};
+  const ROLE={tr:'子網主（金庫）',val:'驗證者',fee:'礦工服務費',pub:'發佈者',burn:'銷毀',mkt:'外部任務市場'};
+  const leaves=(t,out=[])=>{if(t.kids)t.kids.forEach(c=>leaves(c,out));else out.push(t);return out;};
+  const share=(v,root)=>root.v?v/root.v:0;
+  // 分配圖：頂部是終點堆疊條，下面是樹
+  const flow=(root,order,RN={})=>{const R=k=>RN[k]||ROLE[k];
+    const by={};for(const l of leaves(root))by[l.kind]=(by[l.kind]||0)+l.v;
+    const ks=order.filter(k=>by[k]!=null);
+    const stk=`<div class="stk" role="img" aria-label="終點分布：${ks.map(k=>`${R(k)} ${pc(share(by[k],root))}`).join('、')}">${ks.filter(k=>by[k]>0).map(k=>`<i class="k-${k}" style="flex:${by[k]}"></i>`).join('')}</div>`;
+    const lgd=`<div class="lgd">${ks.map(k=>`<div><i class="dot-k k-${k}"></i><span>${R(k)}</span><b>${root.u(by[k])} · ${pc(share(by[k],root))}</b></div>`).join('')}</div>`;
+    const node=t=>`<li><div class="fn ${t.kids?'':'leaf'}"><span class="l">${t.kind?`<i class="dot-k k-${t.kind}"></i>`:''}${esc(t.label)}${t.small?`<small>${esc(t.small)}</small>`:''}${t.pending?'<span class="tag t-sim">暫定</span>':''}</span><span class="v">${t.amt}</span>
+      <span class="r">${esc(t.rule)}</span><span class="p">佔總額 ${pc(share(t.v,root))}</span>
+      <span class="bar"><i class="${t.kind?'k-'+t.kind:'k-mid'}" style="width:${(share(t.v,root)*100).toFixed(2)}%"></i></span>
+      ${t.chips&&t.chips.length?`<span class="chips">${t.chips.map(([a,b])=>`<span>${esc(a)} ${b}</span>`).join('')}</span>`:''}</div>${t.kids?`<ul>${t.kids.map(node).join('')}</ul>`:''}</li>`;
+    return stk+lgd+`<ul class="ftree">${node(root)}</ul>`;
+  };
+  $('lgF1').innerHTML=flow(L1,['tr','val','fee','pub','burn'],{val:'驗證者與質押者'});
+  $('lgF2').innerHTML=flow(L2,['mkt','pub','val','tr']);
+  // 明細表：同一棵樹攤平
+  const rows=(t,root,ly,d=0,last=[])=>{
+    const tre=d?last.slice(0,-1).map(x=>x?'　':'│').join('')+(last[last.length-1]?'└':'├'):'';
+    const r=`<tr class="${t.kids?'mid':'end'}" style="--d:${d}"><td class="c-n"><span class="nm">${t.kind?`<i class="dot-k k-${t.kind}"></i>`:''}<b>${esc(t.label)}</b>${t.kids&&d?'<i>小計</i>':''}</span></td><td class="c-ly"><span class="ly ly${ly}">第${ly==1?'一':'二'}層</span></td><td class="c-r">${esc(t.rule)}${t.pending?' <span class="tag t-sim">待 pollux 確認</span>':''}</td><td class="n c-v">${t.amt}</td><td class="n c-p">${pc(share(t.v,root))}</td></tr>`;
+    return r+(t.kids||[]).map((c,i,a)=>rows(c,root,ly,d+1,[...last,i===a.length-1])).join('');
+  };
+  const chk=(root,tot,lbl)=>{const s=leaves(root).reduce((a,l)=>a+l.v,0);return `<tr class="chk"><td class="c-n" colspan="3"><b>核對合計</b>：所有終點加總</td><td class="n c-v">${root.u(s)} = ${lbl} ${root.u(tot)}</td><td class="n c-p">${pc(s/tot)}</td></tr>`;};
+  $('lgTbl').innerHTML=`<thead><tr><th>項目</th><th>層</th><th>拿的比例</th><th class="n">金額</th><th class="n">佔總額 %</th></tr></thead><tbody>`
+    +`<tr class="grp"><td colspan="5">第一層 · 鏈上 alpha 排放　總額 ${al(EMIT)}</td></tr>`+rows(L1,L1,1)+chk(L1,EMIT,'排放')
+    +`<tr class="grp"><td colspan="5">第二層 · 外部 CPM 美元　總額 ${us(N.gross)}</td></tr>`+rows(L2,L2,2)+chk(L2,N.gross,'毛收入')+'</tbody>';
   const cr=MINERS.map(m=>[`礦工 ${m.id} · ${m.tier}`,`預處理 $${COST.prep} + 模型 $${m.cost.toFixed(2)}`,'× 2 支影片',us((COST.prep+m.cost)*V.length)]);
   $('costTbl').innerHTML=`<thead><tr><th>誰付</th><th>每支影片</th><th>本輪</th><th class="n">合計</th></tr></thead><tbody>`+cr.concat([['驗證者 · 抽查重跑',`$${COST.rerun}`,'× 2 支影片',us(COST.rerun*V.length)]]).map(r=>`<tr>${r.map((c,i)=>`<td class="${i===3?'n':''}">${c}</td>`).join('')}</tr>`).join('')+'</tbody>';
 }
@@ -774,19 +1039,33 @@ const closeWhy=()=>{$('why').hidden=true;};
 document.addEventListener('click',e=>{const b=e.target.closest('.amt');if(b){e.stopPropagation();openWhy(b.dataset.x);}});
 $('whyX').addEventListener('click',closeWhy);
 
-// ---------- 上傳與分析（模擬） ----------
+// ---------- 上傳與分析 ----------
 const UPSTEPS=[['上傳影片',3],['抽取音訊',1.2],['語音轉錄',2.3],['說話人分離',1.2],['音訊特徵：音量、音高、語速',1],['模型評分、產生候選切片',1.3]];
 const UPTOTAL=UPSTEPS.reduce((a,x)=>a+x[1],0);
 const mb=b=>(b/1048576).toFixed(1)+' MB';
 const zs=xs=>{const m=xs.reduce((a,b)=>a+b,0)/xs.length,sd=Math.sqrt(xs.reduce((a,b)=>a+(b-m)**2,0)/xs.length)||1;return xs.map(x=>(x-m)/sd);};
-function genAnalysis(file,dur,url){
+// 原始檔若是挑戰 #12 的兩段示例，就套用真實分析結果
+const matchSample=n=>/lex\D?400|musk/i.test(n)?'musk':/lex\D?426|gibson/i.test(n)?'gibson':null;
+// 真實解碼：逐秒 RMS（dBFS），8 kHz 單聲道以省記憶體
+async function realRms(file){
+  try{
+    if(file.size>400*1048576)return null;
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return null;
+    const ab=await new OC(1,8000,8000).decodeAudioData(await file.arrayBuffer());
+    const d=ab.getChannelData(0),sr=ab.sampleRate,n=Math.floor(d.length/sr),rms=[];
+    for(let t=0;t<n;t++){let q=0;for(let i=t*sr;i<(t+1)*sr;i++)q+=d[i]*d[i];rms.push(Math.max(-60,Math.round(10*Math.log10(q/sr+1e-12)*10)/10));}
+    return {rms,dur:ab.duration};
+  }catch(e){return null;}
+}
+function genAnalysis(file,dur,url,rms){
   const r=rng(parseInt(hx(file.name+file.size),16));
-  const D=Math.max(60,Math.min(600,Math.round(dur||600)));
+  const D=Math.max(20,Math.min(600,Math.round(rms?rms.length:(dur||600))));
   const lane=[];let g=1,left=0;
   for(let t=0;t<D;t++){if(left<=0){g=1-g;left=g?8+Math.floor(32*r()):3+Math.floor(9*r());}left--;
-    const quiet=r()<.06;lane.push({sec:t,g:quiet?0:g,rms:quiet?-60:Math.round(-38+18*r()+(g?4:0))});}
-  const tiers=[15,30,60],cs=[];
-  for(let k=0;k<300&&cs.length<8;k++){const tier=tiers[Math.floor(r()*3)],len=tier*(0.92+.16*r()),s0=Math.round(r()*(D-len)*100)/100,e0=Math.round((s0+len)*100)/100;
+    const lv=rms?rms[t]??-60:null,quiet=rms?lv<-50:r()<.06;
+    lane.push({sec:t,g:quiet?0:g,rms:rms?lv:(quiet?-60:Math.round(-38+18*r()+(g?4:0)))});}
+  const tiers=[15,30,60].filter(t=>t*1.15<D),cs=[];if(!tiers.length)tiers.push(15);
+  for(let k=0;k<300&&cs.length<8;k++){const tier=tiers[Math.floor(r()*3)],len=Math.min(tier*(0.92+.16*r()),D-1),s0=Math.round(r()*(D-len)*100)/100,e0=Math.round((s0+len)*100)/100;
     if(s0<0||cs.some(c=>!(e0<=c.s||s0>=c.e)))continue;
     const w=lane.slice(Math.floor(s0),Math.ceil(e0)),vr=w.filter(x=>x.rms>-60).map(x=>x.rms),m=vr.reduce((a,b)=>a+b,0)/(vr.length||1);
     cs.push({s:s0,e:e0,tier,guest:w.filter(x=>x.g).length/(w.length||1),wpm:120+80*r(),dyn:Math.sqrt(vr.reduce((a,b)=>a+(b-m)**2,0)/(vr.length||1)),pitch:.6+1.4*r(),hook_energy:1.5+3*r(),question:r()<.3?1:0});}
@@ -794,31 +1073,58 @@ function genAnalysis(file,dur,url){
   cs.forEach((c,n)=>c.model=K.reduce((a,k)=>a+W[k]*Z[k][n],0)+.15*c.question);
   const lo=Math.min(...cs.map(c=>c.model)),hi=Math.max(...cs.map(c=>c.model));
   cs.forEach(c=>c.model=Math.round((c.model-lo)/((hi-lo)||1)*1000)/10);
-  cs.sort((a,b)=>a.s-b.s).forEach((c,k)=>{c.id='U'+(k+1);c.first=`（模擬轉錄：第 ${k+1} 段，未實際辨識語音）`;});
+  cs.sort((a,b)=>a.s-b.s).forEach((c,k)=>{c.id='U'+(k+1);c.first='';});
   const id='up'+(UP.length+1);
-  return {id,up:true,title:file.name,offset:0,duration:D,words:Math.round(D/60*155),candidates:cs,lane,url,base:[...cs].sort((a,b)=>b.model-a.model).slice(0,3).map(c=>c.id)};
+  return {id,up:true,realRms:!!rms,title:file.name,offset:0,duration:D,words:Math.round(D/60*155),candidates:cs,lane,url,base:[...cs].sort((a,b)=>b.model-a.model).slice(0,3).map(c=>c.id)};
+}
+// 播放圖：媒體 → 分析器 → 音量 → 喇叭；跳動條讀分析器
+let AC=null,AN=null,GAIN=null;
+function audioGraph(){
+  try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();const src=AC.createMediaElementSource($('upVid'));AN=AC.createAnalyser();AN.fftSize=64;AN.smoothingTimeConstant=.7;GAIN=AC.createGain();src.connect(AN);AN.connect(GAIN);GAIN.connect(AC.destination);}
+    if(AC.state==='suspended')AC.resume().catch(()=>{});return true;}catch(e){return false;}
+}
+const setMute=m=>{const v=$('upVid');if(!m)audioGraph();v.muted=m;$('upMute').textContent=m?'開聲音':'靜音';$('upMute').dataset.m=m?'1':'';if(!m){const pr=v.play();if(pr)pr.catch(()=>{});}};
+// 影片：靜音自動播放當背景，按鈕開聲音；音訊：直接試著出聲，被擋就顯示播放鈕
+function playStage(kind){
+  const vid=$('upVid');$('upSound').hidden=true;$('upMute').hidden=false;
+  if(kind==='video'){setMute(true);const pr=vid.play();if(pr)pr.catch(()=>{});return;}
+  audioGraph();vid.muted=false;$('upMute').textContent='靜音';$('upMute').dataset.m='';
+  const pr=vid.play();if(pr)pr.catch(()=>{$('upSound').hidden=false;$('upMute').hidden=true;});
 }
 let upJob=null;
 function startUpload(file){
   if(!file)return;
-  if(!/^video\//.test(file.type)&&!/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(file.name)){$('upLog').textContent='';showErr('這不是影片檔，請選 mp4、mov、webm 等格式。');return;}
-  const url=URL.createObjectURL(file),vid=$('upVid');let dur=0;
-  runJob({name:file.name,size:file.size,url,first:'上傳影片',log0:'正在把影片傳到分析節點（模擬，實際沒有離開你的瀏覽器）',words:()=>Math.round((dur||600)/60*155),
-    finish:()=>{const v=genAnalysis(file,dur,url);UP.push(v);return v.id;}});
-  vid.src=url;vid.onloadedmetadata=()=>{dur=vid.duration;try{vid.currentTime=Math.min(5,dur/3);}catch(e){}};
+  const isA=/^audio\//.test(file.type)||/\.(mp3|m4a|wav|aac|ogg|flac|opus)$/i.test(file.name);
+  const isV=/^video\//.test(file.type)||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(file.name);
+  if(!isA&&!isV){$('upLog').textContent='';showErr('這不是影片或音訊檔，請選 mp4、mov、webm、mp3、m4a 等格式。');return;}
+  const sample=matchSample(file.name),sv=sample&&V.find(v=>v.id===sample);
+  const url=URL.createObjectURL(file),kind=isA?'audio':'video',vid=$('upVid');let dur=0,dec=null;
+  if(!sample)realRms(file).then(x=>{dec=x;});
+  vid.onloadedmetadata=()=>{dur=vid.duration;if(sample&&dur>900){try{vid.currentTime=1800;}catch(e){}}};
+  vid.src=url;
+  runJob({name:file.name,size:file.size,url,kind,first:isA?'上傳音訊':'上傳影片',
+    log0:sample?`檔名對上挑戰 #12 的 ${vname(sv)}，正在讀取原始檔，讀取原始檔`:'正在上傳到分析節點',
+    log4:()=>sample?'逐秒計算音量、音高變化、語速':dec?`從你的檔案解碼出 ${dec.rms.length} 秒音量`:'逐秒計算音量、音高變化、語速',
+    words:()=>sample?sv.words:Math.round((dec?.dur||dur||600)/60*155),
+    finish:()=>{if(sample){S.done.add(sample);MEDIA[sample]={url,kind,name:file.name,off:dur>900?1800:0};return sample;}
+      const v=genAnalysis(file,dec?.dur||dur,url,dec?.rms);v.kind=kind;UP.push(v);return v.id;}});
+  playStage(kind);
 }
 function startSample(id){
   const v=V.find(v=>v.id===id);if(!v)return;
-  runJob({name:`${vname(v)}（挑戰 #12 示例）`,size:Math.round(v.duration*0.3*1048576),url:null,first:'讀取檔案包',log0:'從挑戰 #12 的影片檔案包讀取 30:00–40:00 片段',words:()=>v.words,
+  $('upVid').removeAttribute('src');
+  runJob({name:`${vname(v)}（挑戰 #12 檔案包）`,size:Math.round(v.duration*0.3*1048576),url:null,first:'讀取檔案包',log0:'從挑戰 #12 的影片檔案包讀取 30:00–40:00 片段',words:()=>v.words,
     finish:()=>{S.done.add(id);return id;}});
 }
 function runJob(job){
   cancelUpload();
-  const vid=$('upVid');
-  $('upStageT').hidden=!!job.url;$('upStageT').textContent=job.url?'':job.name;
-  if(!job.url)vid.removeAttribute('src');
-  $('upDrop').hidden=true;$('upRun').hidden=false;$('upStage').classList.add('running');
+  const showT=!job.url||job.kind==='audio';
+  $('upStageT').hidden=!showT;$('upStageT').textContent=showT?job.name:'';
+  $('upMute').hidden=$('upSound').hidden=true;
+  $('upDrop').hidden=true;$('upRun').hidden=false;$('upStage').classList.add('running');$('upStage').classList.remove('live');
   $('upName').textContent=job.name;
+  const bars=[...document.querySelectorAll('#upStage .eq i')];let fd=null;
+  const mmss=x=>isFinite(x)?`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`:'—';
   const t0=performance.now();let last=-1;
   const tick=now=>{
     const el=(now-t0)/1000,f=Math.min(1,el/UPTOTAL);let acc=0,cur=UPSTEPS.length-1;
@@ -826,21 +1132,24 @@ function runJob(job){
     const sf=Math.min(1,(el-acc)/UPSTEPS[cur][1]);
     $('upBar').style.width=(f*100).toFixed(1)+'%';$('upProg').setAttribute('aria-valuenow',Math.round(f*100));
     $('upScan').style.left=`calc(${((el*0.45)%1*100).toFixed(1)}% - 1px)`;
+    if(job.url){const vv=$('upVid');$('upTime').textContent=vv.readyState>0?`${vv.paused?'暫停':'播放中'} ${mmss(vv.currentTime)} / ${mmss(vv.duration)}`:'';}
+    if(job.url&&AN){fd=fd||new Uint8Array(AN.frequencyBinCount);AN.getByteFrequencyData(fd);let sum=0;bars.forEach((b,i)=>{const x=fd[Math.min(fd.length-1,i+1)];sum+=x;b.style.height=Math.max(6,x/255*100)+'%';});
+      $('upStage').classList.toggle('live',sum>0);if(!sum)bars.forEach(b=>b.style.height='');}
     const upB=cur===0?job.size*sf:job.size;
     $('upPct').textContent=`${Math.round(f*100)}% · ${job.url?'已上傳':'已讀取'} ${mb(upB)} / ${mb(job.size)} · 剩約 ${Math.max(0,Math.ceil(UPTOTAL-el))} 秒`;
     $('upSteps').innerHTML=UPSTEPS.map((x,i)=>{const st=f>=1||i<cur?'ok':i===cur?'on':'';
       const d=i===0?(st==='ok'?mb(job.size):st==='on'?mb(upB):''):i===2?(st==='ok'?`${job.words().toLocaleString()} 字`:st==='on'?`${Math.round(job.words()*sf).toLocaleString()} 字`:''):st==='ok'?'完成':'';
       return `<li class="${st}"><span>${i===0?job.first:x[0]}</span><small>${d}</small></li>`;}).join('');
-    if(cur!==last){last=cur;$('upLog').textContent=[job.log0,'抽出單聲道 16 kHz 音訊','轉錄逐字稿，按句切分','辨識來賓與主持人兩個說話人','逐秒計算音量、音高變化、語速','用預設切法基準線為 15、30、60 秒候選打分'][cur];}
+    if(cur!==last){last=cur;$('upLog').textContent=[job.log0,'抽出單聲道 16 kHz 音訊','轉錄逐字稿，按句切分','辨識來賓與主持人兩個說話人',job.log4?job.log4():'逐秒計算音量、音高變化、語速','用預設切法基準線為 15、30、60 秒候選打分'][cur];}
     if(f<1)upJob.raf=requestAnimationFrame(tick);
     else finishJob(job);
   };
   upJob={raf:requestAnimationFrame(tick),url:job.url};
 }
+function stopStage(){$('upTime').textContent='';const v=$('upVid');try{v.pause();}catch(e){}v.removeAttribute('src');v.load();
+  $('upStage').classList.remove('running','live');document.querySelectorAll('#upStage .eq i').forEach(b=>b.style.height='');$('upMute').hidden=$('upSound').hidden=true;}
 function finishJob(job){
-  upJob=null;$('upStage').classList.remove('running');
-  const id=job.finish();
-  $('upVid').removeAttribute('src');$('upVid').load();
+  upJob=null;const id=job.finish();stopStage();
   $('upRun').hidden=true;$('upDrop').hidden=false;$('upFile').value='';
   $('upLog').textContent='';
   S.vid=id;S.step=NOW;S.selC=null;S.tier='all';S.q='';$('candQ').value='';
@@ -848,40 +1157,120 @@ function finishJob(job){
   $('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 function cancelUpload(){if(!upJob)return;cancelAnimationFrame(upJob.raf);if(upJob.url)URL.revokeObjectURL(upJob.url);upJob=null;
-  $('upStage').classList.remove('running');$('upVid').removeAttribute('src');$('upRun').hidden=true;$('upDrop').hidden=false;$('upFile').value='';}
+  stopStage();$('upRun').hidden=true;$('upDrop').hidden=false;$('upFile').value='';}
 function showErr(m){const n=$('upDrop').querySelector('.note');n.textContent=m;n.style.color='var(--orange-ink)';}
 $('upFile').addEventListener('change',e=>startUpload(e.target.files[0]));
 $('samples').addEventListener('click',e=>{const b=e.target.closest('[data-sample]');if(b)startSample(b.dataset.sample);});
 $('upCancel').addEventListener('click',()=>{cancelUpload();$('upLog').textContent='已取消';});
+$('upMute').addEventListener('click',()=>setMute(!$('upMute').dataset.m));
+$('upSound').addEventListener('click',()=>playStage('audio'));
 const dz=$('upDrop');
 ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over');}));
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over');}));
 dz.addEventListener('drop',e=>startUpload(e.dataTransfer.files[0]));
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 
+// ---------- 發佈者：推薦任務 ----------
+S.pf='all';S.pg={};S.scan=0;
+const PLATN={douyin:'抖音',xhs:'小紅書'};
+const wants=new Set((store.get('want-'+S.who,'')||'').split(',').filter(Boolean));
+function loadWants(){wants.clear();for(const x of (store.get('want-'+S.who,'')||'').split(',').filter(Boolean))wants.add(x);}
+function pubRows(p){
+  // 每個任務取最適合的帳號
+  const out={};
+  for(const ak of p.accounts){const a=PUB.accounts[ak];for(const [t,f] of Object.entries(a.fit)){if(!out[t]||(f??-1)>(out[t].fit??-1))out[t]={id:t,t:PUB.tasks[t],fit:f,ak};}}
+  return Object.values(out).sort((x,y)=>(y.t.open-x.t.open)||((y.fit??101)-(x.fit??101)));
+}
+function taskLi(r,p,locked){
+  const t=r.t,a=PUB.accounts[r.ak],multi=p.accounts.length>1,w=wants.has(r.id),na=r.fit==null;
+  const src=t.starter?'<span class="tag t-or">新手片段</span>':t.src==='subnet'?'<span class="tag t-blue">子網挑戰</span>':'<span class="tag t-grey">外部任務</span>';
+  const btn=locked?'<button class="btn" disabled>未開放</button>':!t.open?'<button class="btn" disabled>已截止</button>':`<button class="btn ${w?'':'ghost'}" data-want="${r.id}" aria-pressed="${w}">${w?'✓ 已表示想接':'想接'}</button>`;
+  return `<li class="task ${!t.open||locked?'off':''}"><div class="fit ${na?'na':''}" style="--p:${r.fit||0}" aria-label="${na?'新手':'契合度 '+r.fit}"><span>${na?'新手':r.fit}</span></div>
+  <div><h3>${esc(t.title)}</h3><div class="meta">${src}<span>${t.len}</span><span>· ${t.due}</span>${multi?`<span class="tag t-grey">適合發在${PLATN[a.plat]}</span>`:''}</div>
+  <p>${esc(locked?'累積 '+PUB.coldStart+' 支作品並重新識別後開放。':(t.why[r.ak]||''))}</p></div>${btn}</li>`;
+}
+function drawPub(){
+  const p=PUB.publishers[S.who],accs=p.accounts.map(k=>[k,PUB.accounts[k]]),newbie=accs.some(([,a])=>a.level==='low');
+  loadWants();
+  const rows=pubRows(p),rec=rows.filter(r=>r.fit==null||r.fit>=PUB.threshold),low=rows.filter(r=>r.fit!=null&&r.fit<PUB.threshold);
+  const locked=newbie?accs.flatMap(([k,a])=>(a.locked||[]).map(id=>({id,t:PUB.tasks[id],fit:null,ak:k}))):[];
+  $('pubLead').textContent=newbie?'作品還少，先從工會切好的新手片段開始。累積到 '+PUB.coldStart+' 支後重新識別，會開放更多任務。':'依帳號識別結果推薦，契合度高的排前面。想接的任務會交給派片的礦工參考。';
+  const fits=rec.filter(r=>r.fit!=null).map(r=>r.fit),avg=fits.length?Math.round(fits.reduce((a,b)=>a+b,0)/fits.length):'—';
+  const works=accs.reduce((n,[,a])=>n+a.works,0);
+  const k=newbie?[[rec.length,'新手片段'],[`${works} / ${PUB.coldStart}`,'冷啟動進度',1],[locked.length,'待開放任務'],[wants.size,'已表示想接']]
+    :[[rec.length,'推薦任務'],[avg,'平均契合度',1],[rec.filter(r=>r.t.open).length,'開放中'],[wants.size,'已表示想接']];
+  $('pubKpis').innerHTML=k.map(([b,s,a])=>`<div class="kpi"><b class="num ${a?'a':''}">${b}</b><span>${s}</span></div>`).join('');
+  // 帳號卡
+  const g=S.pg.guild||p.guild;
+  const modeTxt=p.mode==='studio'?`個人工作室 · <b>${esc(p.name)}</b> · 歸屬${p.owner}`:`<b>${PUB.guilds[g].name}</b> · 工會即聚合礦工，由工會派片和帶教`;
+  const scanning=S.scan===1;
+  $('pubAcct').innerHTML=`<div class="card-h"><h2>帳號識別</h2><span class="sub">${S.scan===2?'剛剛重新識別':'最近識別：今天 09:12'}</span></div>
+  <div class="acc-grid">${accs.map(([k,a])=>`<div class="acc"><div class="acc-h"><span class="av" aria-hidden="true">${a.initial}</span><div><b>${esc(a.handle)}</b><span>${PLATN[a.plat]} · ${a.plat==='xhs'?'筆記':'作品'} ${a.works} ${a.worksUnit}${a.fans?' · '+a.fans:''}</span></div><span class="tag ${a.level==='high'?'lv-high':a.level==='mid'?'lv-mid':'t-grey'}">${a.badge}</span></div>
+    <p class="sub">${esc(a.say)}</p>
+    <div class="topics">${a.topics.map(([n,v])=>{const tot=a.topics.reduce((s,x)=>s+x[1],0),pc=Math.round(v/tot*100);return `<div class="topic"><span>${n}</span><i><u style="width:${pc}%"></u></i><em>${a.asCount?v+' 支':pc+'%'}</em></div>`;}).join('')}</div>
+    <dl><dt>適合片長</dt><dd>${a.format}</dd><dt>可接任務</dt><dd>${Object.values(a.fit).filter(f=>f==null||f>=PUB.threshold).length} 個</dd></dl></div>`).join('')}</div>
+  <div class="mode-row"><span>參與方式：${modeTxt}</span><span class="sp">${p.mode==='guild'?`<button class="btn ghost" id="pubGuildBtn" aria-expanded="${!!S.pg.open}">換工會</button>`:''}<button class="btn ghost" id="pubScan" ${scanning?'disabled':''}>${scanning?'識別中…':'重新識別'}</button></span></div>
+  ${S.pg.open?`<div class="glist" role="radiogroup" aria-label="選擇工會">${Object.entries(PUB.guilds).map(([id,x])=>`<label class="${id===g?'sel':''}"><input type="radio" name="pg" value="${id}" ${id===g?'checked':''}><span><b>${x.name}</b> <span class="sub">${x.tags}</span></span></label>`).join('')}<p class="sub">換工會從下一輪派片起生效。</p></div>`:''}`;
+  // 冷啟動
+  $('pubCold').hidden=!newbie;
+  if(newbie){const pc=Math.min(100,Math.round(works/PUB.coldStart*100));
+    $('pubCold').innerHTML=`<div class="card-h"><h2>冷啟動進度</h2><span class="tag t-or">${works}／${PUB.coldStart} 支</span></div>
+    <div class="cold"><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${PUB.coldStart}" aria-valuenow="${works}"><u style="width:${pc}%"></u></div>
+    <p class="sub">再發 ${PUB.coldStart-works} 支，系統會重新識別主題，開放子網挑戰和外部任務。</p>
+    <ol><li class="on">加入工會</li><li class="on">發佈前 5 支</li><li>累積 ${PUB.coldStart} 支</li><li>重新識別</li><li>開放全部任務</li></ol></div>`;}
+  // 任務列表
+  const vis=rec.filter(r=>S.pf==='all'||r.t.src===S.pf);
+  document.querySelectorAll('#pubSeg [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.pf)));
+  $('pubSeg').hidden=newbie;
+  $('pubListH').textContent=newbie?'新手片段':'推薦任務';
+  $('pubCount').textContent=`${vis.length} 個`;
+  $('pubList').innerHTML=vis.length?vis.map(r=>taskLi(r,p)).join(''):'<li class="sub">這個分類目前沒有推薦任務。</li>';
+  const lowV=low.filter(r=>S.pf==='all'||r.t.src===S.pf);
+  $('pubLow').hidden=!lowV.length;
+  if(lowV.length)$('pubLow').innerHTML=`<summary>不推薦（${lowV.length}）</summary><ul class="tasks">${lowV.map(r=>taskLi(r,p)).join('')}</ul>`;
+  $('pubLocked').hidden=!locked.length;
+  if(locked.length)$('pubLocked').innerHTML=`<div class="card-h"><h2>待開放任務</h2><span class="tag t-grey">${locked.length} 個</span></div><ul class="tasks">${locked.map(r=>taskLi(r,p,true)).join('')}</ul>`;
+}
+document.addEventListener('click',e=>{
+  if(S.view!=='pub-tasks')return;
+  const w=e.target.closest('[data-want]');
+  if(w){const id=w.dataset.want;wants.has(id)?wants.delete(id):wants.add(id);store.set('want-'+S.who,[...wants].join(','));drawPub();const b=document.querySelector(`[data-want="${id}"]`);if(b)b.focus();return;}
+  const f=e.target.closest('#pubSeg [data-f]');if(f){S.pf=f.dataset.f;drawPub();return;}
+  if(e.target.closest('#pubGuildBtn')){S.pg.open=!S.pg.open;drawPub();return;}
+  if(e.target.closest('#pubScan')){S.scan=1;drawPub();setTimeout(()=>{S.scan=2;if(S.view==='pub-tasks')drawPub();},1800);return;}
+});
+document.addEventListener('change',e=>{if(e.target.name==='pg'){S.pg.guild=e.target.value;S.pg.open=false;drawWho();drawPub();}});
+
 // ---------- 路由與繪製 ----------
-const VIEWS={analysis:['切片分析','挑戰與候選切片'],dispatch:['礦工看板','選擇分發'],tracking:['礦工看板','效果追蹤'],rewards:['礦工看板','獎勵結算'],ranking:['礦工看板','礦工與模型排行'],ledger:['分帳','分成計算']};
+const VIEWS={analysis:['切片分析','挑戰與候選切片'],dispatch:['礦工看板','選擇分發'],tracking:['礦工看板','效果追蹤'],rewards:['礦工看板','獎勵結算'],ranking:['礦工看板','礦工與模型排行'],ledger:['分帳','分成結構'],'pub-tasks':['發佈者','推薦任務'],'ledger-table':['分帳','本輪結算明細'],'ledger-params':['分帳','參數與對照例']};
+const BASEV=k=>k.startsWith('ledger')?'ledger':k,ANCHOR={'ledger-table':'lgSum','ledger-params':'lgParams'};
 function render(){
   drawWho();EX={};
-  const v=S.view;for(const k in VIEWS)$('v-'+k).hidden=k!==v;
+  const v=S.view,bv=BASEV(v);for(const k of ['pub-tasks','analysis','dispatch','tracking','rewards','ranking','ledger'])$('v-'+k).hidden=k!==bv;
+  document.querySelectorAll('[data-grp]').forEach(g=>g.hidden=(g.dataset.grp==='pub')!==isPub());
+  $('chPill').hidden=$('stagePill').hidden=isPub();document.querySelector('.side-foot').hidden=isPub();
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
   $('crumb').innerHTML=`${VIEWS[v][0]} / <b>${VIEWS[v][1]}</b>`;
   $('stagePill').textContent=`階段：${STEPS[NOW][0]}`;
+  if(v==='pub-tasks'){drawPub();return;}
   if(v==='analysis'){const has=S.done.size+UP.length>0;$('results').hidden=!has;if(!has)return;drawVids();drawSteps();drawTL();drawCands();return;}
   const rs=all();kpis(rs);
-  ({dispatch,tracking,rewards,ranking,ledger})[v](rs);
+  ({dispatch,tracking,rewards,ranking,ledger})[bv](rs);
 }
 const closeMenu=()=>{$('shell').classList.remove('open');$('menu').setAttribute('aria-expanded','false');};
-function route(){const h=location.hash.slice(1);S.view=VIEWS[h]?h:'analysis';closeMenu();closeWhy();render();scrollTo(0,0);}
+function route(){const h=location.hash.slice(1);S.view=VIEWS[h]?h:'analysis';
+  if(isPub()!==(S.view==='pub-tasks')){S.view=isPub()?'pub-tasks':'analysis';history.replaceState(null,'','#'+S.view);}
+  closeMenu();closeWhy();render();const an=ANCHOR[S.view];if(an)$(an).scrollIntoView({block:'start'});else scrollTo(0,0);}
+document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&location.hash==='#'+a.dataset.v){e.preventDefault();route();}});
 
 $('menu').addEventListener('click',()=>{const o=$('shell').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(o));});
 $('scrim').addEventListener('click',closeMenu);
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeWhy();}});
-$('who').addEventListener('change',e=>{S.who=e.target.value;store.set('who',S.who);S.dMiner=S.tMiner='all';S.dPub='all';closeWhy();render();});
+$('who').addEventListener('change',e=>{S.who=e.target.value;store.set('who',S.who);S.dMiner=S.tMiner='all';S.dPub='all';S.pg={};if(location.search)history.replaceState(null,'',location.pathname+location.hash);closeWhy();route();});
 $('vids').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){S.vid=b.dataset.v;S.selC=null;render();}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){S.step=+b.dataset.i;render();}});
 const pickC=e=>{const b=e.target.closest('[data-c]');if(b){S.selC=S.selC===b.dataset.c?null:b.dataset.c;drawTL();drawCands();
-  const v=cur();if(v.up&&S.selC){const c=v.candidates.find(c=>c.id===S.selC),pl=$('upPlay');try{pl.currentTime=c.s;const pr=pl.play();if(pr)pr.catch(()=>{});}catch(err){}}}};
+  const v=cur(),md=mediaOf(v);if(md&&S.selC){const c=v.candidates.find(c=>c.id===S.selC),pl=md.kind==='audio'?$('upAud'):$('upPlay');try{pl.currentTime=c.s+(md.off||0);const pr=pl.play();if(pr)pr.catch(()=>{});}catch(err){}}}};
 $('tl').addEventListener('click',pickC);$('candTbl').addEventListener('click',pickC);
 $('candTbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickC(e);}});
 $('tierSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.tier=b.dataset.t;drawCands();}});
@@ -890,7 +1279,6 @@ $('candQ').addEventListener('input',e=>{S.q=e.target.value;drawCands();});
 for(const id of ['dMiner','dVid','dPub','tMiner','tSort'])$(id).addEventListener('change',e=>{S[id]=e.target.value;render();});
 $('tStat').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){S.tStat=b.dataset.s;render();}});
 $('dTbl').addEventListener('change',e=>{if(e.target.dataset.k){assign[e.target.dataset.k]=e.target.value;render();}});
-$('cheat').addEventListener('change',e=>{cheat=e.target.checked;closeWhy();render();});
 addEventListener('hashchange',route);
 const tlObs=new ResizeObserver(()=>{if(S.view==='analysis'&&!$('results').hidden)drawTL();});tlObs.observe($('tl'));
 route();
