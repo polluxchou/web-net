@@ -202,8 +202,8 @@ const PLAT = { douyin: '抖音', xhs: '小紅書' };
 
 /* 推薦任務不在註冊流程裡選，加入後放到後台 */
 const MODES = {
-  flex:   { name: '靈活參與', desc: '不加入工會，由平台按識別結果派片，隨時可改。' },
-  studio: { name: '個人工作室', desc: '以工作室身份接片，由平台派片，可綁多個帳號。' },
+  flex:   { name: '靈活參與', desc: '不加入工會，歸屬平台的官方礦工，按識別結果派片，隨時可改。' },
+  studio: { name: '個人工作室', desc: '以工作室身份接片，歸屬官方礦工，可綁多個帳號。' },
   guild:  { name: '參加工會', desc: '工會即聚合礦工，由工會判斷切片範圍、派片和帶教。' }
 };
 
@@ -275,7 +275,7 @@ function vRegister() {
   return [`<h2 id="j-title">建立發佈者身份</h2>
     <p class="j-sub">不上鏈、不用錢包，分數以匿名 ID 公佈。</p>
     <label class="field gap">怎麼稱呼你<input class="input" id="nick" autocomplete="off" value="${S.nick}" placeholder="暱稱即可"></label>
-    <label class="check gap"><input type="checkbox" id="agree" ${S.agreed ? 'checked' : ''}> 我了解片段由工會或平台派發，我負責標題、封面和發佈；依執行分計酬，不保證金額或曝光。</label>`,
+    <label class="check gap"><input type="checkbox" id="agree" ${S.agreed ? 'checked' : ''}> 我了解片段由所屬工會或官方礦工派發，我負責標題、封面和發佈；依執行分計酬，不保證金額或曝光。</label>`,
     nav(false, '下一步', S.agreed)];
 }
 
