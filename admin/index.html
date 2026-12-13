@@ -312,9 +312,37 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 .run .stage .poster.on~.shade{background:linear-gradient(180deg,rgb(0 0 0/0) 45%,rgb(0 0 0/.55))}
 .pv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px}
 .pv-poster{position:absolute;inset:0;background:center 28%/cover no-repeat}
+.pv-poster.grad{background:linear-gradient(135deg,#1d2b3f,#3a2418)}
 .pv-yt,.pv-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pv-yt iframe{opacity:.01;transition:opacity .4s ease}
 .pv-yt iframe.alive{opacity:1}
+.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.pv-cap{position:absolute;left:16px;right:16px;bottom:16px;color:#fff;font-weight:800;font-size:clamp(18px,2.2vw,24px);text-shadow:0 2px 8px rgb(0 0 0/.6)}
+.pv-cap:empty{display:none}
+.pctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.pctl .btn{min-height:44px;padding:0 20px;font-size:15px}
+.pctl .num{margin-left:auto;font-weight:600;color:var(--muted)}
+.scrub{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:4px 0 0;background:transparent;cursor:pointer;--p:0%}
+.scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--p),var(--line) var(--p))}
+.scrub::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--p),var(--line) var(--p))}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--card);border:3px solid var(--blue);box-shadow:0 1px 4px rgb(0 0 0/.25)}
+.scrub::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--blue)}
+.scrub:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.marks{position:relative;height:86px;margin:0 12px}
+.marks .ph{position:absolute;top:-6px;bottom:0;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.marks button{position:absolute;height:26px;min-width:14px;padding:0 4px;border:0;border-radius:6px;background:var(--blue-soft);color:var(--ink);font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer}
+.marks button.rec{background:var(--orange);color:#191919}
+.marks button.now{outline:2px solid var(--ink);outline-offset:1px}
+.marks button::after{content:"";position:absolute;inset:-9px -6px}
+@media (max-width:640px){.marks{margin:0 14px}.marks button{min-width:22px;font-size:10px;padding:0 2px}}
+.mk-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px}
+.mk-sw{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--blue-soft)}
+.mk-sw.rec{background:var(--orange)}
+.rd{margin-top:14px}
+.rd .q{grid-column:1/-1}
+tbody tr.now td:first-child{box-shadow:inset 4px 0 var(--orange)}
+.tl-wrap{position:relative}
+.tl-cur{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--orange);pointer-events:none}
 .pv-link{position:absolute;right:12px;bottom:12px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;border-radius:999px;background:rgb(0 0 0/.65);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
 .pv.alive .pv-link{display:none}
 .stage .yt-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
@@ -552,8 +580,14 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   <div class="results" id="results" hidden>
   <div class="vids" id="vids" role="group" aria-label="已分析的影片"></div>
   <div class="card" id="upPlayer" hidden>
-    <div class="card-h"><h2 id="upPlayT">影片預覽</h2><span class="tag t-grey">點候選切片，跳到那一段播放</span></div>
-    <div class="pv" id="upPV" hidden><div class="pv-poster" id="upPVP"></div><div class="pv-yt" id="upPVY"></div><a class="pv-link" id="upPVL" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></div><video id="upPlay" controls playsinline preload="metadata"></video><audio id="upAud" controls preload="metadata" style="width:100%" hidden></audio>
+    <div class="card-h"><h2 id="upPlayT">影片預覽</h2><span class="tag t-grey">拖動進度條，看每一秒的分析</span></div>
+    <div class="pv" id="upPV"><div class="pv-poster" id="upPVP"></div><span class="pv-cap" id="upPVC"></span><video id="upPlay" playsinline preload="metadata"></video><div class="pv-yt" id="upPVY"></div><a class="pv-link" id="upPVL" target="_blank" rel="noopener" hidden>在 YouTube 觀看 ↗</a></div>
+    <audio id="upAud" preload="auto" hidden></audio>
+    <div class="pctl"><button class="btn" id="pPlay" type="button">播放</button><button class="btn ghost" id="pSnd" type="button" hidden>開聲音</button><span class="num" id="pTime"></span></div>
+    <input type="range" class="scrub" id="pScrub" min="0" max="600" step="0.1" value="0" aria-label="播放位置">
+    <div class="marks" id="pMarks" aria-label="候選切片起點"></div>
+    <p class="sub mk-key"><span><span class="mk-sw rec"></span> 模型推薦前 3 條</span><span><span class="mk-sw"></span> 其他候選</span><span>點色塊跳到該條起點</span></p>
+    <div class="feat rd" id="pRead"></div>
   </div>
   <div class="card" id="stepsCard">
     <div class="card-h"><h2>挑戰階段</h2><span class="sub" id="stepNote"></span></div>
@@ -561,7 +595,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
   </div>
   <div class="card">
     <div class="card-h"><h2 id="tlTitle">模型分析時間軸</h2><span id="tlTags"></span></div>
-    <svg id="tl" height="300" role="img" aria-label="影片時間軸：說話人、音量、觀眾熱度、候選切片與各礦工選片"></svg>
+    <div class="tl-wrap"><span class="tl-cur" id="tlCur"></span><svg id="tl" height="300" role="img" aria-label="影片時間軸：說話人、音量、觀眾熱度、候選切片與各礦工選片"></svg></div>
     <div class="legend"><span><i style="background:var(--blue)"></i>來賓發言</span><span><i style="background:var(--grey)"></i>主持人</span><span><i style="background:var(--orange)"></i>觀眾熱度（隱藏金標準）</span><span><i style="background:var(--ink)"></i>候選切片，點選看特徵</span></div>
   </div>
   <div class="grid2">
@@ -936,10 +970,7 @@ function drawWho(){$('who').value=S.who;
 
 // ---------- 切片分析 ----------
 function drawVids(){$('vids').innerHTML=V.filter(v=>S.done.has(v.id)).map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(vname(v))}</b><span>30:00–40:00 · ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-grey">挑戰 #12 檔案包</span></span></button>`).join('')+UP.map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(v.title)}</b><span>${tc(0,0)}–${tc(v.duration,0)} · 約 ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-grey">自行上傳</span></span></button>`).join('');
-  const cv=cur(),u=!!cv.up,md=mediaOf(cv),yv=!u&&!!YT[cv.id]&&!(md&&md.kind==='video');$('stepsCard').hidden=u;$('upPlayer').hidden=!md&&!yv;if(yv)drawPV(cv.id);else $('upPV').hidden=true;
-  if(!md){$('upAud').hidden=$('upPlay').hidden=true;$('upPlayT').textContent=`${vname(cv)} · 30:00–40:00`;}
-  if(md){const isA=md.kind==='audio',el=isA?$('upAud'):$('upPlay'),other=isA?$('upPlay'):$('upAud');other.hidden=true;try{other.pause();}catch(e){}el.hidden=false;
-    if(el.dataset.v!==cv.id){el.src=md.url;el.dataset.v=cv.id;}$('upPlayT').textContent=(u?'':'原始檔 · ')+md.name;}
+  const cv=cur(),u=!!cv.up;$('stepsCard').hidden=u;$('upPlayer').hidden=false;drawPlayer(cv);
   $('tlTags').innerHTML='';$('candTag').innerHTML='';}
 function drawSteps(){
   $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" class="${i<NOW?'done':i===NOW?'cur':''} ${i===S.step&&i!==NOW?'view-only':''}" aria-pressed="${i===S.step}">${s[0]}<small>${s[1]}</small><small>${s[2]}</small></button>`).join('');
@@ -963,6 +994,7 @@ function drawTL(){
     else if(S.step===1)h+=`<text x="${W-6}" y="${y+12}" font-size="11" text-anchor="end" fill="var(--muted)">${m.id==='0'?'—':'已承諾 0x'+hx(m.id+'commit')+'…'}</text>`;});
   svg.setAttribute('viewBox',`0 0 ${W} 300`);svg.innerHTML=h;
   $('tlTitle').textContent=`模型分析時間軸 · ${v.up?v.title:vname(v)}`;
+  P.rk=null;paint();
 }
 function drawCands(){
   const v=cur(),o=v.up?0:1800;
@@ -974,7 +1006,7 @@ function drawCands(){
   $('candTbl').innerHTML=`<thead><tr><th>切片</th><th>時段</th><th>檔位</th><th>模型分</th><th>觀眾熱度</th><th>誰選了</th><th>開頭字句</th></tr></thead><tbody>`+(rows.length?rows.map(c=>{
     const who=v.up?(v.base.includes(c.id)?['基準']:[]):[...MINERS,BASE].filter(m=>picks[m.id][S.vid].includes(c.id)).map(m=>m.id==='0'?'基準':m.id);
     return `<tr class="click ${S.selC===c.id?'sel':''}" data-c="${c.id}" tabindex="0"><td><b>${c.id}</b></td><td class="num">${tc(c.s,o)}–${tc(c.e,o)}</td><td>${c.tier} 秒</td><td class="num"><span class="mbar"><i style="width:${c.model}%"></i></span>${Math.round(c.model)}</td><td class="num">${v.up?'不適用':rev?`<span class="mbar h"><i style="width:${c.heat}%"></i></span>${c.heat}`:'未揭曉'}</td><td>${v.up?who.join('、')||'—':rev?who.join('、')||'—':'未揭曉'}</td><td class="wrap q">${v.up?'—':`“${esc(c.first)}…”`}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">沒有符合條件的切片</td></tr>`)+'</tbody>';
-  drawDetail();
+  drawDetail();P.rk=null;paint();
 }
 function drawDetail(){
   const v=cur(),c=v.candidates.find(c=>c.id===S.selC),o=v.up?0:1800;
@@ -1190,21 +1222,83 @@ function showYT(id){if(!YT[id])return false;showPoster(id);
   $('upYT').classList.toggle('on',fr.dataset.live==='1');return true;}
 addEventListener('message',e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;let d;try{d=JSON.parse(e.data);}catch(x){return;}
   const fr=[...document.querySelectorAll('#upYT iframe,#upPVY iframe')].find(f=>f.contentWindow===e.source);if(!fr)return;
-  if(fr.closest('#upPVY')){fr.dataset.ready='1';if(d.info&&[1,2,3].includes(d.info.playerState)&&!fr.classList.contains('alive')){fr.classList.add('alive');$('upPV').classList.add('alive');try{$('upAud').pause();}catch(x){}}return;}
+  if(fr.closest('#upPVY')){if(fr.dataset.ready!=='1'){fr.dataset.ready='1';ytPost(fr,'mute');ytPost(fr,'seekTo',[1800+P.t,true]);ytPost(fr,'playVideo');}
+    if(d.info&&d.info.currentTime!=null){P.ytT=d.info.currentTime;P.ytAt=performance.now();}
+    if(d.info&&d.info.playerState===1&&!fr.classList.contains('alive')){fr.classList.add('alive');$('upPV').classList.add('alive');ytPost(fr,'unloadModule',['captions']);if(!P.play){ytPost(fr,'pauseVideo');ytPost(fr,'seekTo',[1800+P.t,true]);}}return;}
   if(d.info&&d.info.playerState===1&&fr.dataset.live!=='1'){fr.dataset.live='1';ytPost(fr,'unloadModule',['captions']);
     if(!upJob)ytPost(fr,'pauseVideo');}
   if(fr.classList.contains('act')&&fr.dataset.live==='1'&&upJob)$('upYT').classList.add('on');});
 function hideYT(){$('upYT').classList.remove('on');ytFrames().forEach(f=>{f.classList.remove('act');ytPost(f,'pauseVideo');});$('upPoster').classList.remove('on');}
 const ytOnly=()=>!!ytAct()&&!$('upVid').getAttribute('src');
 // 結果區：該集的 YouTube 嵌入，載不到就顯示靜幀和連結
-let pvSeek=0;
-function drawPV(id){const y=YT[id],pv=$('upPV');pv.hidden=!y;if(!y)return;
-  $('upPVP').style.backgroundImage=`url("${POSTER[id]}")`;
-  if(pv.dataset.id!==id){pv.dataset.id=id;pv.classList.remove('alive');
-    $('upPVY').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?start=1800&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="Lex Fridman Podcast ${YTNAME[id]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    ytHello($('upPVY').firstElementChild);}
-  $('upPVL').href=`https://www.youtube.com/watch?v=${y}&t=${1800+pvSeek}s`;}
-const pvAlive=()=>!$('upPV').hidden&&$('upPVY').firstElementChild?.dataset.ready==='1';
+// ---------- 結果區播放器：原片＋進度條＋逐秒分析 ----------
+// 時鐘：有本地檔就以它為準（YouTube 靜音跟隨、定期校正）；只有樣本就以 YouTube 為準；都沒有就用頁面內時鐘
+const P={id:null,t:0,play:false,master:'none',off:0,ytT:null,ytAt:0,lastFix:0,raf:0,drag:false};
+const pvFr=()=>$('upPVY').firstElementChild;
+const pvReady=()=>pvFr()?.dataset.ready==='1';
+function drawPlayer(v){const md=mediaOf(v),y=!v.up&&YT[v.id],D=v.duration;
+  $('pScrub').max=D;
+  if(P.id!==v.id){pause();P.id=v.id;P.t=0;P.ytT=null;
+    const vid=$('upPlay'),aud=$('upAud');
+    if(md&&md.kind==='video'){vid.src=md.url;vid.hidden=false;aud.removeAttribute('src');P.master='video';P.off=md.off||0;}
+    else if(md){aud.src=md.url;vid.removeAttribute('src');vid.hidden=true;P.master='audio';P.off=md.off||0;}
+    else{vid.removeAttribute('src');aud.removeAttribute('src');vid.hidden=true;P.master=y?'yt':'none';P.off=0;}
+    $('upPVP').style.backgroundImage=POSTER[v.id]&&!v.up?`url("${POSTER[v.id]}")`:'';
+    $('upPVP').classList.toggle('grad',!(POSTER[v.id]&&!v.up));
+    $('upPVC').textContent=POSTER[v.id]&&!v.up?'':(md&&md.kind==='video'?'':(v.up?v.title:vname(v)));
+    $('upPV').classList.remove('alive');
+    if(y&&!(md&&md.kind==='video')){$('upPVY').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?start=1800&controls=0&disablekb=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&mute=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="Lex Fridman Podcast ${YTNAME[v.id]}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>`;ytHello(pvFr());}
+    else $('upPVY').innerHTML='';
+    $('upPVL').hidden=!y;
+    $('pSnd').hidden=P.master!=='yt';$('pSnd').textContent='開聲音';$('pSnd').dataset.on='';
+    $('upPlayT').textContent=md?(v.up?'':'原始檔 · ')+md.name:`${vname(v)} · 30:00–40:00`;}
+  // 切片標記：按檔位分三排，模型分前 3 為推薦
+  const top=[...v.candidates].sort((a,b)=>b.model-a.model).slice(0,3).map(c=>c.id),row={15:0,30:1,60:2};
+  $('pMarks').innerHTML='<span class="ph" id="pPh"></span>'+v.candidates.map(c=>`<button type="button" data-mk="${c.id}" class="${top.includes(c.id)?'rec':''}" style="left:${(c.s/D*100).toFixed(2)}%;width:${((c.e-c.s)/D*100).toFixed(2)}%;top:${(row[c.tier]??0)*30}px" title="${c.id} · ${tc(c.s,v.up?0:1800)} 起 · 模型分 ${f1(c.model)}" aria-label="${c.id}，${tc(c.s,v.up?0:1800)} 起${top.includes(c.id)?'，模型推薦':''}">${c.id}</button>`).join('');
+  P.top=top;paint();}
+function clockT(){const v=cur(),D=v.duration;
+  if(P.master==='audio'||P.master==='video'){const el=P.master==='audio'?$('upAud'):$('upPlay');if(el.readyState>0)P.t=el.currentTime-P.off;}
+  else if(P.master==='yt'&&P.ytT!=null&&pvReady()){P.t=P.ytT-1800+(P.play?(performance.now()-P.ytAt)/1000:0);}
+  else if(P.play){const now=performance.now();P.t+=(now-(P.vAt||now))/1000;P.vAt=now;}
+  P.t=Math.max(0,Math.min(D,P.t));if(P.t>=D-0.05&&P.play)pause();return P.t;}
+function seek(t){const v=cur();P.t=Math.max(0,Math.min(v.duration,t));P.vAt=performance.now();
+  const el=P.master==='audio'?$('upAud'):P.master==='video'?$('upPlay'):null;if(el&&el.readyState>0){try{el.currentTime=P.off+P.t;}catch(e){}}
+  if(pvFr()){ytPost(pvFr(),'seekTo',[1800+P.t,true]);P.ytT=1800+P.t;P.ytAt=performance.now();}
+  $('upPVL').href=`https://www.youtube.com/watch?v=${YT[v.id]||''}&t=${1800+Math.floor(P.t)}s`;paint();}
+function play(){P.play=true;P.vAt=performance.now();
+  const el=P.master==='audio'?$('upAud'):P.master==='video'?$('upPlay'):null;
+  if(el){if(el.readyState>0)el.currentTime=P.off+P.t;const pr=el.play();if(pr)pr.catch(()=>{P.play=false;paint();});}
+  if(pvFr()){ytPost(pvFr(),'seekTo',[1800+P.t,true]);ytPost(pvFr(),'playVideo');}
+  $('pPlay').textContent='暫停';loop();}
+function pause(){P.play=false;cancelAnimationFrame(P.raf);try{$('upAud').pause();$('upPlay').pause();}catch(e){}
+  if(pvFr())ytPost(pvFr(),'pauseVideo');$('pPlay').textContent='播放';}
+function loop(){cancelAnimationFrame(P.raf);const step=()=>{if(!P.play)return;if(!P.drag)clockT();
+    // 本地檔為主時，YouTube 畫面每 2 秒校正一次
+    if(P.master!=='yt'&&pvFr()&&P.ytT!=null&&performance.now()-P.lastFix>2000){P.lastFix=performance.now();const yt=P.ytT-1800+(performance.now()-P.ytAt)/1000;if(Math.abs(yt-P.t)>0.8)ytPost(pvFr(),'seekTo',[1800+P.t,true]);}
+    paint();P.raf=requestAnimationFrame(step);};P.raf=requestAnimationFrame(step);}
+function paint(){const v=cur();if(!v||$('upPlayer').hidden)return;const D=v.duration,t=P.t,o=v.up?0:1800,sec=Math.min(v.lane.length-1,Math.floor(t));
+  const sc=$('pScrub');if(!P.drag)sc.value=t;sc.style.setProperty('--p',(t/D*100).toFixed(2)+'%');sc.setAttribute('aria-valuetext',tc(t,o));
+  $('pTime').textContent=`${tc(t,o)} / ${tc(D,o)}`;
+  const ph=$('pPh');if(ph)ph.style.left=(t/D*100).toFixed(2)+'%';
+  const inC=v.candidates.filter(c=>t>=c.s&&t<c.e).sort((a,b)=>b.model-a.model),c=inC[0];
+  const ids=new Set(inC.map(c=>c.id));
+  document.querySelectorAll('#pMarks [data-mk]').forEach(b=>b.classList.toggle('now',ids.has(b.dataset.mk)));
+  document.querySelectorAll('#candTbl tbody tr[data-c]').forEach(r=>r.classList.toggle('now',ids.has(r.dataset.c)));
+  const svg=$('tl'),W=svg.clientWidth||600,sl=svg.getBoundingClientRect().left-svg.parentNode.getBoundingClientRect().left;$('tlCur').style.left=(sl+t/D*(W-8)+4).toFixed(1)+'px';
+  const L=v.lane[sec]||{},heat=!v.up&&S.step>=2&&v.heatLine?Math.round(v.heatLine[sec]):null;
+  const nx=v.candidates.filter(x=>x.s>t).sort((a,b)=>a.s-b.s)[0];
+  const k=`${v.id}|${sec}|${c?c.id:''}`;if(P.rk===k)return;P.rk=k;
+  $('pRead').innerHTML=[['時間',tc(sec,o)],['說話人',L.g?'來賓':'主持人'],['音量',L.rms!=null?f1(L.rms)+' dBFS':'—'],['觀眾熱度',heat!=null?heat:'未揭曉'],
+    ['所在切片',c?`${c.id} · ${c.tier} 秒${P.top.includes(c.id)?' · 推薦':''}`:'不在候選內'],['模型分',c?f1(c.model):'—'],['語速',c?Math.round(c.wpm)+' 字/分':'—'],['音高變化',c?f1(c.pitch)+' 半音':'—'],
+    ['下一個切點',nx?`${nx.id} · ${tc(nx.s,o)}`:'—']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+(c&&c.first?`<p class="q">${v.up?'':'“'}${esc(c.first)}${v.up?'':'…”'}</p>`:'');}
+$('pPlay').addEventListener('click',()=>P.play?pause():play());
+$('pSnd').addEventListener('click',()=>{const on=!$('pSnd').dataset.on;$('pSnd').dataset.on=on?'1':'';$('pSnd').textContent=on?'靜音':'開聲音';if(pvFr()){ytPost(pvFr(),on?'unMute':'mute');if(on&&!P.play)play();}});
+$('pScrub').addEventListener('input',e=>{P.drag=true;seek(+e.target.value);});
+$('pScrub').addEventListener('change',e=>{P.drag=false;seek(+e.target.value);});
+['pointerup','touchend','blur'].forEach(t=>$('pScrub').addEventListener(t,()=>{P.drag=false;}));
+$('pMarks').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const c=cur().candidates.find(c=>c.id===b.dataset.mk);S.selC=c.id;drawTL();drawCands();seek(c.s);if(!P.play)play();});
+['timeupdate','seeked'].forEach(t=>{$('upAud').addEventListener(t,()=>{if(!P.play){clockT();paint();}});$('upPlay').addEventListener(t,()=>{if(!P.play){clockT();paint();}});});
+$('upAud').addEventListener('ended',pause);$('upPlay').addEventListener('ended',pause);
 const setMute=m=>{if(ytOnly()){ytCmd(m?'mute':'unMute');if(!m)ytCmd('playVideo');$('upMute').textContent=m?'開聲音':'靜音';$('upMute').dataset.m=m?'1':'';return;}
   const v=$('upVid');if(!m)audioGraph();v.muted=m;$('upMute').textContent=m?'開聲音':'靜音';$('upMute').dataset.m=m?'1':'';if(!m){const pr=v.play();if(pr)pr.catch(()=>{});}};
 // 影片：靜音自動播放當背景，按鈕開聲音；音訊：直接試著出聲，被擋就顯示播放鈕
@@ -1449,9 +1543,7 @@ $('who').addEventListener('change',e=>{S.who=e.target.value;store.set('who',S.wh
 $('vids').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){S.vid=b.dataset.v;S.selC=null;render();}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){S.step=+b.dataset.i;render();}});
 const pickC=e=>{const b=e.target.closest('[data-c]');if(b){S.selC=S.selC===b.dataset.c?null:b.dataset.c;drawTL();drawCands();
-  const v=cur(),md=mediaOf(v);if(S.selC&&YT[v.id]&&!v.up){const c=v.candidates.find(c=>c.id===S.selC);pvSeek=Math.floor(c.s);drawPV(v.id);
-    if(pvAlive()){const fr=$('upPVY').firstElementChild;ytPost(fr,'seekTo',[1800+c.s,true]);ytPost(fr,'playVideo');try{$('upAud').pause();$('upPlay').pause();}catch(err){}return;}}
-  if(md&&S.selC){const c=v.candidates.find(c=>c.id===S.selC),pl=md.kind==='audio'?$('upAud'):$('upPlay');try{pl.currentTime=c.s+(md.off||0);const pr=pl.play();if(pr)pr.catch(()=>{});}catch(err){}}}};
+  if(S.selC){const c=cur().candidates.find(c=>c.id===S.selC);seek(c.s);if(!P.play)play();}}};
 $('tl').addEventListener('click',pickC);$('candTbl').addEventListener('click',pickC);
 $('candTbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickC(e);}});
 $('tierSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.tier=b.dataset.t;drawCands();}});
