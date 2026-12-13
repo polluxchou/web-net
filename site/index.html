@@ -245,41 +245,37 @@
     <a class="link" href="admin/index.html#ledger">看每一筆獎勵怎麼算出來 →</a>
   </div>
   <ol class="flow-bar" data-ui>
-    <li class="stage" style="flex:1 1 0"><div class="seg seg--grey">子網主</div><h3>出題</h3><p>放出一批長影片，說明要切成多長、什麼樣的片段。標準答案先藏起來。</p></li>
-    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue">聚合礦工</div><h3>挑出值得切的片段</h3><p>用 AI 看完整支影片，挑出最可能爆的幾段。答案先封存、截止後才公開，誰也抄不了誰。</p></li>
-    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue-soft">發佈者</div><h3>加標題封面，發出去</h3><p>從工會領到片段，配上自己的標題和封面，發到自己的抖音、YouTube 等帳號。</p></li>
-    <li class="stage" style="flex:1.6 1 0"><div class="seg seg--ink">驗證者</div><h3>打分，發獎勵</h3><p>先看礦工挑得準不準，再看帖子有沒有人看完、留言、分享。幾位驗證者的分數取共識，按分數發獎勵。</p></li>
+    <li class="stage" style="flex:1 1 0"><div class="seg seg--grey">子網主</div><h3>出題</h3><p>放出長影片，說明要什麼樣的片段。</p></li>
+    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue">聚合礦工</div><h3>挑片段</h3><p>用 AI 挑出最可能爆的幾段。</p></li>
+    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue-soft">發佈者</div><h3>加標題封面，發出去</h3><p>配上標題和封面，發到自己的帳號。</p></li>
+    <li class="stage" style="flex:1.6 1 0"><div class="seg seg--ink">驗證者</div><h3>打分，發獎勵</h3><p>看帖子有沒有人看完、留言、分享，按表現發獎勵。</p></li>
   </ol>
   <div class="how-grid">
     <div class="ui roles-table" data-ui>
-      <h4>誰做什麼、拿什麼</h4>
+      <h4>誰做什麼</h4>
       <table>
         <tbody>
-          <tr><th scope="row"><i style="background:var(--blue)"></i>聚合礦工</th><td>就是工會：帶一群發佈者的團隊，用 AI 挑片段、派給發佈者。挑得越準、旗下帖子表現越好，分到越多；從中抽一小部分當服務費，比例公開。平台也有一個官方工會，照同樣規則參賽。</td></tr>
-          <tr><th scope="row"><i style="background:var(--blue-soft)"></i>發佈者</th><td>就是你，不用懂區塊鏈。加入一個工會，或直接跟官方工會合作。帖子表現越好，拿得越多；接廣告任務的收入你拿大頭（75%）。獎勵由工會轉給你，不滿意可以換工會。</td></tr>
-          <tr><th scope="row"><i style="background:var(--ink)"></i>驗證者</th><td>負責打分和抓作弊，要先押一筆保證金。打分跟其他人越一致，拿得越多；亂打分會吃虧。</td></tr>
-          <tr><th scope="row"><i style="background:#C9C9C9"></i>子網主</th><td>平台本身：出題、定規則，不下場比賽。拿固定一小份維護平台，每輪怎麼花都公開。</td></tr>
-          <tr><th scope="row"><i style="background:var(--orange)"></i>需求方</th><td>想要切片和曝光的人：先是任務平台，之後是品牌和創作者。付費買切片和曝光，曝光量不保證。</td></tr>
+          <tr><th scope="row"><i style="background:var(--blue-soft)"></i>發佈者</th><td>就是你。發帖子賺獎勵，不用懂區塊鏈。</td></tr>
+          <tr><th scope="row"><i style="background:var(--blue)"></i>聚合礦工</th><td>就是工會。挑片段、派給你，抽一小部分服務費。</td></tr>
+          <tr><th scope="row"><i style="background:var(--ink)"></i>驗證者</th><td>打分、抓作弊。</td></tr>
+          <tr><th scope="row"><i style="background:#C9C9C9"></i>子網主</th><td>出題、定規則，不下場比賽。</td></tr>
+          <tr><th scope="row"><i style="background:var(--orange)"></i>需求方</th><td>花錢買切片和曝光的品牌、創作者。</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="ui sim" data-ui aria-live="polite">
-      <div class="ui-head"><h4>獎勵怎麼分</h4></div>
-      <div class="split" aria-hidden="true"><span style="flex:18;background:#C9C9C9"></span><span style="flex:41;background:var(--blue)"></span><span style="flex:41;background:var(--ink)"></span></div>
-      <p class="split-key"><span><i style="background:#C9C9C9"></i>平台 18%</span><span><i style="background:var(--blue)"></i>工會與發佈者 41%</span><span><i style="background:var(--ink)"></i>驗證者 41%</span></p>
-      <p class="sub">每一輪的獎勵按上面的比例分成三份。工會那份再按成績分給各工會，工會留一點服務費，其餘轉給旗下發佈者。</p>
-      <p class="sub">成績 = 挑片段準不準（40%）＋ 旗下帖子表現（60%）。帖子沒過審、播放不到 2,000 或刷量，那一份獎勵作廢。</p>
-      <p class="sub">接廣告任務的收入另外算：任務平台抽 10%，剩下的發佈者 75%、驗證者 10%、平台 15%。</p>
-      <div id="clips"></div>
-      <div class="sim-ctl">
-        <label class="ctl-input">「挑得準不準」佔成績 <input type="range" id="w" min="20" max="80" step="5" value="40" aria-label="挑片段準不準佔成績的比例"> <output id="w-out" class="num">40%</output></label>
-        <div class="switches">
-          <label class="switch"><input type="checkbox" id="outlier"> 有人給 B 亂打滿分</label>
-          <label class="switch"><input type="checkbox" id="fraud"> A 有一條帖子刷量</label>
-          <label class="switch"><input type="checkbox" id="model"> D 謊報用的 AI</label>
-        </div>
+    <div class="ui pay" data-ui>
+      <h4>獎勵怎麼分</h4>
+      <ol class="pay-rules">
+        <li><b>表現越好，拿得越多。</b><span>看完、留言、分享都算，不只看播放。</span></li>
+        <li><b>刷量、沒過審的帖子不給。</b><span>播放不到 2,000 也不算。</span></li>
+        <li><b>廣告收入你拿 75%。</b><span>任務平台先抽 10%，剩下的再分。</span></li>
+      </ol>
+      <p class="pay-h">每 $100 廣告收入</p>
+      <div class="pay-bar" role="img" aria-label="你 67.5 元，平台 13.5 元，任務平台 10 元，驗證者 9 元">
+        <span style="flex:67.5;background:var(--blue)">你 $67.5</span><span style="flex:13.5;background:#C9C9C9"></span><span style="flex:10;background:var(--orange)"></span><span style="flex:9;background:var(--ink)"></span>
       </div>
-      <p class="pool-foot" id="pool-foot">「份」只是比例單位，不代表任何金額或收益。</p>
+      <p class="pay-key"><span><i style="background:#C9C9C9"></i>平台 $13.5</span><span><i style="background:var(--orange)"></i>任務平台 $10</span><span><i style="background:var(--ink)"></i>驗證者 $9</span></p>
+      <p class="pay-foot">金額按每輪實際結算，不保證收益。</p>
     </div>
   </div>
 </section>
