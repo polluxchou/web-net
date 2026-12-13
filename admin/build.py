@@ -3,7 +3,7 @@
 # - __DATA__    ← admin/data/lex_candidates.json（挑戰 #12 兩集的切片分析）
 # - __PUBDATA__ ← admin/data/pub_tasks.json（發佈者身份與推薦任務）
 # - "thumbs/<檔名>" ← admin/data/thumbs/ 的圖，內嵌成 data URI（artifact 不載入遠端圖片）
-# - 側欄品牌連結前插入「← 返回 Viraloom 官網」（../index.html）
+# - 側欄品牌連結前插入「← 首頁」（../index.html）
 from pathlib import Path
 import base64, re, sys
 
@@ -26,7 +26,7 @@ if html.count(anchor) != 1:
     sys.exit("找不到側欄品牌連結（或不只一個），無法插入返回官網連結；請檢查 admin.src.html")
 back = ('<a class="back-home" href="../index.html" '
         'style="display:flex;align-items:center;min-height:44px;padding:0 12px;margin:-12px 0 -8px;'
-        'border-radius:999px;color:#BDBDBD;font-weight:600;font-size:14px;text-decoration:none">← 返回 Viraloom 官網</a>')
+        'border-radius:999px;color:#BDBDBD;font-weight:600;font-size:14px;text-decoration:none">← 首頁</a>')
 html = html.replace(anchor, back + "\n  " + anchor, 1)
 
 out = repo / "site" / "admin" / "index.html"
