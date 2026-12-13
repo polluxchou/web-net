@@ -8,7 +8,7 @@ import base64, re
 # 案例影片封面：thumbs/*.jpg 內嵌成 data URI（artifact 不載入遠端圖片）
 def thumb(m):
     f = root / "data/thumbs" / m.group(1)
-    return '"img": "data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() + '"'
-out = re.sub(r'"img": "thumbs/([^"]+)"', thumb, src.replace("__DATA__", data).replace("__PUBDATA__", pub))
+    return '"data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() + '"'
+out = re.sub(r'"thumbs/([^"]+)"', thumb, src.replace("__DATA__", data).replace("__PUBDATA__", pub))
 (root / "index.html").write_text(out)
 print("wrote", root / "index.html")
