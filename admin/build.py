@@ -4,6 +4,7 @@
 # - __PUBDATA__ ← admin/data/pub_tasks.json（發佈者身份與推薦任務）
 # - "thumbs/<檔名>" ← admin/data/thumbs/ 的圖，內嵌成 data URI（artifact 不載入遠端圖片）
 # - 側欄品牌連結前插入「← 首頁」（../index.html）
+# - <script>__I18N__</script> ← site/i18n.js（中英切換引擎，全站同一份；後台是單檔頁面，所以內嵌）
 from pathlib import Path
 import base64, re, sys
 
@@ -20,6 +21,11 @@ def thumb(m):
     return '"data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() + '"'
 
 html = re.sub(r'"thumbs/([^"]+)"', thumb, src.replace("__DATA__", cand).replace("__PUBDATA__", pub))
+
+engine = (repo / "site" / "i18n.js").read_text().replace("</script", "<\\/script")
+if html.count("<script>__I18N__</script>") != 1:
+    sys.exit("找不到 <script>__I18N__</script>（或不只一個），無法內嵌中英切換引擎；請檢查 admin.src.html")
+html = html.replace("<script>__I18N__</script>", "<script>\n" + engine + "</script>", 1)
 
 anchor = '<a class="brand" href="#analysis">'
 if html.count(anchor) != 1:

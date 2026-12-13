@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-i18n-reload>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -161,6 +161,13 @@ tbody tr.me{background:var(--blue-field)}
 .banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--orange-field);font-size:14px}
 .banner b{font-weight:800}
 
+.bar-top .lang-switch{--lang-on-bg:var(--ink);--lang-on-fg:var(--card);background:var(--card);border:1px solid var(--line)}
+/* 英文版：字比中文長，放寬幾處固定寬度 */
+:lang(en) .split div{white-space:normal;line-height:1.2}
+:lang(en) .topic{grid-template-columns:7.5em minmax(0,1fr) 4.5em}
+:lang(en) .acc-h .tag{white-space:normal;text-align:center}
+:lang(en) .cold ol{list-style-position:inside;padding-left:0}
+:lang(en) .cs dl{grid-template-columns:5.5em minmax(0,1fr)}
 .scrim{display:none}
 @media(max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr)}
@@ -472,7 +479,1091 @@ tbody tr.now td:first-child{box-shadow:inset 4px 0 var(--orange)}
 .cs-cta .btn{text-decoration:none}
 @media(max-width:600px){.map-r{grid-template-columns:minmax(0,1fr)}.map-r .ar{display:none}.cs-cta .btn{flex:1 1 100%}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+/* Viraloom 中英切換（全站共用；後台由 admin/build.py 內嵌同一份）
+ *
+ * 做法：頁面原文是繁中，英文字典以「中文原句」為 key（gettext / Lingui 的 message-as-ID）。
+ * 載入後走一遍 DOM 把中文換成英文；之後由 JS 產生的內容由 MutationObserver 接著翻。
+ * 中文原句一改，對應英文就對不上、會留下中文，用 site/i18n-check.mjs 掃得出來。
+ *
+ * 字典寫法（I18N.add({...})）：
+ *   - 純文字節點：'加入': 'Join'
+ *   - 帶內層標籤的整句：內層元素依出現順序編號，'出處見 <0>SOURCES.md</0>。': 'Sources: <0>SOURCES.md</0>.'
+ *     空元素寫 <0/>。翻譯時沿用原本的元素（屬性、事件都保留），只換文字與順序。
+ *   - 帶變數：'{n} 個任務': '{n} tasks'，{名稱} 對應任意文字（不跨「 · 」，也不跨標籤）。
+ *   - 「A · B」組合字串整句查不到時，會逐段查再組回去。
+ *   - 同一個 key 也用在屬性：alt、title、aria-label、placeholder、meta description。
+ *
+ * 語言決定順序：網址 ?lang=en|zh → localStorage（viraloom.lang）→ 預設英文。
+ * 切換按鈕：頁面放 <span data-lang-switch></span>，這裡填入 EN / 繁中 兩顆按鈕。
+ */
+(function () {
+  'use strict';
+  var KEY = 'viraloom.lang';
+  var ATTRS = ['title', 'alt', 'aria-label', 'placeholder', 'data-l'];
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1 };
+  var VOID = { BR: 1, IMG: 1, INPUT: 1, HR: 1, WBR: 1 };
+  var CJK = /[　-〿㐀-鿿＀-￯]/;
+
+  function store(v) { try { if (v) localStorage.setItem(KEY, v); return localStorage.getItem(KEY); } catch (e) { return null; } }
+  var q = null;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (q !== 'en' && q !== 'zh') q = null;
+  var lang = q || store() || 'en';
+  if (lang !== 'en' && lang !== 'zh') lang = 'en';
+  if (q) store(q);
+
+  var exact = Object.create(null);
+  var patterns = [];
+  var undo = [];          // 套用英文時記下原文，切回中文時還原
+  var observer = null;
+  var busy = false;
+
+  function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+
+  function add(dict) {
+    for (var k in dict) {
+      var nk = norm(k);
+      if (/\{[\w$]+\}/.test(nk)) {
+        var names = [];
+        var src = nk.split(/(\{[\w$]+\})/).map(function (part) {
+          var m = /^\{([\w$]+)\}$/.exec(part);
+          if (m) { names.push(m[1]); return '((?:(?! · )[^<>])+?)'; }
+          return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }).join('');
+        patterns.push({ re: new RegExp('^' + src + '$'), names: names, to: dict[k], markup: /<\d+\/?>/.test(nk) });
+      } else exact[nk] = dict[k];
+    }
+  }
+
+  // markup：整句含內層元素（<0>…）時只比對同樣含標籤的 pattern，避免通用 pattern 吞掉整棵子樹
+  function lookup(s, markup) {
+    var k = norm(s);
+    if (!k || !CJK.test(k)) return null;
+    if (k in exact) return exact[k];
+    for (var i = 0; i < patterns.length; i++) {
+      var p = patterns[i];
+      if (!!p.markup !== !!markup) continue;
+      var m = p.re.exec(k);
+      if (!m) continue;
+      var vars = {};
+      p.names.forEach(function (n, j) { vars[n] = m[j + 1]; });
+      var nested = null;
+      return p.to.replace(/\{([\w$]+)\}/g, function (_, n) {
+        if (!(n in vars)) return _;
+        // 變數本身若也是中文（例如角色名），再查一次字典
+        nested = lookup(vars[n]);
+        return nested != null ? nested : vars[n];
+      });
+    }
+    // 「A · B · C」這類組合字串：逐段查，查到至少一段就組回去
+    if (!markup && k.indexOf(' · ') > 0) {
+      var hit = false;
+      var parts = k.split(' · ').map(function (seg) { var o = lookup(seg); if (o != null) { hit = true; return o; } return seg; });
+      if (hit) return parts.join(' · ');
+    }
+    return null;
+  }
+
+  function t(s, vars) {
+    var out = lang === 'en' ? lookup(s) : null;
+    if (out == null) out = s;
+    if (vars) out = out.replace(/\{([\w$]+)\}/g, function (_, n) { return n in vars ? vars[n] : _; });
+    return out;
+  }
+
+  // ---------- 元素整句：內層元素編號成 <0>…</0> ----------
+  function ser(el, list) {
+    var out = '';
+    for (var c = el.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) out += c.nodeValue;
+      else if (c.nodeType === 1) {
+        var i = list.length; list.push(c);
+        out += (VOID[c.tagName] || !c.firstChild) ? '<' + i + '/>' : '<' + i + '>' + ser(c, list) + '</' + i + '>';
+      }
+    }
+    return out;
+  }
+
+  function rebuild(el, value, list) {
+    // 記下原本的整棵子樹（每層的 childNodes），以便還原
+    var saved = [];
+    function keep(node) {
+      saved.push([node, Array.prototype.slice.call(node.childNodes)]);
+      for (var c = node.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && list.indexOf(c) >= 0) keep(c);
+    }
+    keep(el);
+    list.forEach(function (n) { if (!VOID[n.tagName]) while (n.firstChild) n.removeChild(n.firstChild); });
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var stack = [el];
+    var re = /<(\d+)\/>|<(\d+)>|<\/(\d+)>|[^<]+|</g, m;
+    while ((m = re.exec(value))) {
+      var top = stack[stack.length - 1];
+      if (m[1] != null) { var v = list[+m[1]]; if (v) top.appendChild(v); }
+      else if (m[2] != null) { var o = list[+m[2]]; if (o) { top.appendChild(o); stack.push(o); } }
+      else if (m[3] != null) { if (stack.length > 1) stack.pop(); }
+      else top.appendChild(document.createTextNode(m[0]));
+    }
+    undo.push(function () {
+      for (var i = saved.length - 1; i >= 0; i--) {
+        var node = saved[i][0];
+        while (node.firstChild) node.removeChild(node.firstChild);
+        saved[i][1].forEach(function (c) { node.appendChild(c); });
+      }
+    });
+  }
+
+  function doText(node) {
+    var v = node.nodeValue;
+    if (!v || !CJK.test(v)) return;
+    var out = lookup(v);
+    if (out == null) return;
+    var lead = /^\s*/.exec(v)[0], trail = /\s*$/.exec(v)[0];
+    node.nodeValue = lead + out + trail;
+    undo.push(function () { node.nodeValue = v; });
+  }
+
+  function doAttrs(el) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], v = el.getAttribute(a);
+      if (v == null || !CJK.test(v)) continue;
+      var out = lookup(v);
+      if (out == null) continue;
+      el.setAttribute(a, out);
+      (function (a, v) { undo.push(function () { el.setAttribute(a, v); }); })(a, v);
+    }
+    if (el.tagName === 'META' && el.getAttribute('name') === 'description') {
+      var d = el.getAttribute('content'), o = d && lookup(d);
+      if (o != null) { el.setAttribute('content', o); undo.push(function () { el.setAttribute('content', d); }); }
+    }
+  }
+
+  function walk(el) {
+    if (SKIP[el.tagName] || el.hasAttribute('data-lang-switch') || el.getAttribute('translate') === 'no') return;
+    doAttrs(el);
+    var hasEl = false;
+    for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 1) { hasEl = true; break; }
+    if (hasEl && CJK.test(el.textContent)) {
+      var list = [], key = ser(el, list), out = lookup(key, true);
+      if (out != null) {
+        list.forEach(function (n) { doAttrs(n); });
+        rebuild(el, out, list);
+        return;
+      }
+    }
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) doText(n);
+      else if (n.nodeType === 1) walk(n);
+    }
+  }
+
+  function apply(root) {
+    if (lang !== 'en') return;
+    busy = true;
+    try { walk(root || document.documentElement); } finally { if (observer) observer.takeRecords(); busy = false; }
+  }
+
+  function restore() {
+    for (var i = undo.length - 1; i >= 0; i--) undo[i]();
+    undo = [];
+  }
+
+  function watch() {
+    if (observer || !window.MutationObserver) return;
+    observer = new MutationObserver(function (records) {
+      if (busy || lang !== 'en') return;
+      busy = true;
+      try {
+        records.forEach(function (r) {
+          if (r.type === 'characterData') { if (r.target.parentNode && r.target.isConnected) doText(r.target); return; }
+          if (r.type === 'attributes') { if (r.target.isConnected) doAttrs(r.target); return; }
+          r.addedNodes.forEach(function (n) {
+            if (!n.isConnected) return;
+            if (n.nodeType === 1) walk(n);
+            else if (n.nodeType === 3 && n.parentNode) {
+              // 父元素整句可能剛好在字典裡（例如 textContent 改寫後的單一文字節點）
+              doText(n);
+            }
+          });
+        });
+      } finally { observer.takeRecords(); busy = false; }
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+
+  function paintSwitches() {
+    var els = document.querySelectorAll('[data-lang-switch]');
+    for (var i = 0; i < els.length; i++) {
+      var box = els[i];
+      if (!box.firstChild) {
+        box.setAttribute('role', 'group');
+        box.setAttribute('aria-label', 'Language / 語言');
+        box.setAttribute('translate', 'no');
+        box.classList.add('lang-switch');
+        box.innerHTML = '<button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="zh" lang="zh-Hant">繁中</button>';
+        box.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-lang]');
+          if (b) set(b.getAttribute('data-lang'));
+        });
+      }
+      var bs = box.querySelectorAll('[data-lang]');
+      for (var j = 0; j < bs.length; j++) bs[j].setAttribute('aria-pressed', String(bs[j].getAttribute('data-lang') === lang));
+    }
+  }
+
+  function setHtmlLang() { document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant'; }
+
+  // 頁面可在 <html data-i18n-reload> 宣告切換時整頁重載（後台這類全由 JS 渲染、狀態多的頁面）
+  function set(next) {
+    if (next !== 'en' && next !== 'zh') return;
+    store(next);
+    if (next === lang) return;
+    if (document.documentElement.hasAttribute('data-i18n-reload')) {
+      try {
+        var u = new URL(location.href);
+        if (u.searchParams.has('lang')) { u.searchParams.set('lang', next); location.replace(u.href); return; }
+      } catch (e) {}
+      location.reload();
+      return;
+    }
+    if (next === 'zh') { lang = 'zh'; restore(); if (observer) observer.takeRecords(); }
+    else { lang = 'en'; apply(); }
+    // 網址帶 ?lang 時一起改，免得重新整理又切回去
+    try {
+      var url = new URL(location.href);
+      if (url.searchParams.has('lang')) { url.searchParams.set('lang', next); history.replaceState(history.state, '', url.href); }
+    } catch (e) {}
+    setHtmlLang();
+    paintSwitches();
+    document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+  }
+
+  // 英文模式先把畫面藏起來，翻完再顯示，避免先閃一下中文
+  var css = document.createElement('style');
+  css.textContent =
+    'html.i18n-wait body{visibility:hidden}' +
+    '.lang-switch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(127,127,127,.14);flex:none;white-space:nowrap}' +
+    '.lang-switch button{min-height:32px;min-width:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;cursor:pointer;opacity:.62}' +
+    '.lang-switch button[aria-pressed="true"]{background:var(--lang-on-bg,#191919);color:var(--lang-on-fg,#fff);opacity:1}' +
+    '.lang-switch button:hover{opacity:1}';
+  document.head.appendChild(css);
+  setHtmlLang();
+  if (lang === 'en') {
+    document.documentElement.classList.add('i18n-wait');
+    setTimeout(function () { document.documentElement.classList.remove('i18n-wait'); }, 2000);
+  }
+
+  function boot() {
+    apply();
+    paintSwitches();
+    watch();
+    document.documentElement.classList.remove('i18n-wait');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.I18N = { add: add, t: t, set: set, apply: apply, get lang() { return lang; } };
+})();
+</script>
+<script>// 後台英文字典（key 是畫面上的中文原句；寫法見 site/i18n.js 開頭）。具體句型在前，通用句型（{n} 秒、{n} 支）放在最後一組；「A · B」組合字串由引擎逐段查。
+I18N.add({
+// ---- 頁首、側欄、路由 ----
+'Viraloom 後台': 'Viraloom Admin',
+'← 首頁': '← Home',
+'後台導航': 'Admin navigation',
+'目前身份': 'Viewing as',
+'主選單': 'Main menu',
+'發佈者': 'Publishers',
+'推薦任務': 'Recommended tasks',
+'行業': 'Industry',
+'為什麼做切片': 'Why clipping',
+'切片分析': 'Clip analysis',
+'挑戰與候選切片': 'Challenge & candidate clips',
+'礦工看板': 'Miner dashboard',
+'選擇分發': 'Clip dispatch',
+'效果追蹤': 'Performance tracking',
+'獎勵結算': 'Reward settlement',
+'礦工與模型排行': 'Miner & model rankings',
+'分帳': 'Revenue split',
+'分成結構': 'Split structure',
+'本輪結算明細': 'This round’s settlement',
+'參數與對照例': 'Parameters & examples',
+'帶底線的金額都能點開，看它一步步怎麼算出來。': 'Click any underlined amount to see how it was worked out, step by step.',
+'選單': 'Menu',
+'挑戰 #12 · 訪談長片': 'Challenge #12 · Long-form interviews',
+'{a} / <0>{b}</0>': '{a} / <0>{b}</0>',
+'{a} /': '{a} /',
+'階段：{s}': 'Stage: {s}',
+'關閉': 'Close',
+
+// ---- 身份 ----
+'聚合礦工 {id} · {name}': 'Aggregator miner {id} · {name}',
+'子網主營運（全網唯讀）': 'Subnet owner ops (network-wide, read-only)',
+'發佈者 · {name}': 'Publisher · {name}',
+'個人工作室 · 歸屬官方礦工 · {n} 個帳號': 'Personal studio · with the official miner · {n} accounts',
+'{g} · 新手': '{g} · New publisher',
+'子網主只定框架：規則、評分程式、金標準、預設切法基準線。': 'The subnet owner only sets the framework: rules, scoring code, gold standard and the default-cut baseline.',
+'UID {u} · hotkey {h} · {m}': 'UID {u} · hotkey {h} · {m}',
+'長片工坊': 'Longform Works',
+'快剪公會': 'QuickCut Collective',
+'晨光切片社': 'Morning Light Clips',
+'多模態 Pro 級（全片影像＋音訊）': 'Multimodal Pro-tier (full video + audio)',
+'逐字稿＋文字 LLM': 'Transcript + text LLM',
+'多模態 Flash 級（低解析）': 'Multimodal Flash-tier (low-res)',
+'Pro 級': 'Pro-tier',
+'文字模型': 'Text model',
+'Flash 級': 'Flash-tier',
+'子網主預設切法': 'Subnet owner’s default cut',
+'特徵加權基準線': 'Feature-weighted baseline',
+'阿哲': 'Zhe',
+'小魚': 'Xiaoyu',
+'阿凱': 'Kai',
+'柚子': 'Yuzu',
+'老周': 'Lao Zhou',
+'抖音': 'Douyin',
+'小紅書': 'Xiaohongshu',
+'B 站': 'Bilibili',
+'1.2 萬': '12K',
+'2.3 萬': '23K',
+'2 年': '2 yrs',
+'3 年': '3 yrs',
+'1 年': '1 yr',
+'11 個月': '11 mo',
+'7 個月': '7 mo',
+'6 個月': '6 mo',
+
+// ---- 發佈者：推薦任務 ----
+'任務': 'Tasks',
+'依執行分計酬': 'Paid by execution score',
+'任務來源': 'Task source',
+'全部': 'All',
+'子網挑戰': 'Subnet challenge',
+'外部任務': 'External task',
+'新手片段': 'Starter clips',
+'<0>新手片段</0><1>{len}</1><2>{due}</2>': '<0>Starter clip</0><1>{len}</1><2>{due}</2>',
+'<0>新手片段</0><1>{len}</1><2>{due}</2><3>{fit}</3>': '<0>Starter clip</0><1>{len}</1><2>{due}</2><3>{fit}</3>',
+'「想接」會告訴派片的礦工你有興趣，派片時優先參考，不會鎖定任務。': '“I want this” tells the miner who hands out clips that you’re interested. They weigh it first when assigning, but it doesn’t reserve the task.',
+'未開放': 'Not open yet',
+'已截止': 'Closed',
+'· 已截止': '· Closed',
+'· {d} 截止': '· Due {d}',
+'✓ 已表示想接': '✓ You want this',
+'想接': 'I want this',
+'新手': 'New',
+'契合度 {n}': 'Fit {n}',
+'適合發在{p}': 'Best on {p}',
+'累積 {n} 支作品並重新識別後開放。': 'Opens once you reach {n} videos and your account is re-scanned.',
+'作品還少，先從工會切好的新手片段開始。累積到 {n} 支後重新識別，會開放更多任務。': 'You don’t have many videos yet, so start with starter clips your guild has already cut. Once you reach {n}, we re-scan your account and open more tasks.',
+'依帳號識別結果推薦，契合度高的排前面。想接的任務會交給派片的礦工參考。': 'Recommended from your account scan, best fit first. Tasks you mark as wanted are passed to the miner who hands out clips.',
+'冷啟動進度': 'Getting started',
+'待開放任務': 'Tasks not open yet',
+'已表示想接': 'Marked as wanted',
+'平均契合度': 'Average fit',
+'開放中': 'Open now',
+'帳號識別': 'Account scan',
+'剛剛重新識別': 'Re-scanned just now',
+'最近識別：今天 09:12': 'Last scanned: today 09:12',
+'林': 'L',
+'店': 'H',
+'小林的日常': 'Xiaolin’s Daily',
+'好好開店': 'Haohao Shop',
+'好好開店工作室': 'Haohao Shop Studio',
+'官方礦工': 'Official miner',
+'抖音 · 作品 6 支 · 粉絲不足 100': 'Douyin · 6 videos · under 100 followers',
+'小紅書 · 筆記 48 篇': 'Xiaohongshu · 48 notes',
+'抖音 · 作品 64 支': 'Douyin · 64 videos',
+'資料不足': 'Not enough data',
+'主題集中': 'Focused',
+'主題分散': 'Scattered',
+'作品太少，識別不出穩定的主題。先接新手片段累積執行分，約 20 支後再重新識別。': 'Too few videos to find a steady topic. Take starter clips to build up your execution score; we’ll re-scan at about 20 videos.',
+'近九成內容圍繞開店經營。能接的任務少，但很準。': 'Almost 90% of posts are about running a shop. Fewer tasks fit, but the ones that do fit well.',
+'開店只是其中一塊，還有探店、日常、熱點。能接的任務多，但每支契合度一般。': 'Running a shop is only one part; there are also shop visits, daily life and trends. Lots of tasks fit, but each one only moderately.',
+'生活日常': 'Daily life',
+'寵物': 'Pets',
+'美食': 'Food',
+'開店經營': 'Running a shop',
+'選址裝修': 'Location & fit-out',
+'小店行銷': 'Shop marketing',
+'其他': 'Other',
+'探店美食': 'Food spots',
+'熱點段子': 'Trending skits',
+'好物推薦': 'Product picks',
+'適合片長': 'Best length',
+'可接任務': 'Tasks you can take',
+'15–30 秒 · 直式＋字幕': '15–30s · vertical + captions',
+'45–60 秒 · 口播＋大字幕': '45–60s · talking head + big captions',
+'15–30 秒 · 節奏快、跟熱點': '15–30s · fast-paced, follows trends',
+'參與方式：個人工作室 · <0>{name}</0> · 歸屬官方礦工': 'How you take part: Personal studio · <0>{name}</0> · with the official miner',
+'參與方式：<0>{g}</0> · 工會即聚合礦工，由工會派片和帶教': 'How you take part: <0>{g}</0> · your guild is your aggregator miner; it hands out clips and coaches you',
+'換工會': 'Switch guild',
+'識別中…': 'Scanning…',
+'重新識別': 'Re-scan',
+'選擇工會': 'Choose a guild',
+'換工會從下一輪派片起生效。': 'A new guild takes effect from the next round of assignments.',
+'訪談知識工會': 'Interviews & Knowledge Guild',
+'商業經營工會': 'Business Guild',
+'生活娛樂工會': 'Lifestyle & Entertainment Guild',
+'訪談、知識講座 · 有新手帶教': 'Interviews, talks · coaching for beginners',
+'創業、開店經營 · 派片少而準': 'Startups, running a shop · fewer clips, well matched',
+'美食、綜藝、生活 · 派片量大': 'Food, variety shows, lifestyle · lots of clips',
+'{a}／{b} 支': '{a} / {b} videos',
+'再發 {n} 支，系統會重新識別主題，開放子網挑戰和外部任務。': 'Post {n} more and we’ll re-scan your topics and open subnet challenges and external tasks.',
+'加入工會': 'Join a guild',
+'發佈前 5 支': 'Post your first 5',
+'累積 {n} 支': 'Reach {n} videos',
+'開放全部任務': 'All tasks open',
+'這個分類目前沒有推薦任務。': 'No recommended tasks in this category right now.',
+'不推薦（{n}）': 'Not recommended ({n})',
+'挑戰 #14 · 小店創業者訪談': 'Challenge #14 · Small-business founder interviews',
+'收銀系統品牌 · 開店前要算清的 10 筆帳': 'POS brand · 10 costs to work out before you open a shop',
+'挑戰 #12 · Lex Fridman #400 Elon Musk': 'Challenge #12 · Lex Fridman #400 Elon Musk',
+'連鎖咖啡品牌 · 加盟說明會精華': 'Coffee chain · franchise info session highlights',
+'挑戰 #13 · 夜市美食探店直播回放': 'Challenge #13 · Night-market food tour livestream replay',
+'綜藝節目 · 本週熱點片段': 'Variety show · this week’s trending moments',
+'挑戰 #12 · Lex Fridman #426 Edward Gibson': 'Challenge #12 · Lex Fridman #426 Edward Gibson',
+'新手片段 · 寵物日常 vlog 精選': 'Starter clip · pet daily-life vlog highlights',
+'新手片段 · 生活問答直播回放': 'Starter clip · lifestyle Q&A livestream replay',
+'訪談主題是開小店的第一年，跟帳號的開店經營內容幾乎重疊。': 'The interview is about the first year of running a small shop, which almost exactly matches this account’s shop content.',
+'主題對得上，但長片口播節奏偏慢，和帳號的快節奏不太合。': 'The topic matches, but the long talking-head pace is slow for this fast-paced account.',
+'品牌要的是開店成本講解，帳號的大字幕口播格式正合適。': 'The brand wants a breakdown of shop-opening costs, and this account’s big-caption talking-head format fits perfectly.',
+'內容相關，但品牌要求 45 秒以上，帳號多是 30 秒內的短片。': 'Related content, but the brand wants 45 seconds or more and this account mostly posts under 30 seconds.',
+'科技人物訪談，和開店主題距離遠。': 'A tech-figure interview, far from the shop topic.',
+'名人熱度高，帳號有跟熱點的經驗，可以試。': 'A big name, and this account knows how to ride trends. Worth a try.',
+'加盟屬於開店話題，但說明會偏宣傳，帳號讀者更愛實務。': 'Franchising is a shop topic, but the session is promotional and this account’s readers prefer practical tips.',
+'加盟和探店都沾得上，片長也接近帳號習慣。': 'It touches both franchising and shop visits, and the length is close to what this account usually posts.',
+'探店不是帳號的主題。': 'Shop visits aren’t this account’s topic.',
+'探店美食是帳號第二大主題，短片長也對得上。': 'Food spots are this account’s second-biggest topic, and the short length fits.',
+'娛樂熱點和帳號主題無關。': 'Entertainment trends have nothing to do with this account’s topics.',
+'帳號常跟熱點段子，受眾重疊。': 'This account often posts trending skits, so the audience overlaps.',
+'語言學訪談，和帳號主題無關。': 'A linguistics interview, unrelated to this account’s topics.',
+'知識類長訪談，和帳號受眾重疊少。': 'A long knowledge interview with little audience overlap.',
+'片段已由工會切好，只要加標題和字幕，適合累積前幾支作品。': 'Your guild has already cut the clip; you just add a title and captions. Good for your first few videos.',
+'生活日常是帳號目前最多的內容，有帶教範例可以照著做。': 'Daily life is what this account posts most, and there’s a coaching template to follow.',
+
+// ---- 行業：為什麼做切片 ----
+'推薦流按單條內容打分。一場兩小時的直播、一集三小時的播客，在推薦流裡只有一次冷啟動，下播窗口就關了；切成 20 條，就是 20 次獨立測試，每一條都能在下播後繼續吃推薦流。中國和海外都是這套機制，差別在變現：中國把切片做成直播電商的分銷網路，海外則是按播放付錢買切片。': 'Recommendation feeds score each piece of content on its own. A two-hour livestream or a three-hour podcast episode gets one cold start in the feed, and the window closes when the stream ends. Cut it into 20 clips and you get 20 independent tests, each of which keeps drawing feed traffic after the stream is over. The mechanism is the same in China and elsewhere; the difference is how it earns money. China turns clips into a distribution network for livestream shopping, while elsewhere people pay for clips by the view.',
+'行業案例': 'Industry cases',
+'每張卡的數字照抄調研報告，附可信度和原文連結': 'Figures on each card come straight from the research reports, with credibility and source links',
+'地區': 'Region',
+'中國內地': 'Mainland China',
+'海外': 'Outside China',
+'可信度：': 'Credibility:',
+'一手／官方': 'Primary / official',
+'獨立': 'Independent',
+'二手': 'Secondary',
+'自述／廠商': 'Self-reported / vendor',
+'未證實': 'Unverified',
+'一手': 'Primary',
+'官方': 'Official',
+'自述': 'Self-reported',
+'廠商': 'Vendor',
+'當事方': 'Party involved',
+'推論': 'Inferred',
+'證據缺口': 'Evidence gap',
+'10.74 億': '1.074 billion',
+'2,000 億': '200 billion',
+'中國短影片用戶，佔網民 95.4%（2025-12）': 'Short-video users in China, 95.4% of internet users (2025-12)',
+'YouTube Shorts 日均播放超過此數（2025-06，計數口徑放寬過）': 'Daily YouTube Shorts views exceed this (2025-06, after the counting method was loosened)',
+'2 小時直播切成 20 條，冷啟動從 1 次變 20 次': 'Cut a 2-hour livestream into 20 clips and 1 cold start becomes 20',
+'公開的「切片 → 本體」轉化率': 'Published “clip → original” conversion rates',
+'中國內地：電商分銷': 'Mainland China: e-commerce distribution',
+'切片號拿到的佣金比例，3:7 起步、最高 5:5': 'Commission share that clip accounts get, starting at 3:7 and up to 5:5',
+'主播或 MCN 免費授權，切片號掛同款商品，按佣金分成': 'Streamers or MCNs license clips for free; clip accounts link the same products and split the commission',
+'平台只給工具（直播回放、剪映）和分傭管道，授權留給主播自理': 'Platforms only provide tools (livestream replay, CapCut) and commission payouts; licensing is left to streamers',
+'信任錨點是主播個人信用，主播一出事整個矩陣停擺': 'Trust rests on the streamer’s personal reputation; if the streamer gets into trouble, the whole network stops',
+'海外：按播放付費': 'Outside China: paid per view',
+'約 1 美元 CPM': 'About $1 CPM',
+'主流價；頭部 IP 只付 0.4–0.5 美元': 'Typical rate; top IPs pay only $0.4–0.5',
+'創作者、品牌、直播平台按有效播放付錢給切片手': 'Creators, brands and streaming platforms pay clippers for valid views',
+'Whop、Content Rewards、Vyro 撮合，結算集中在 Whop 支付層': 'Whop, Content Rewards and Vyro match the two sides; payouts run through Whop’s payments layer',
+'比社群廣告便宜 4–20 倍，沒命中的切片由切片手自擔成本': '4–20× cheaper than social ads; clippers bear the cost of clips that don’t land',
+'{n} 個案例': '{n} cases',
+'播放：{t}': 'Play: {t}',
+'平台': 'Platform',
+'創作者': 'Creator',
+'長內容': 'Long-form',
+'市集': 'Marketplace',
+'誰在做': 'Who',
+'怎麼切': 'How',
+'錢與效果': 'Money & results',
+'· {by} · {p} ↗': '· {by} · {p} ↗',
+'抖音 · 直播回放自動切片與「內容分發號」': 'Douyin · auto-clipped livestream replays and “content distribution accounts”',
+'抖音（字節系）；頭部電商達人授權第三方帳號': 'Douyin (ByteDance); top e-commerce streamers license third-party accounts',
+'2024-01 下旬上線「直播回放」，支援直播切片自動剪輯和發布；剪映、即創提供 AI 成片': 'Launched “livestream replay” in late 2024-01 with automatic clip editing and publishing; CapCut and Jichuang provide AI-made videos',
+'官方把切片帳號定義為「內容分發號」：授權發布切片二創並掛同款商品分佣。平台限制每個 IP 的授權帳號數和切片銷售額': 'Douyin officially defines clip accounts as “content distribution accounts”: licensed to post clip remixes and link the same products for commission. The platform caps licensed accounts and clip sales per IP',
+'頭部主播直播間來自推薦 feed 的流量；韋雪 >70%': 'Share of top streamers’ livestream traffic from the recommendation feed; Wei Xue >70%',
+'媒體轉述業內說法，2025-03': 'Industry claims reported by media, 2025-03',
+'三隻羊（瘋狂小楊哥）· 眾小二授權切片號': 'Three Sheep (Crazy Little Brother Yang) · Zhongxiaoer licensed clip accounts',
+'三隻羊網絡（2021 成立），2023-04 上線「眾小二」APP': 'Three Sheep Network (founded 2021), launched the “Zhongxiaoer” app in 2023-04',
+'剪手完成課程考試、簽約綁定 MCN，24 小時內清空無關作品，只上架授權商品，稽查員扣信用分': 'Editors pass a course exam, sign with an MCN, clear unrelated videos within 24 hours and list only licensed products; inspectors dock credit points',
+'掛車賣貨分佣：切片號 3、主播 7 起步，按業績階梯升到 5:5': 'Commission on linked products: starts at 3 for the clip account and 7 for the streamer, rising in tiers to 5:5 with sales',
+'逾萬人': '10,000+',
+'2022 年峰值累計授權（1.1 萬人次，人均約 1.7 萬元）；2026-02 簽約只剩 321 人': 'Peak cumulative licenses in 2022 (11,000, about ¥17,000 each on average); only 321 still signed in 2026-02',
+'2022 數字為三隻羊披露；321 人為飛瓜，二手': '2022 figure disclosed by Three Sheep; 321 from Feigua, secondary',
+'韋雪 · 零門檻分批授權': 'Wei Xue · open licensing in batches',
+'新晉帶貨主播韋雪': 'Rising livestream seller Wei Xue',
+'2024-12 起免費、零門檻開放切片授權，每批只放幾百到一千個名額，排隊的有幾萬人': 'Since 2024-12, clip licenses are free and open to anyone, released a few hundred to a thousand at a time, with tens of thousands in line',
+'佣金率依品牌 10%–40%；收入高度集中在頭部切片號': 'Commission is 10%–40% depending on the brand; income is concentrated in the top clip accounts',
+'23 個': '23',
+'一個月切片帶貨破 10 萬元的帳號（144 個破 1 萬元）；操盤手估計真正賺錢的「不到 500 人」': 'Accounts that sold over ¥100,000 through clips in a month (144 passed ¥10,000); an operator estimates “fewer than 500 people” really make money',
+'蟬媽媽數據經界面報道，含自述': 'Chanmama data reported by Jiemian, includes self-reported figures',
+'羅翔 · 民間切片反哺本體': 'Luo Xiang · fan clips feed back into the original',
+'厚大法考的刑法課；B站民間 UP 主': 'Criminal law lectures from Houda Law Exam; independent Bilibili uploaders',
+'原片是約 40 分鐘的完整課程，真正擴散的是 1–10 分鐘的案例切片': 'The originals are full lectures of about 40 minutes; what spread were 1–10 minute case clips',
+'切片帶來新受眾和個人 IP，觀眾多數不是法律從業者；對完整課程的轉化沒有公開數據': 'Clips brought new audiences and a personal brand, mostly people outside law; there’s no public data on conversion to the full course',
+'2 天破百萬': '1M in 2 days',
+'2020-03-09 羅翔入駐 B站後的粉絲數；首支影片播放破 660 萬': 'Followers after Luo Xiang joined Bilibili on 2020-03-09; his first video passed 6.6M views',
+'視頻號 · 官方限量授權': 'WeChat Channels · official limited licensing',
+'微信視頻號': 'WeChat Channels',
+'唯一公開說要做「官方授權並限量」的平台，只認在視頻號內發布的切片': 'The only platform that publicly said it would do “official, limited licensing”, counting only clips posted on Channels',
+'用限量避免同質化；限量測試後是否全量上線查不到': 'Limits are meant to prevent copycat content; we found no record of whether it rolled out fully after the trial',
+'限量': 'Limited',
+'約 2023 年的說法，後續狀態未知': 'Stated around 2023; current status unknown',
+'約 2023': 'c. 2023',
+'抖音星圖 · 短視頻投稿任務': 'Douyin Xingtu · short-video submission tasks',
+'品牌方出預算，創作者投稿': 'Brands put up the budget, creators submit',
+'不是專門的切片任務，但機制和海外 CPM 市集幾乎一樣：只計自然播放，DOU+ 加熱不算': 'Not clip-specific, but it works almost exactly like CPM marketplaces outside China: only organic views count, DOU+ boosts don’t',
+'品牌以 CPM 出價為上限瓜分獎金池；計費 7 天、公示 3 天，每週四結算': 'Brands split a prize pool capped at their CPM bid; 7 days of billing, 3 days of public review, settled every Thursday',
+'平台服務費；品牌最低預算 1 萬元': 'Platform service fee; minimum brand budget ¥10,000',
+'星圖幫助中心，文件更新於 2026-10-28': 'Xingtu Help Center, page updated 2026-10-28',
+'抖音 × 愛奇藝 · 長視頻從維權到授權': 'Douyin × iQIYI · long-form video from lawsuits to licensing',
+'愛奇藝授權抖音創作者': 'iQIYI licenses Douyin creators',
+'2021-04 七十三家影視機構聯合維權；2022-07 轉向授權長視頻做解說、混剪、拆條': 'In 2021-04, 73 film and TV companies jointly pushed back on copyright; in 2022-07 they switched to licensing long-form video for commentary, remixes and cut-downs',
+'抖音提供跳轉到愛奇藝看正片，切片被重新定義為受控的導流渠道；跳轉率雙方都沒公開': 'Douyin links out to iQIYI for the full show, so clips became a controlled traffic channel; neither side has published click-through rates',
+'抖音與愛奇藝二創合作（常被誤記為 2023 年）': 'Douyin and iQIYI remix partnership (often misdated to 2023)',
+'JRE Clips · 獨家期靠切片撐住 YouTube': 'JRE Clips · clips kept YouTube alive during exclusivity',
+'The Joe Rogan Experience 官方 Clips 頻道': 'The Joe Rogan Experience’s official Clips channel',
+'2020 年和 Spotify 簽獨家後，完整集只在 Spotify 播，切片繼續無限期上傳 YouTube': 'After the 2020 Spotify exclusive, full episodes played only on Spotify while clips kept going up on YouTube indefinitely',
+'三年多獨家期維持了 YouTube 存在感；2024-02 取消獨家後完整集單集仍有 800 萬級觀看。切片對完整集的貢獻拆不出來': 'Kept a YouTube presence through 3+ years of exclusivity; after it ended in 2024-02, full episodes still draw around 8M views each. The clips’ contribution to full episodes can’t be separated out',
+'446 萬 → 約 830 萬': '4.46M → about 8.3M',
+'JRE Clips 訂閱，2020 → 2026 年末；近 30 天新增已接近 0': 'JRE Clips subscribers, 2020 → late 2026; new subscribers in the last 30 days are close to 0',
+'2020 數字為 Tubefilter（獨立），2026 為第三方估算': '2020 figure from Tubefilter (independent); 2026 is a third-party estimate',
+'The Diary of a CEO Clips · 話題實驗場': 'The Diary of a CEO Clips · a testing ground for topics',
+'Steven Bartlett 團隊自營': 'Run by Steven Bartlett’s team',
+'放橫版縮短版，不是 Shorts；用來測試話題和標題': 'Posts shortened horizontal cuts, not Shorts; used to test topics and titles',
+'把流量和贊助留在自家；頭部播客把切片當獨立的分發和實驗產品': 'Keeps traffic and sponsorships in-house; top podcasts treat clips as a separate distribution and testing product',
+'約 270 萬': 'About 2.7M',
+'Clips 頻道訂閱': 'Clips channel subscribers',
+'訂閱數為第三方統計；做法來自團隊一手訪談': 'Subscriber count from third-party stats; approach from a primary interview with the team',
+'hololive · 切り抜き登録制': 'hololive · registered clippers (kirinuki)',
+'hololive production；にじさんじ 2025-05 起事前登録改為義務': 'hololive production; Nijisanji made pre-registration mandatory from 2025-05',
+'2022 年起寫進指引：可收益化，說明欄開頭標原直播 URL，官方存檔公開前不得發切片': 'In the guidelines since 2022: clips can be monetized, must put the original stream URL at the top of the description, and can’t be posted before the official archive is public',
+'事務所不付錢，切片師自賺 YouTube 廣告費，事務所保留要求刪除的權力。有分潤的創作者支持切片，沒有分潤的收回授權': 'The agency doesn’t pay; clippers earn YouTube ad revenue themselves and the agency keeps the right to request takedowns. Creators who get a revenue share support clips; those who don’t have withdrawn permission',
+'過半': 'Over half',
+'15–19 歲 VTuber 粉絲主要看切片（1,200 人調查，2024）': 'of VTuber fans aged 15–19 mainly watch clips (survey of 1,200, 2024)',
+'矢野經濟研究所；規範為官方': 'Yano Research Institute; guidelines are official',
+'Kick · 平台和主播花錢買切片': 'Kick · the platform and streamers pay for clips',
+'Kick 平台；主播 N3on、Clavicular': 'Kick; streamers N3on and Clavicular',
+'Kick Exclusive Clipping Program，在 Twitch／YouTube 橫式同播的主播會被移出計劃': 'Kick Exclusive Clipping Program; streamers who simulcast horizontally on Twitch / YouTube are removed from it',
+'把切片當成從 Twitch、TikTok 搶觀眾的獲客成本。N3on 5 週付 140 萬美元給 303 名切片手，每 10 萬播放 40–50 美元': 'Treats clips as the cost of winning viewers from Twitch and TikTok. N3on paid $1.4M to 303 clippers over 5 weeks, $40–50 per 100K views',
+'0.4–0.5 美元': '$0.4–0.5',
+'N3on 付給切片手的 CPM；面向切片手的平台費率從未公開': 'CPM N3on pays clippers; the platform’s rate for clippers has never been published',
+'Tubefilter、BI 轉述；Kick「單月 30 億觀看」為未證實自述，不採用': 'Reported by Tubefilter and BI; Kick’s “3 billion views in a month” is an unverified self-report and not used',
+'Whop × Content Rewards · CPM 賞金市集': 'Whop × Content Rewards · CPM bounty marketplace',
+'品牌、創作者出預算；Whop 做支付和 KYC': 'Brands and creators put up the budget; Whop handles payments and KYC',
+'品牌發 brief 和自訂 CPM，可設單支最低入審、單支上限、30 天結算窗；觀看經平台 API 驗證並做 bot 評分': 'Brands post a brief and set their own CPM, with optional per-clip minimums for review, per-clip caps and a 30-day settlement window; views are verified through platform APIs and scored for bots',
+'切片手按有效播放領錢，撮合方抽成 7%–10%（各來源說法不一）。Whop 已是西方切片經濟的結算層': 'Clippers are paid for valid views and the marketplace takes 7%–10% (sources differ). Whop has become the payments layer of the Western clipping economy',
+'1.09 美元': '$1.09',
+'CPM 中位數（2026-11）；Forbes 報每天付出逾 4 萬美元': 'Median CPM (2026-11); Forbes reports over $40,000 paid out per day',
+'Content Rewards 自家指數': 'Content Rewards’ own index',
+'MrBeast 推出的切片市集（2025-10，邀請制）': 'A clip marketplace launched by MrBeast (2025-10, invite-only)',
+'設 30 萬美元獎金池徵集《Beast Games》第二季切片；2026-12-09 入金、KYC、付款移到 Whop': 'Set up a $300,000 prize pool for clips of Beast Games season 2; deposits, KYC and payouts moved to Whop on 2026-12-09',
+'費率隨時間變：早期經代理 0.5 美元 CPM，上線促銷 3 美元，常態約 1 美元、單支上限 1,000 美元': 'Rates have changed over time: $0.5 CPM through agencies early on, $3 as a launch promo, now typically about $1 with a $1,000 cap per clip',
+'0.5–3 美元': '$0.5–3',
+'CPM 區間（常態約 1 美元）': 'CPM range (typically about $1)',
+'Bloomberg 經 Complex 轉述；常態價部分來自廠商': 'Bloomberg via Complex; the typical rate partly comes from vendors',
+'X · 原生切片，原作者和切片者雙方分潤': 'X · built-in clipping that pays both the creator and the clipper',
+'X（2026-11-09／10 上線）': 'X (launched 2026-11-09 / 10)',
+'每則切片帶「Clip from」標籤連回原片，被切方目前不能退出': 'Every clip carries a “Clip from” label linking back to the original; creators can’t currently opt out',
+'雙方都能透過 Original Content Rewards 從切片觀看獲益；費率和分成比例未公布': 'Both sides can earn from clip views through Original Content Rewards; rates and split haven’t been published',
+'雙方分潤': 'Both sides paid',
+'目前唯一官方設計原作者和切片者一起分錢的主流平台': 'Currently the only major platform officially designed to pay both creator and clipper',
+'官方說法經 TechCrunch 轉述': 'Official statement reported by TechCrunch',
+'YouTube · 下架觀眾端 Clips，收回切片權': 'YouTube · removed viewer Clips and took back clipping',
+'2026-04-17 停用觀眾端 Clips，改由創作者在 Studio 切；2025-07 起 repetitious content 改名 inauthentic content': 'Turned off viewer Clips on 2026-04-17, so creators now clip in Studio; “repetitious content” was renamed “inauthentic content” in 2025-07',
+'「推廣他人內容（即使取得許可）」不能收益化，處罰以整個頻道為單位；Shorts 創作者分 45% 廣告收入': '“Promoting other people’s content (even with permission)” can’t be monetized, and penalties apply to the whole channel; Shorts creators get 45% of ad revenue',
+'< 0.20 美元': '< $0.20',
+'Shorts RPM（6 位創作者訪談），長影片 3–6 美元': 'Shorts RPM (interviews with 6 creators); long-form is $3–6',
+'政策為官方；RPM 為 Digiday 獨立訪談': 'Policy is official; RPM from independent Digiday interviews',
+'我靠「直播切片」一個月賺了十幾萬，把玩法免費拆解': 'I made over ¥100K in a month from livestream clips — the full playbook, free',
+'公眾號｜馬哥贏創': 'WeChat: Ma Ge Yingchuang',
+'瘋狂小楊哥的直播 IP 切片授權重新開放了': 'Crazy Little Brother Yang’s livestream clip licensing is open again',
+'謀事創業說': 'Moushi Startup Talk',
+'初代網紅韋雪單月直播帶貨超 3 億元': 'Early internet celebrity Wei Xue sells over ¥300M in a month of livestreams',
+'中國社會熱點新聞': 'China Social Hot News',
+'小朋友拿刀追著我砍，我能不能直接反擊？｜羅翔說刑法': 'A kid chases me with a knife — can I fight back? | Luo Xiang on Criminal Law',
+'案件來了': 'Here Comes the Case',
+'星圖投稿任務常見問題，一次性給你解答': 'Xingtu submission tasks: all your questions answered',
+'抖音創作小助手': 'Douyin Creator Assistant',
+'繼搜狐視頻之後，愛奇藝也和抖音達成了版權合作': 'After Sohu Video, iQIYI also signs a copyright deal with Douyin',
+'老范講故事': 'Lao Fan Tells Stories',
+'沙花叉クロヱにセンシティブテロされる猫又おかゆ【ホロライブ 切り抜き】': 'Nekomata Okayu gets ambushed by Sakamata Chloe [hololive clip]',
+'ホロライブ切り抜きのうれ': 'Ure’s hololive Clips',
+'騰訊新聞／字母榜 2024-02-08': 'Tencent News / Zimubang 2024-02-08',
+'界面 2025-03': 'Jiemian 2025-03',
+'騰訊新聞 2024-09-06': 'Tencent News 2024-09-06',
+'鈦媒體': 'TMTPost',
+'北京商報 2026-02-03': 'Beijing Business Today 2026-02-03',
+'界面 2025-03-13': 'Jiemian 2025-03-13',
+'愛範兒': 'ifanr',
+'南方都市報': 'Southern Metropolis Daily',
+'新榜有賺': 'Newrank',
+'星圖幫助中心': 'Xingtu Help Center',
+'澎湃': 'The Paper',
+'中新網 2021-04': 'China News 2021-04',
+'Growing Viral 訪談': 'Growing Viral interview',
+'hololive 規範': 'hololive guidelines',
+'矢野經濟研究所': 'Yano Research Institute',
+'案例裡看到的空白': 'Gaps the cases reveal',
+'兩份調研的共同結論': 'Where both research reports agree',
+'授權沒人公示': 'No one publishes who is licensed',
+'記者測 4 個「交個朋友」開頭的切片號，全部未經授權；2023-09 冒出約 2,000 個董宇輝切片號，簽約試點只有 60 個。內地專家呼籲公示授權，沒有平台做。': 'A reporter checked 4 clip accounts named after “Jiaogepengyou”; none were licensed. About 2,000 Dong Yuhui clip accounts appeared in 2023-09, but only 60 were signed in the pilot. Experts in mainland China have called for public license lists; no platform has done it.',
+'觀看真不真沒人保證': 'No one guarantees views are real',
+'海外只有市集自己做 API 取數和 bot 評分；內地只有星圖排除加熱播放。買假觀看違反美國聯邦假評論規則（2024-10 起）。': 'Outside China, only the marketplaces themselves pull data through APIs and score for bots; in mainland China only Xingtu excludes boosted views. Buying fake views breaks the US federal fake-review rule (since 2024-10).',
+'轉化率沒人公布': 'No one publishes conversion rates',
+'YouTube、TikTok、抖音、B站、愛奇藝和獨立研究都沒公布切片到長內容或直播的轉化率。Metricool 7.1 萬帳號樣本反而顯示長片觀看時長只 +11%。': 'YouTube, TikTok, Douyin, Bilibili, iQIYI and independent researchers have all not published clip-to-long-form or clip-to-livestream conversion rates. A Metricool sample of 71,000 accounts actually shows long-form watch time up only 11%.',
+'無差異搬運在貶值': 'Plain reposting is losing value',
+'YouTube、Meta、TikTok 2025 年 7–9 月一起打擊重複內容；付費切片地板價已到 0.5 美元 CPM。溢價轉向評論、翻譯、整合和授權背書。': 'YouTube, Meta and TikTok all cracked down on duplicate content in July–September 2025; paid clipping has hit a floor of $0.5 CPM. The premium is shifting to commentary, translation, curation and licensed endorsement.',
+'Viraloom 補的是這幾塊': 'What Viraloom fills in',
+'選片好壞沒人量': 'No one measures how good the picks are',
+'產量已近零成本，價值在挑對片段': 'Making clips costs almost nothing now; the value is in picking the right moments',
+'模型評測': 'Model evaluation',
+'聚合礦工的選片分對照金標準，排行公開': 'Aggregator miners’ selection scores are checked against a gold standard, with public rankings',
+'付費切片按播放計價，刷量風險在買方': 'Paid clipping is priced per view, so the buyer carries the view-botting risk',
+'真實播放分帳': 'Revenue split on real views',
+'只計外部結算的真實播放，刷量剔除、未過審和未達門檻不計': 'Only real views settled externally count; botted, unapproved and below-threshold posts don’t',
+'抽成和分成說不清': 'Fees and splits are unclear',
+'同一個市集的抽成有 7%、8%、10% 三種說法': 'The same marketplace’s cut is reported as 7%, 8% and 10%',
+'分成結構公開': 'Public split structure',
+'鏈上排放 18／41／41，外部收入每一筆都能點開看推導': 'On-chain emissions split 18 / 41 / 41, and every external payment can be opened to see how it was worked out',
+'轉化沒人歸因': 'No one attributes conversions',
+'行業只看切片自己的播放': 'The industry only looks at the clips’ own views',
+'按帖子記錄執行分': 'Execution score recorded per post',
+'每條帖子的播放、完播和結算都留在帳上，可以回頭算': 'Every post’s views, completion and settlement stay on the books, so you can go back and calculate',
+'看分成結構': 'See the split structure',
+'看挑戰與候選切片': 'See challenge & candidate clips',
+
+// ---- 切片分析 ----
+'上傳一支影片，模型讀完整段後交出候選切片。也可以先用挑戰 #12 影片檔案包裡的兩段 10 分鐘訪談試跑，看模型怎麼切、這輪挑戰走到哪一步。': 'Upload a video and the model reads the whole thing, then hands back candidate clips. You can also try it first on the two 10-minute interviews in the Challenge #12 video pack to see how the model cuts and where this round of the challenge stands.',
+'上傳影片分析': 'Upload a video to analyze',
+'<0>把影片或音訊拖到這裡</0>，或': '<0>Drop a video or audio file here</0>, or',
+'選擇檔案': 'Choose file',
+'或分析挑戰 #12 檔案包裡的影片：': 'Or analyze a video from the Challenge #12 pack:',
+'支援 mp4、mov、webm、mp3、m4a 等格式，分析約 10 秒。': 'Supports mp4, mov, webm, mp3, m4a and more. Analysis takes about 10 seconds.',
+'分析進度': 'Analysis progress',
+'開聲音': 'Sound on',
+'播放聲音': 'Play sound',
+'取消': 'Cancel',
+'靜音': 'Mute',
+'已分析的影片': 'Analyzed videos',
+'影片預覽': 'Video preview',
+'拖動進度條，看每一秒的分析': 'Drag the slider to see the analysis for every second',
+'在 YouTube 觀看 ↗': 'Watch on YouTube ↗',
+'播放': 'Play',
+'暫停': 'Pause',
+'播放位置': 'Playback position',
+'候選切片起點': 'Candidate clip start points',
+'模型推薦前 3 條': 'Model’s top 3',
+'其他候選': 'Other candidates',
+'點色塊跳到該條起點': 'Click a block to jump to its start',
+'挑戰階段': 'Challenge stages',
+'模型分析時間軸': 'Model analysis timeline',
+'模型分析時間軸 · {t}': 'Model analysis timeline · {t}',
+'影片時間軸：說話人、音量、觀眾熱度、候選切片與各礦工選片': 'Video timeline: speaker, volume, audience heat, candidate clips and each miner’s picks',
+'來賓發言': 'Guest speaking',
+'主持人': 'Host',
+'觀眾熱度（隱藏金標準）': 'Audience heat (hidden gold standard)',
+'候選切片，點選看特徵': 'Candidate clips (click for features)',
+'候選切片': 'Candidate clips',
+'時長檔位': 'Length tier',
+'排序': 'Sort',
+'依時間': 'By time',
+'依模型分': 'By model score',
+'依觀眾熱度': 'By audience heat',
+'搜尋開頭字句': 'Search opening words',
+'模型分是子網主提供的預設切法基準線：來賓占比、語速、音量起伏、音高變化、開頭 3 秒密度加權，再加「有沒有提問」。礦工的切法要勝過它。': 'The model score is the subnet owner’s default-cut baseline: a weighted mix of guest share, speech rate, volume range, pitch variation and how dense the first 3 seconds are, plus whether there’s a question. Miners’ cuts have to beat it.',
+'{t} · 約 {w} 字 · {c} 個候選': '{t} · ~{w} words · {c} candidates',
+'{t} · {w} 字 · {c} 個候選': '{t} · {w} words · {c} candidates',
+'挑戰 #12 檔案包': 'Challenge #12 pack',
+'自行上傳': 'Your upload',
+'發佈挑戰': 'Challenge posted',
+'子網主': 'Subnet owner',
+'礦工選片': 'Miners pick clips',
+'上鏈承諾雜湊': 'Hash committed on-chain',
+'截止 {t}': 'Closes {t}',
+'揭曉與選片分': 'Reveal & selection score',
+'對照金標準': 'Checked against gold standard',
+'發佈': 'Publishing',
+'發佈者上傳': 'Publishers post',
+'觀察 72 小時': '72-hour watch',
+'驗證者回收': 'Validators collect data',
+'至 {t}': 'Until {t}',
+'結算': 'Settlement',
+'設權重、發 alpha': 'Set weights, pay alpha',
+'目前：已結算。點前面的階段，預覽當時看得到的資料': 'Now: settled. Click an earlier stage to preview what was visible then',
+'預覽「{s}」當時的畫面': 'Previewing the “{s}” stage',
+'音量': 'Volume',
+'自行上傳的影片沒有金標準，不顯示觀眾熱度': 'Your own uploads have no gold standard, so audience heat isn’t shown',
+'觀眾熱度': 'Audience heat',
+'金標準：截止後才公開給驗證者': 'Gold standard: released to validators only after the deadline',
+'基準線前 3 條': 'Baseline top 3',
+'不屬於挑戰 #12，沒有礦工選片': 'Not part of Challenge #12, so no miner picks',
+'基準線': 'Baseline',
+'已承諾 0x{h}…': 'Committed 0x{h}…',
+'切片': 'Clip',
+'時段': 'Time',
+'檔位': 'Tier',
+'模型分': 'Model score',
+'誰選了': 'Picked by',
+'開頭字句': 'Opening words',
+'不適用': 'N/A',
+'未揭曉': 'Not revealed',
+'基準': 'Baseline',
+'沒有符合條件的切片': 'No clips match these filters',
+'切片特徵': 'Clip features',
+'點時間軸上的黑色區塊，或表格裡任一列，看這條切片的音訊與語言特徵。': 'Click a black block on the timeline, or any row in the table, to see that clip’s audio and speech features.',
+'來賓占比': 'Guest share',
+'語速': 'Speech rate',
+'{n} 字/分': '{n} wpm',
+'音量起伏': 'Volume range',
+'音高變化': 'Pitch variation',
+'{n} 半音': '{n} semitones',
+'開頭 3 秒': 'First 3 seconds',
+'{n} 字/秒': '{n} words/s',
+'含提問': 'Has a question',
+'是': 'Yes',
+'否': 'No',
+'基準線前 3': 'Baseline top 3',
+'影片預覽已跳到這一段。上傳影片不在挑戰裡，沒有金標準、礦工選片和播放數據。': 'The preview has jumped to this clip. Uploaded videos aren’t part of a challenge, so there’s no gold standard, miner picks or view data.',
+'挑戰狀態': 'Challenge status',
+'選中的礦工': 'Picked by',
+'無': 'None',
+'階段': 'Stage',
+'時間': 'Time',
+'說話人': 'Speaker',
+'來賓': 'Guest',
+'所在切片': 'Current clip',
+'{id} · {n} 秒 · 推薦': '{id} · {n}s · recommended',
+'不在候選內': 'Not in a candidate',
+'下一個切點': 'Next cut point',
+'{id} · {t} 起 · 模型分 {s}': '{id} · starts {t} · model score {s}',
+'{id}，{t} 起，模型推薦': '{id}, starts {t}, model pick',
+'{id}，{t} 起': '{id}, starts {t}',
+'Lex Fridman Podcast {n}（YouTube 嵌入）': 'Lex Fridman Podcast {n} (YouTube embed)',
+'原始檔 · {name}': 'Source file · {name}',
+// 上傳流程
+'上傳影片': 'Upload video',
+'上傳音訊': 'Upload audio',
+'讀取檔案包': 'Read challenge pack',
+'抽取音訊': 'Extract audio',
+'語音轉錄': 'Transcribe speech',
+'說話人分離': 'Separate speakers',
+'音訊特徵：音量、音高、語速': 'Audio features: volume, pitch, speech rate',
+'模型評分、產生候選切片': 'Model scoring, candidate clips',
+'完成': 'Done',
+'{n} 字': '{n} words',
+'{p}% · 已上傳 {a} / {b} · 剩約 {s} 秒': '{p}% · {a} / {b} uploaded · about {s}s left',
+'{p}% · 已讀取 {a} / {b} · 剩約 {s} 秒': '{p}% · {a} / {b} read · about {s}s left',
+'暫停 {t}': 'Paused {t}',
+'播放中 {t}': 'Playing {t}',
+'檔名對上挑戰 #12 的 {v}，正在讀取原始檔，讀取原始檔': 'File name matches {v} from Challenge #12. Reading the source file',
+'檔名對上挑戰 #12 的 #400 · Elon Musk，正在讀取原始檔，讀取原始檔': 'File name matches #400 · Elon Musk from Challenge #12. Reading the source file',
+'檔名對上挑戰 #12 的 #426 · Edward Gibson，正在讀取原始檔，讀取原始檔': 'File name matches #426 · Edward Gibson from Challenge #12. Reading the source file',
+'正在上傳到分析節點': 'Uploading to the analysis node',
+'逐秒計算音量、音高變化、語速': 'Measuring volume, pitch variation and speech rate second by second',
+'從你的檔案解碼出 {n} 秒音量': 'Decoded {n} seconds of volume from your file',
+'從挑戰 #12 的影片檔案包讀取 30:00–40:00 片段': 'Reading the 30:00–40:00 segment from the Challenge #12 video pack',
+'抽出單聲道 16 kHz 音訊': 'Extracting mono 16 kHz audio',
+'轉錄逐字稿，按句切分': 'Transcribing and splitting into sentences',
+'辨識來賓與主持人兩個說話人': 'Telling the guest and the host apart',
+'用預設切法基準線為 15、30、60 秒候選打分': 'Scoring 15, 30 and 60-second candidates with the default-cut baseline',
+'已取消': 'Canceled',
+'這不是影片或音訊檔，請選 mp4、mov、webm、mp3、m4a 等格式。': 'That isn’t a video or audio file. Please choose mp4, mov, webm, mp3, m4a or a similar format.',
+'{v}（挑戰 #12 檔案包）': '{v} (Challenge #12 pack)',
+
+// ---- 選擇分發 ----
+'把揭曉後的片段派給旗下發佈者。發佈者加標題和封面，用自己的帳號發佈，不判斷切片範圍。改派會即時重算執行分與獎勵。': 'Assign revealed clips to your publishers. Publishers add a title and cover and post on their own accounts; they don’t choose the clip range. Reassigning recalculates execution scores and rewards right away.',
+'營運視角': 'Ops view',
+'子網主只定框架，看得到全網的分派，但不能替礦工改派。': 'The subnet owner only sets the framework: it can see assignments across the network but can’t reassign for miners.',
+'片段分派': 'Clip assignments',
+'篩選礦工': 'Filter by miner',
+'篩選影片': 'Filter by video',
+'篩選發佈者': 'Filter by publisher',
+'發佈者名冊': 'Publisher roster',
+'匿名 ID = 所屬礦工 hotkey + 社群帳號 + 鹽 的雜湊。驗證者以這個 ID 公佈分數，發佈者可拿來核對分潤，不滿意可換礦工。': 'Anonymous ID = hash of the miner’s hotkey + social account + salt. Validators publish scores under this ID, so publishers can check their payouts and switch miners if they’re not happy.',
+'全部礦工': 'All miners',
+'全部影片': 'All videos',
+'全部發佈者': 'All publishers',
+'{n} 條片段': '{n} clips',
+'礦工': 'Miner',
+'影片': 'Video',
+'派給': 'Assigned to',
+'狀態': 'Status',
+'{c} 派給': 'Assign {c} to',
+'沒有符合條件的片段': 'No clips match these filters',
+'粉絲': 'Followers',
+'帳齡': 'Account age',
+'片段': 'Clips',
+'平均執行分': 'Avg execution score',
+'匿名 ID': 'Anonymous ID',
+'刷量剔除': 'Botted, removed',
+'未過審': 'Not approved',
+'未達門檻': 'Below threshold',
+'已結算': 'Settled',
+
+// ---- 效果追蹤 ----
+'觀察窗口 72 小時。驗證者各自讀取播放指標，只看相對發佈者自己帳號基線的比例：完播率 50%、留言率 20%、分享收藏率 30%。播放量只拿來抓異常。': 'The watch window is 72 hours. Each validator reads the view metrics on its own and only looks at ratios against the publisher’s own account baseline: completion rate 50%, comment rate 20%, share-and-save rate 30%. View counts are only used to catch anomalies.',
+'帖子表現': 'Post performance',
+'計分狀態': 'Scoring status',
+'依執行分': 'By execution score',
+'依播放': 'By views',
+'依完播': 'By completion',
+'播放暴增、完播沒跟上的帖子判定異常，該輪執行分作廢，結算播放記為 0。外部收入：過審且結算播放 ≥ 2,000 才計，毛收入 = 結算播放 × CPM $1 ÷ 1000，單條以 20 萬播放封頂（上限暫定）。點毛收入看分帳。': 'Posts whose views spike while completion doesn’t keep up are flagged as anomalies: that round’s execution score is voided and settled views count as 0. External revenue only counts for approved posts with settled views ≥ 2,000. Gross revenue = settled views × $1 CPM ÷ 1000, capped at 200,000 views per post (cap tentative). Click a gross amount to see the split.',
+'未結算': 'Unsettled',
+'{n} 則帖子': '{n} posts',
+'<0>切片</0><1>發佈者</1><2>72 小時播放</2><3>播放</3><4>完播</4><5>留言</5><6>分享收藏</6><7>執行分</7><8>結算</8><9>外部毛收入</9>': '<0>Clip</0><1>Publisher</1><2>72-hour views</2><3>Views</3><4>Completion</4><5>Comments</5><6>Shares & saves</6><7>Execution score</7><8>Settlement</8><9>External gross</9>',
+'播放累積曲線': 'Cumulative views curve',
+'沒有符合條件的帖子': 'No posts match these filters',
+
+// ---- 獎勵結算 ----
+'兩層收入分開算。第一層是鏈上 alpha 排放，按權重分給礦工，只發給有真實外部結算的帖子那一份，其餘燒掉。第二層是外部任務市場的美元收入，在鏈下分帳。': 'The two layers of income are calculated separately. Layer 1 is on-chain alpha emissions, split among miners by weight; only the share for posts with real external settlement is paid out, and the rest is burned. Layer 2 is USD revenue from the external task marketplace, split off-chain.',
+'第一層：鏈上 alpha 排放': 'Layer 1: on-chain alpha emissions',
+'銷毀規則暫定': 'Burn rule tentative',
+'排放分潤 18/41/41': 'Emissions split 18/41/41',
+'子網主 18%': 'Subnet owner 18%',
+'礦工 41%': 'Miners 41%',
+'驗證者與質押者 41%': 'Validators & stakers 41%',
+'第二層：外部收入（美元，鏈下）': 'Layer 2: external revenue (USD, off-chain)',
+'外部市場抽 10%，獎勵池按發佈者 75%、驗證者 10%、金庫 15% 分（冷啟動期比例，穩定期金庫降到 5–8%）。發佈者那份先給聚合礦工，礦工按執行分轉給旗下發佈者，鏈下不收服務費。': 'The external marketplace takes 10%. The reward pool is split publishers 75%, validators 10%, treasury 15% (cold-start rates; the treasury drops to 5–8% at steady state). The publishers’ share goes to the aggregator miner first, who passes it on to its publishers by execution score with no off-chain service fee.',
+'發佈者分潤': 'Publisher payouts',
+'兩層都只按「已結算帖子」的執行分分配：沒過審、播放不到門檻或刷量的帖子，對應的 alpha 已經燒掉，也沒有外部收入。alpha 是子網代幣，不是現金，價格會波動。': 'Both layers are split only by the execution score of settled posts. For posts that weren’t approved, fell below the view threshold or were botted, the matching alpha has already been burned and there’s no external revenue. Alpha is the subnet’s token, not cash, and its price moves.',
+'本輪排放': 'This round’s emissions',
+'子網主（金庫）alpha': 'Subnet owner (treasury) alpha',
+'驗證者與質押者 alpha': 'Validator & staker alpha',
+'驗證者與質押者': 'Validators & stakers',
+'驗證者之間按 Yuma 共識的貼近程度再分，並與質押者共享。': 'Validators split it by how closely they track Yuma consensus, and share it with stakers.',
+'礦工池 41%': 'Miner pool 41%',
+'礦工 {id} 實發': 'Miner {id} paid out',
+'銷毀合計': 'Total burned',
+'三位礦工分到 {a}，其中 {b} 對應已結算帖子而實發，{c} 燒掉。實發部分礦工抽 {f} 服務費（暫定），共 {d}。': 'The three miners received {a}: {b} was paid out for settled posts and {c} was burned. Miners keep a {f} service fee (tentative) on what’s paid out, {d} in total.',
+'礦工 {id} 分到 · 權重 {w}': 'Miner {id} received · weight {w}',
+'銷毀 · {n} 條未結算': 'Burned · {n} unsettled',
+'實發': 'Paid out',
+'服務費 {f}': 'Service fee {f}',
+'轉給發佈者': 'Passed to publishers',
+'{n} 條帖子中 {k} 條有真實外部結算。服務費比例公開為 {f}（暫定）。': '{k} of {n} posts had real external settlement. The service fee is published at {f} (tentative).',
+'毛收入': 'Gross revenue',
+'外部毛收入': 'External gross revenue',
+'外部市場 10%': 'Marketplace 10%',
+'外部市場抽成': 'Marketplace cut',
+'獎勵池 90%': 'Reward pool 90%',
+'獎勵池': 'Reward pool',
+'發佈者 75%': 'Publishers 75%',
+'發佈者份額（經礦工轉發）': 'Publishers’ share (via miner)',
+'驗證者 10%': 'Validators 10%',
+'驗證者份額': 'Validators’ share',
+'金庫 15%': 'Treasury 15%',
+'金庫份額': 'Treasury share',
+'毛收入 {g}': 'Gross {g}',
+'合計': 'Total',
+'點追蹤頁的毛收入看單條推導': 'Click a gross amount on the tracking page for each post’s breakdown',
+'已結算 / 帖子': 'Settled / posts',
+'結算執行分': 'Settled execution score',
+'外部收入': 'External revenue',
+
+// ---- 排行 ----
+'只在同一個挑戰內比較：同一份影片檔案包、同一套提示範本。這張表就是模型評測的產出。': 'Compared only within the same challenge: the same video pack and the same prompt template. This table is the output of the model evaluation.',
+'礦工排行': 'Miner rankings',
+'模型排行': 'Model rankings',
+'綜合分 = 0.4 × 選片分 + 0.6 × 執行分（初始權重建議值）。成本以一支 10 分鐘影片全片理解約 18 萬 tokens 估算。預設切法是礦工必須勝過的基準線。': 'Combined score = 0.4 × selection score + 0.6 × execution score (suggested starting weights). Costs assume about 180,000 tokens to understand a full 10-minute video. The default cut is the baseline miners must beat.',
+'名次': 'Rank',
+'選片分': 'Selection score',
+'執行分': 'Execution score',
+'綜合分': 'Combined score',
+'權重': 'Weight',
+'實發 alpha': 'Alpha paid out',
+'模型': 'Model',
+'使用者': 'Used by',
+'勝過基準線': 'vs baseline',
+'每支影片模型額度': 'Model spend per video',
+'每 10 分選片分成本': 'Cost per 10 selection points',
+
+// ---- 分成計算 ----
+'錢從兩個來源進來，各自按固定比例一層層往下分。上面兩張圖是分配結構，下面的明細表把同一棵樹攤開成行；點任何帶底線的金額看推導。': 'Money comes in from two sources, and each is split down level by level at fixed rates. The two charts at the top show the structure; the table below lays the same tree out row by row. Click any underlined amount to see how it was worked out.',
+'每輪排放 200 α，先按 18 / 41 / 41 分三份；礦工那份按權重（0.4 選片分 + 0.6 執行分）分給各礦工，再按帖子結算情況拆成銷毀、服務費、轉給發佈者。': 'Each round emits 200 α, first split 18 / 41 / 41. The miners’ share is divided among miners by weight (0.4 selection score + 0.6 execution score), then split by each post’s settlement into burn, service fee and the part passed to publishers.',
+'第二層：外部 CPM 收入（美元，鏈下）': 'Layer 2: external CPM revenue (USD, off-chain)',
+'已結算帖子的外部收入：結算播放 × $1 ÷ 1000。外部市場先抽 10%，其餘 90% 進獎勵池，再按 75 / 10 / 15 分帳。': 'External revenue from settled posts: settled views × $1 ÷ 1000. The external marketplace takes 10% first; the other 90% goes into the reward pool and is split 75 / 10 / 15.',
+'按來源分組，子項縮排在父項下面。<0>小計</0>是中間節點，錢還會往下分；有色點的是<1>終點</1>，就是真正落到誰手上的錢，兩層的終點加起來各自等於本層總額。': 'Grouped by source, with each item indented under its parent. A <0>subtotal</0> is a middle step where the money keeps splitting; rows with a colored dot are <1>end points</1>, the money that actually lands with someone. In each layer, the end points add up to that layer’s total.',
+'參數': 'Parameters',
+'對照例：第二層單條帖子': 'Example: a single post in Layer 2',
+'基準期望：每支 10 分鐘影片切 3 條，合計毛收入 $7.60 的情境。': 'Baseline expectation: 3 clips cut from each 10-minute video, $7.60 gross in total.',
+'成本': 'Costs',
+'估算，待試點實測': 'Estimate, to be measured in the pilot',
+'暫定': 'Tentative',
+'排放分潤': 'Emissions split',
+'礦工權重': 'Miner weight',
+'{a} 選片 + {b} 執行，再正規化': '{a} selection + {b} execution, then normalized',
+'礦工服務費': 'Miner service fee',
+'銷毀規則': 'Burn rule',
+'未結算帖子的份額燒掉': 'Unsettled posts’ share is burned',
+'播放門檻': 'View threshold',
+'單條上限': 'Per-post cap',
+'{n} 播放': '{n} views',
+'過審率': 'Approval rate',
+'約 70%': 'About 70%',
+'獎勵池分帳': 'Reward pool split',
+'發佈者 75 / 驗證者 10 / 金庫 15': 'Publishers 75 / validators 10 / treasury 15',
+'金庫穩定期': 'Treasury at steady state',
+'降到 5–8%': 'Drops to 5–8%',
+'步驟': 'Step',
+'爆款例 · 5 萬播放、已過審': 'Viral example · 50,000 views, approved',
+'基準期望 · 每支影片 3 條': 'Baseline · 3 clips per video',
+'爆款例': 'Viral example',
+'基準期望（每支 10 分鐘影片）': 'Baseline expectation (per 10-minute video)',
+'每支影片切 3 條、合計毛收入 $7.60 的情境。': 'Scenario: 3 clips per video, $7.60 gross in total.',
+'每個 tempo 固定排放': 'Fixed emissions every tempo',
+'子網主（金庫）': 'Subnet owner (treasury)',
+'排放 × 18%': 'Emissions × 18%',
+'子網主 alpha': 'Subnet owner alpha',
+'排放 × 41%': 'Emissions × 41%',
+'礦工池': 'Miner pool',
+'排放 × 41%，再按權重分給礦工': 'Emissions × 41%, then split among miners by weight',
+'礦工池 × 權重 {w}（綜合分 {s}）': 'Miner pool × weight {w} (combined score {s})',
+'礦工 {id} 分到的礦工池份額': 'Miner {id}’s share of the miner pool',
+'這是礦工池份額，還沒拆成銷毀、服務費和轉給發佈者。': 'This is the miner-pool share before it’s split into burn, service fee and the part passed to publishers.',
+'銷毀': 'Burned',
+'{a} / {n} 條帖子沒結算': '{a} / {n} posts unsettled',
+'份額 × {a}/{n}（平均攤到每條帖子）': 'Share × {a}/{n} (spread evenly across posts)',
+'可發放': 'Payable',
+'{k} / {n} 條已結算': '{k} / {n} settled',
+'份額 × {k}/{n}': 'Share × {k}/{n}',
+'礦工 {id} 服務費': 'Miner {id} service fee',
+'礦工自己留下': 'Kept by the miner',
+'可發放 × {p}': 'Payable × {p}',
+'按已結算帖子的執行分分': 'Split by execution score of settled posts',
+'礦工 {id} 轉給發佈者': 'Miner {id} to publishers',
+'{k} / {n} 條已結算帖子 · 結算播放 × {c} ÷ 1000': '{k} / {n} settled posts · settled views × {c} ÷ 1000',
+'外部任務市場': 'External task marketplace',
+'毛收入 × 10%': 'Gross × 10%',
+'毛收入 × 90%': 'Gross × 90%',
+'毛收入合計': 'Total gross',
+'先給聚合礦工，礦工按執行分轉出，鏈下不收服務費': 'Goes to the aggregator miner first, who passes it on by execution score; no off-chain service fee',
+'獎勵池 × 75%': 'Reward pool × 75%',
+'經礦工 {id} 轉給發佈者': 'Passed to publishers via miner {id}',
+'經礦工 {id}': 'Via miner {id}',
+'執行分佔比 {p}': 'Execution score share {p}',
+'礦工鏈下不收服務費，收到多少轉多少。': 'Miners take no off-chain service fee: everything they receive is passed on.',
+'發佈者外部收入合計': 'Total publisher external revenue',
+'驗證者': 'Validators',
+'獎勵池 × 10%': 'Reward pool × 10%',
+'驗證者外部收入': 'Validator external revenue',
+'獎勵池合計': 'Total reward pool',
+'金庫': 'Treasury',
+'獎勵池 × 15%': 'Reward pool × 15%',
+'獎勵池 × 15%（冷啟動期，穩定期降到 5–8%）': 'Reward pool × 15% (cold start; drops to 5–8% at steady state)',
+'金庫外部收入': 'Treasury external revenue',
+'冷啟動期比例': 'Cold-start rate',
+'終點分布：{x}': 'Where the money ends up: {x}',
+'佔總額 {p}': '{p} of total',
+'小計': 'Subtotal',
+'第一層': 'Layer 1',
+'第二層': 'Layer 2',
+'<0>核對合計</0>：所有終點加總': '<0>Check</0>: all end points added up',
+'{s} = 排放 {t}': '{s} = emissions {t}',
+'{s} = 毛收入 {t}': '{s} = gross {t}',
+'項目': 'Item',
+'層': 'Layer',
+'拿的比例': 'Rule',
+'金額': 'Amount',
+'佔總額 %': '% of total',
+'第一層 · 鏈上 alpha 排放 總額 {t}': 'Layer 1 · On-chain alpha emissions — total {t}',
+'第二層 · 外部 CPM 美元 總額 {t}': 'Layer 2 · External CPM in USD — total {t}',
+'預處理 {a} + 模型 {b}': 'Preprocessing {a} + model {b}',
+'× {n} 支影片': '× {n} videos',
+'誰付': 'Who pays',
+'每支影片': 'Per video',
+'本輪': 'This round',
+'驗證者 · 抽查重跑': 'Validators · spot-check reruns',
+
+// ---- 推導面板（金額點開） ----
+'原始播放': 'Raw views',
+'72 小時內平台回報': 'Reported by the platform within 72 hours',
+'刷量判定': 'Botting check',
+'播放暴增、完播沒跟上 → 結算播放記 0': 'Views spiked but completion didn’t keep up → settled views count as 0',
+'結算播放 V': 'Settled views V',
+'上限 {n}': 'Cap {n}',
+'達標': 'Met',
+'未達，付 0': 'Not met, pays 0',
+'審核': 'Review',
+'約 70% 過審；沒過毛收入為 0': 'About 70% are approved; gross is 0 if not approved',
+'過審': 'Approved',
+'未過': 'Not approved',
+'輸入': 'Input',
+'進獎勵池': 'Into reward pool',
+'發佈者（經礦工轉發）': 'Publishers (via miner)',
+'每個 tempo': 'Every tempo',
+'對照隱藏金標準': 'Against the hidden gold standard',
+'旗下帖子平均': 'Average of its posts',
+'正規化成權重': 'Normalized to weight',
+'{a} ÷ 三位礦工合計 {b}': '{a} ÷ {b} total for the three miners',
+'分到': 'Received',
+'已結算帖子': 'Settled posts',
+'過審、結算播放 ≥ {n}、不是刷量': 'Approved, settled views ≥ {n}, not botted',
+'{k} / {n} 條': '{k} / {n} posts',
+'未結算的 {n} 條對應份額': 'Share for the {n} unsettled posts',
+'實發 × {f}': 'Paid out × {f}',
+'實發 − 服務費': 'Paid out − service fee',
+'銷毀規則為暫定定義：礦工分到的 alpha 平均攤到每條帖子，只有真實外部結算的帖子那一份發出，其餘燒掉。': 'The burn rule is tentative: a miner’s alpha is spread evenly across its posts, only the share for posts with real external settlement is paid out, and the rest is burned.',
+'礦工 {id} 實發 alpha': 'Miner {id} alpha paid out',
+'礦工 {id} 銷毀 alpha': 'Miner {id} alpha burned',
+'{name} 分到的 alpha': 'Alpha received by {name}',
+'礦工轉給發佈者的 alpha': 'Alpha the miner passes to publishers',
+'見礦工推導': 'See the miner breakdown',
+'自己已結算帖子的執行分': 'Execution score of your settled posts',
+'{k} 條': '{k} posts',
+'礦工旗下已結算帖子的執行分合計': 'Total execution score of the miner’s settled posts',
+'佔比': 'Share',
+'沒結算的帖子對應的 alpha 已經燒掉，所以只按已結算帖子的執行分分。': 'Alpha for unsettled posts has already been burned, so it’s split only by the execution score of settled posts.',
+'{name} 分到的外部收入': 'External revenue received by {name}',
+'礦工旗下帖子的發佈者份額': 'Publishers’ share of the miner’s posts',
+'各帖獎勵池 × 75% 加總': 'Sum of each post’s reward pool × 75%',
+'發佈者那份先給聚合礦工，礦工按執行分轉出，鏈下不收服務費。': 'The publishers’ share goes to the aggregator miner first, who passes it on by execution score with no off-chain service fee.',
+'{c}（{v}）· {name} 的外部收入': '{c} ({v}) · external revenue for {name}',
+// 指標卡
+'礦工實發 alpha 合計': 'Total alpha paid out to miners',
+'礦工實發': 'Paid out to miners',
+'{n} 條未結算': '{n} unsettled',
+'銷毀 · 待確認': 'Burned · to be confirmed',
+'外部毛收入合計': 'Total external gross revenue',
+'礦工 {id} 旗下': 'Miner {id}’s publishers',
+'{k} 條已結算': '{k} settled',
+'刷量剔除帖子': 'Botted posts removed',
+'選片分 · 對照金標準': 'Selection score · vs gold standard',
+'執行分 · 旗下平均': 'Execution score · publisher average',
+'鏈上權重 · 第 {r} 名': 'On-chain weight · rank {r}',
+'本輪實發 alpha': 'Alpha paid out this round',
+'礦工 {id} 旗下發佈者的外部收入': 'External revenue for Miner {id}’s publishers',
+'毛收入 {g} × 90% × 75%': 'Gross {g} × 90% × 75%',
+'這筆由礦工按執行分轉給發佈者，鏈下不收服務費。': 'The miner passes this on to publishers by execution score, with no off-chain service fee.',
+'外部收入 · 發佈者份': 'External revenue · publishers’ share',
+'礦工 {id} · {name}': 'Miner {id} · {name}',
+'礦工 {id}': 'Miner {id}'
+});
+// 通用句型：放最後，前面都對不上才用
+I18N.add({
+'{n} 秒': '{n}s',
+'{n} 支': '{n} videos',
+'{n} 個': '{n}',
+'{n} ↗': '{n} ↗'
+});
+if (I18N.lang === 'en') document.querySelectorAll('meta[name="claude:search"]').forEach(function (m) {
+  m.content = 'Operations console for Viraloom, a video-clip challenge subnet: a left sidebar for navigation. The clip analysis page first has you upload a video or pick one from the challenge pack, shows about 10 seconds of upload and analysis progress, then the model analysis timeline, a candidate clip table and the challenge’s six stages. The miner dashboard covers clip dispatch, 72-hour performance tracking, reward settlement and miner and model rankings. You can switch between an aggregator miner and the subnet owner ops view, and tables can be filtered. Feels like a SaaS admin console or a mining-pool control panel.';
+});
+</script>
+<script>
+// 手機版表格的欄名（data-l）：在中英切換引擎之後註冊，讀到的表頭已是翻譯後的文字
+document.addEventListener('DOMContentLoaded',()=>{const fill=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};fill();new MutationObserver(fill).observe(document,{childList:true,subtree:true})});
+</script>
 </head>
 <body>
 <div class="shell" id="shell">
@@ -513,6 +1604,7 @@ tbody tr.now td:first-child{box-shadow:inset 4px 0 var(--orange)}
   <p class="crumb" id="crumb"></p>
   <span class="pill" id="chPill"><span class="dot"></span>挑戰 #12 · 訪談長片</span>
   <span class="pill" id="stagePill"></span>
+  <span data-lang-switch></span>
 </header>
 
 <main class="content">
@@ -820,6 +1912,7 @@ const tc=(s,o=1800)=>{const t=o+s;return `${Math.floor(t/60)}:${String(Math.floo
 const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2),pc=x=>(x*100).toFixed(1)+'%';
 const al=x=>f2(x)+' α',us=x=>'$'+x.toFixed(2),nv=x=>Math.round(x).toLocaleString();
 const hx=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')};
+const T=s=>window.I18N?I18N.t(s):s,SEP=window.I18N&&I18N.lang==='en'?', ':'、';
 const store={get(k,d){try{return localStorage.getItem('cutline-admin-'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('cutline-admin-'+k,v)}catch(e){}}};
 
 // ---------- 參數（分成機制） ----------
@@ -1004,8 +2097,8 @@ function drawCands(){
   const sk=S.sort==='heat'&&!rev?'model':S.sort;rows=[...rows].sort((a,b)=>sk==='s'?a.s-b.s:b[sk]-a[sk]);
   $('candSort').querySelector('[value=heat]').disabled=!rev;
   $('candTbl').innerHTML=`<thead><tr><th>切片</th><th>時段</th><th>檔位</th><th>模型分</th><th>觀眾熱度</th><th>誰選了</th><th>開頭字句</th></tr></thead><tbody>`+(rows.length?rows.map(c=>{
-    const who=v.up?(v.base.includes(c.id)?['基準']:[]):[...MINERS,BASE].filter(m=>picks[m.id][S.vid].includes(c.id)).map(m=>m.id==='0'?'基準':m.id);
-    return `<tr class="click ${S.selC===c.id?'sel':''}" data-c="${c.id}" tabindex="0"><td><b>${c.id}</b></td><td class="num">${tc(c.s,o)}–${tc(c.e,o)}</td><td>${c.tier} 秒</td><td class="num"><span class="mbar"><i style="width:${c.model}%"></i></span>${Math.round(c.model)}</td><td class="num">${v.up?'不適用':rev?`<span class="mbar h"><i style="width:${c.heat}%"></i></span>${c.heat}`:'未揭曉'}</td><td>${v.up?who.join('、')||'—':rev?who.join('、')||'—':'未揭曉'}</td><td class="wrap q">${v.up?'—':`“${esc(c.first)}…”`}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">沒有符合條件的切片</td></tr>`)+'</tbody>';
+    const who=v.up?(v.base.includes(c.id)?[T('基準')]:[]):[...MINERS,BASE].filter(m=>picks[m.id][S.vid].includes(c.id)).map(m=>m.id==='0'?T('基準'):m.id);
+    return `<tr class="click ${S.selC===c.id?'sel':''}" data-c="${c.id}" tabindex="0"><td><b>${c.id}</b></td><td class="num">${tc(c.s,o)}–${tc(c.e,o)}</td><td>${c.tier} 秒</td><td class="num"><span class="mbar"><i style="width:${c.model}%"></i></span>${Math.round(c.model)}</td><td class="num">${v.up?'不適用':rev?`<span class="mbar h"><i style="width:${c.heat}%"></i></span>${c.heat}`:'未揭曉'}</td><td>${v.up?who.join(SEP)||'—':rev?who.join(SEP)||'—':'未揭曉'}</td><td class="wrap q">${v.up?'—':`“${esc(c.first)}…”`}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">沒有符合條件的切片</td></tr>`)+'</tbody>';
   drawDetail();P.rk=null;paint();
 }
 function drawDetail(){
@@ -1019,7 +2112,7 @@ function drawDetail(){
   <p class="q">“${esc(c.first)}…”</p>
   <div class="feat">${[['檔位',c.tier+' 秒'],['來賓占比',pc(c.guest)],['語速',Math.round(c.wpm)+' 字/分'],['音量起伏',f1(c.dyn)+' dB'],['音高變化',f1(c.pitch)+' 半音'],['開頭 3 秒',f1(c.hook_energy)+' 字/秒'],['含提問',c.question?'是':'否'],['模型分',f1(c.model)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
   <div class="card-h" style="margin:18px 0 8px"><h2 style="font-size:16px">挑戰狀態</h2></div>
-  <div class="feat">${S.step>=2?`<div><span>觀眾熱度</span><b>${c.heat}</b></div><div><span>選中的礦工</span><b>${who.map(m=>m.id==='0'?'基準':m.id).join('、')||'無'}</b></div>`:`<div><span>觀眾熱度</span><b>未揭曉</b></div>`}<div><span>階段</span><b>${STEPS[S.step][0]}</b></div></div>`;
+  <div class="feat">${S.step>=2?`<div><span>觀眾熱度</span><b>${c.heat}</b></div><div><span>選中的礦工</span><b>${who.map(m=>m.id==='0'?T('基準'):m.id).join(SEP)||'無'}</b></div>`:`<div><span>觀眾熱度</span><b>未揭曉</b></div>`}<div><span>階段</span><b>${STEPS[S.step][0]}</b></div></div>`;
 }
 
 // ---------- 礦工看板 ----------
@@ -1125,7 +2218,7 @@ function ledger(rs){
   const flow=(root,order,RN={})=>{const R=k=>RN[k]||ROLE[k];
     const by={};for(const l of leaves(root))by[l.kind]=(by[l.kind]||0)+l.v;
     const ks=order.filter(k=>by[k]!=null);
-    const stk=`<div class="stk" role="img" aria-label="終點分布：${ks.map(k=>`${R(k)} ${pc(share(by[k],root))}`).join('、')}">${ks.filter(k=>by[k]>0).map(k=>`<i class="k-${k}" style="flex:${by[k]}"></i>`).join('')}</div>`;
+    const stk=`<div class="stk" role="img" aria-label="終點分布：${ks.map(k=>`${T(R(k))} ${pc(share(by[k],root))}`).join(SEP)}">${ks.filter(k=>by[k]>0).map(k=>`<i class="k-${k}" style="flex:${by[k]}"></i>`).join('')}</div>`;
     const lgd=`<div class="lgd">${ks.map(k=>`<div><i class="dot-k k-${k}"></i><span>${R(k)}</span><b>${root.u(by[k])} · ${pc(share(by[k],root))}</b></div>`).join('')}</div>`;
     const node=t=>`<li><div class="fn ${t.kids?'':'leaf'}"><span class="l">${t.kind?`<i class="dot-k k-${t.kind}"></i>`:''}${esc(t.label)}${t.small?`<small>${esc(t.small)}</small>`:''}${t.pending?'<span class="tag t-sim">暫定</span>':''}</span><span class="v">${t.amt}</span>
       <span class="r">${esc(t.rule)}</span><span class="p">佔總額 ${pc(share(t.v,root))}</span>
