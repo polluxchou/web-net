@@ -1,0 +1,131 @@
+/* 首屏右側：切片封面海報拼貼
+   版式參考 pollux 提供的 creator platform 海報拼貼（深底、背景巨字、三張大小不一的直式卡）。
+   整塊用 container query 單位（cqw = 拼貼寬的 1%）排版，任何寬度都等比縮放。
+   人物只用剪影，不放真人照片。 */
+.covers {
+  --lime: #DDFF3A;
+  --mint: #3FE0B8;
+  --cyan: #2CC8E6;
+  --night: #0E1724;
+  --panel: #232323;
+  --glow: radial-gradient(120% 85% at 50% 78%, var(--lime) 0 16%, #A9F24A 28%, var(--mint) 44%, var(--cyan) 56%, var(--blue) 70%, var(--night) 92%);
+  --band: linear-gradient(90deg, var(--lime), var(--mint) 50%, var(--cyan) 75%, var(--blue));
+
+  position: relative; margin: 0;
+  width: min(100%, 620px, calc((100svh - var(--top-h) - 240px) * 1.07));
+  aspect-ratio: 100 / 93;
+  container-type: inline-size;
+  font-family: var(--font); color: #fff;
+}
+.covers-bg {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--panel); border-radius: 4.5cqw;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding-left: 2cqw;
+  font-family: "Archivo Black", var(--font); font-size: 34cqw; line-height: 0.82; letter-spacing: -0.03em;
+  color: rgba(255, 255, 255, 0.045); user-select: none;
+}
+.covers-bg span:last-child { align-self: flex-end; padding-right: 2cqw; }
+
+.cover { position: absolute; overflow: hidden; margin: 0; background: #0B0B0B; box-shadow: 0 2.4cqw 5cqw rgba(0, 0, 0, 0.35); }
+.cover p { margin: 0; }
+.cover-title { font-family: "Archivo Black", var(--font); line-height: 0.9; letter-spacing: -0.02em; text-transform: uppercase; }
+.cover-art { position: relative; background: var(--glow); overflow: hidden; }
+/* 真實畫面：原影片的幀，保留原色；外圈疊一層螢光漸層光（screen），做出參考圖的海報光暈 */
+.cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.06) saturate(1.08); }
+.cover-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(90% 70% at 50% 42%, transparent 46%, rgba(44, 200, 230, 0.42) 74%, rgba(221, 255, 58, 0.62) 100%),
+    linear-gradient(180deg, transparent 62%, rgba(63, 224, 184, 0.38));
+}
+.cover-art > :not(.cover-photo) { z-index: 1; }
+.cover-chip {
+  display: inline-block; padding: 0.4cqw 1.3cqw; border-radius: 99px;
+  font-size: max(10px, 1.6cqw); font-weight: 600; line-height: 1.3; white-space: nowrap;
+}
+.cover-chip--blue { background: var(--blue-field); color: #135BB0; }
+.cover-chip--hot { background: var(--orange); color: var(--ink); }
+.cover-go, .cover-ava {
+  display: grid; place-items: center; width: 5.2cqw; height: 5.2cqw; border-radius: 50%;
+  font-size: 2.6cqw; font-weight: 800; line-height: 1;
+}
+.cover-go { border: 0.45cqw solid #fff; color: #fff; }
+.cover-ava { margin-left: -1.2cqw; background: var(--band); color: var(--ink); font-size: 1.8cqw; border: 0.45cqw solid #fff; }
+.cover-ava--o { background: linear-gradient(135deg, var(--orange), #FFC24A); }
+.cover-foot { display: flex; align-items: center; }
+
+/* 左：IShowSpeed 直播 */
+.cover--speed { left: 4cqw; top: 33cqw; width: 27cqw; height: 48cqw; display: flex; flex-direction: column; border-radius: 1.2cqw; }
+.cover--speed .cover-head { position: relative; padding: 2.2cqw 1.8cqw 2cqw; }
+.cover--speed .cover-title { font-size: 5cqw; }
+.cover--speed .cover-chip--hot { margin-right: auto; }
+.cover--speed .cover-art { flex: 1; }
+.cover-live {
+  position: absolute; left: 1.6cqw; top: 1.6cqw; display: inline-flex; align-items: center; gap: 0.8cqw;
+  padding: 0.4cqw 1.2cqw; border-radius: 99px; background: rgba(10, 13, 18, 0.82);
+  font-size: max(10px, 1.6cqw); font-weight: 600; white-space: nowrap;
+}
+.cover-live i { width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: #FF3B30; }
+.cover--speed .cover-photo { object-position: 62% 30%; }
+.cover--speed .cover-foot { position: absolute; z-index: 1; left: 1.6cqw; right: 1.6cqw; bottom: 1.6cqw; }
+
+/* 中：Lex × Musk，最大、往上出血 */
+.cover--lex { left: 33.5cqw; top: -5cqw; width: 37cqw; height: 75cqw; z-index: 2; border-radius: 1.4cqw; background: #fff; }
+.cover--lex .cover-art { position: absolute; inset: 0 0 25cqw 0; }
+.cover-brand { position: absolute; left: 2.2cqw; top: 7.2cqw; font-family: "Archivo Black", var(--font); font-size: 2.3cqw; letter-spacing: 0.02em; color: #fff; }
+.cover-time { position: absolute; right: 2.2cqw; top: 7.4cqw; font-size: max(10px, 1.7cqw); font-weight: 600; color: #fff; }
+.cover--lex .cover-chip--blue { position: absolute; left: 2.2cqw; bottom: 8cqw; }
+.cover--lex .cover-photo { object-position: 50% 20%; }
+.cover-card { position: absolute; left: 0; right: 0; bottom: 0; height: 29cqw; padding: 3cqw 2.4cqw 2.4cqw; background: #fff; color: var(--ink); border-radius: 2.6cqw 0 0 0; }
+/* 右側凸起的白色頁籤，對應參考圖的缺角白卡 */
+.cover-card::before { content: ""; position: absolute; right: 0; top: -4.2cqw; width: 45%; height: 4.4cqw; background: #fff; border-radius: 2.6cqw 0 0 0; }
+.cover--lex .cover-title { font-size: 8cqw; }
+.cover-meta { display: flex; flex-direction: column; gap: 0.3cqw; margin-top: 1.8cqw !important; font-size: max(10px, 1.6cqw); line-height: 1.35; color: var(--muted); }
+.cover-meta .num { color: var(--ink); font-weight: 600; }
+
+/* 右上小條：在拼貼上沿 */
+.cover-strip {
+  position: absolute; left: 72cqw; top: 3cqw; width: 24cqw; padding: 1.8cqw;
+  background: #0B0B0B; border-radius: 1.2cqw; display: flex; flex-direction: column; gap: 0.6cqw;
+  font-size: max(9px, 1.4cqw); line-height: 1.35; color: rgba(255, 255, 255, 0.7);
+}
+.cover-strip b { font-size: max(10px, 1.75cqw); color: #fff; }
+
+/* 右：Lex × Gibson，黑卡＋漸層字＋底部漸層帶 */
+.cover--gibson { left: 72cqw; top: 18.5cqw; width: 24cqw; height: 42cqw; border-radius: 1.2cqw; display: flex; flex-direction: column; }
+.cover--gibson .cover-art { height: 17cqw; flex: none; }
+.cover--gibson .cover-photo { object-position: 45% 18%; }
+.cover--gibson .cover-art .cover-foot { position: absolute; left: 1.6cqw; bottom: 1.4cqw; }
+.cover-body { padding: 2.2cqw 1.8cqw 0; }
+.cover--gibson .cover-title {
+  font-size: 4.3cqw;
+  background: linear-gradient(90deg, var(--cyan), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.cover-q { margin-top: 1.8cqw !important; font-size: max(9px, 1.45cqw); line-height: 1.35; color: rgba(255, 255, 255, 0.78); }
+.cover-band { margin-top: auto; flex: none; height: 7.5cqw; padding: 0 1.8cqw; display: flex; align-items: center; background: var(--band); color: var(--ink); font-size: max(10px, 1.6cqw); font-weight: 700; white-space: nowrap; border-radius: 2.4cqw 0 0 0; }
+.cover-q .num { display: block; color: #fff; font-weight: 700; margin-bottom: 0.3cqw; }
+
+/* 底部說明：對應參考圖下緣的小字 */
+.covers-cap {
+  position: absolute; left: 4cqw; right: 4cqw; bottom: 3.2cqw;
+  display: flex; justify-content: space-between; gap: 2cqw;
+  font-size: max(10px, 1.5cqw); line-height: 1.3; color: rgba(255, 255, 255, 0.62);
+}
+.covers-cap span { white-space: nowrap; }
+
+/* 動態：輕微浮動，尊重減少動態設定 */
+@media (prefers-reduced-motion: no-preference) {
+  .cover, .cover-strip { animation: cover-float 7s ease-in-out infinite; }
+  .cover--lex { animation-delay: -2.4s; }
+  .cover--gibson, .cover-strip { animation-delay: -4.6s; }
+}
+@keyframes cover-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.8cqw; } }
+
+/* 手機：上方留出中間卡出血的空間；小字只留最必要的 */
+@media (max-width: 760px) {
+  .home-visual { padding-top: 6vw; }
+  .covers { width: 100%; }
+  .cover-q, .cover-strip span, .cover-meta span:last-child { display: none; }
+  .covers-cap span:first-child, .live-t { display: none; }
+}

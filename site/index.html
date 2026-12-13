@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viraloom｜影片切片挑戰子網</title>
+<meta name="description" content="聚合礦工用自己的模型額度判斷切片範圍，發佈者在自己帳號發佈，驗證者先評選片、再看真實播放，分數經 Yuma 共識決定排放怎麼分。">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hero-posters.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="#home">Viraloom<small>影片切片挑戰子網</small></a>
+  <nav aria-label="主選單">
+    <a href="#tasks">任務大廳</a>
+    <a href="#how">怎麼運作</a>
+    <a href="join/index.html">加入</a>
+    <a href="admin/index.html">後台</a>
+  </nav>
+  <a class="btn btn--blue btn--sm" href="join/index.html">加入發佈者</a>
+</header>
+
+<nav class="pager" aria-label="頁面">
+  <a href="#home"><span>首頁</span><i></i></a>
+  <a href="#tasks"><span>任務大廳</span><i></i></a>
+  <a href="#how"><span>怎麼運作</span><i></i></a>
+  <a href="#join"><span>加入</span><i></i></a>
+</nav>
+
+<main>
+
+<!-- 第一頁：首屏 -->
+<section class="page page--home" id="home" aria-labelledby="hero-h">
+  <div class="home-main">
+    <div class="home-copy">
+      <h1 id="hero-h"><span class="line"><span>好片段，</span></span><span class="line"><span>由分數來分帳</span></span></h1>
+      <p class="standfirst after">中長影片的切片挑戰。聚合礦工用模型判斷哪一段值得切，發佈者加上標題和封面、在自己帳號發佈，驗證者按選片和真實播放打分。</p>
+      <div class="hero-actions after">
+        <a class="btn btn--blue" href="join/index.html">加入發佈者</a>
+        <a class="link" href="#tasks">看本輪任務</a>
+      </div>
+    </div>
+    <!-- 首屏右側：切片封面海報拼貼（樣式在 hero-posters.css）。人物畫面取自原影片的真實幀，見 assets/hero/SOURCES.md -->
+    <div class="home-visual after">
+      <figure class="covers" aria-label="Viraloom 切片封面">
+        <div class="covers-bg" aria-hidden="true"><span>CLIP</span><span>LOOM</span></div>
+
+        <!-- 左：IShowSpeed 直播切片 -->
+        <article class="cover cover--speed" aria-label="IShowSpeed 直播切片封面">
+          <div class="cover-head">
+            <p class="cover-title">SPEED<br>LIVE+</p>
+          </div>
+          <div class="cover-art">
+            <img class="cover-photo" src="assets/hero/ishowspeed-guangzhou-13000.jpg" alt="IShowSpeed 在車內望向窗外，廣州 IRL 直播畫面" width="560" height="720" decoding="async">
+            <span class="cover-live"><i></i>LIVE · 廣州<span class="live-t num">&nbsp;1:30:00</span></span>
+          </div>
+          <div class="cover-foot"><span class="cover-chip cover-chip--hot">直播精華</span><span class="cover-go" aria-hidden="true">↗</span><span class="cover-ava cover-ava--o">IS</span></div>
+        </article>
+
+        <!-- 中：Lex #400 Elon Musk，37:41 起 30 秒（真實分析結果 M4） -->
+        <article class="cover cover--lex" aria-label="Lex Fridman Podcast #400 切片封面">
+          <div class="cover-art">
+            <img class="cover-photo" src="assets/hero/lex-400-musk-3741.jpg" alt="Elon Musk 在 Lex Fridman Podcast #400 錄音現場，37:41 的畫面" width="600" height="720" decoding="async">
+            <span class="cover-brand">VIRALOOM</span>
+            <span class="cover-time num">37:41 起</span>
+            <span class="cover-chip cover-chip--blue">礦工已派發</span>
+          </div>
+          <div class="cover-card">
+            <p class="cover-title">LEX ×<br>MUSK</p>
+            <p class="cover-meta"><span class="num">#400 · 30 秒 · 模型分 100</span><span>開頭句「Well, of course…」</span></p>
+          </div>
+        </article>
+
+        <!-- 右上：小條 -->
+        <div class="cover-strip" aria-hidden="true">
+          <b>選片分 → 播放分 → 分帳</b>
+          <span>封面由發佈者製作，範圍由聚合礦工判斷</span>
+        </div>
+
+        <!-- 右：Lex #426 Edward Gibson，32:34 起 15 秒（真實分析結果 G3） -->
+        <article class="cover cover--gibson" aria-label="Lex Fridman Podcast #426 切片封面">
+          <div class="cover-art">
+            <img class="cover-photo" src="assets/hero/lex-426-gibson-3234.jpg" alt="Edward Gibson 在 Lex Fridman Podcast #426 錄音現場，32:34 的畫面" width="600" height="720" decoding="async">
+            <div class="cover-foot"><span class="cover-go" aria-hidden="true">↗</span><span class="cover-ava">EG</span></div>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">LEX ×<br>GIBSON</p>
+            <p class="cover-q"><span class="num">#426</span>「So what, how does that happen?」</p>
+          </div>
+          <div class="cover-band num">32:34 起 · 15 秒</div>
+        </article>
+
+        <div class="covers-cap" aria-hidden="true">
+          <span>Viraloom 切片封面</span>
+          <span>聚合礦工判斷範圍</span>
+          <span>發佈者在自己帳號發佈</span>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="home-roles after">
+    <a class="r-pub" href="join/index.html"><b>我是發佈者</b><span>不用判斷切哪裡，領片段、發片</span></a>
+    <a class="r-miner" href="admin/index.html#dispatch"><b>我是聚合礦工</b><span>出模型額度、判斷範圍；看礦工後台 →</span></a>
+    <a class="r-brand" href="#join" data-open="brand"><b>我有切片需求</b><span>外部任務市場優先，品牌合作之後開放</span></a>
+  </div>
+</section>
+
+<!-- 第二頁：任務大廳 -->
+<section class="page page--tasks" id="tasks" aria-labelledby="tasks-h">
+  <div class="tasks-head" data-rise>
+    <h2 id="tasks-h" class="page-h">本輪任務</h2>
+    <p>任務分兩種：子網挑戰按分數分配鏈上排放；外部任務的 CPM 收入扣掉市場抽成後進獎勵池，發佈者分 75%。發佈者由所屬工會（聚合礦工）或平台的官方礦工派片。</p>
+  </div>
+  <div class="board ui" data-ui>
+    <div class="board-bar">
+      <div class="seg-choice" role="group" aria-label="篩選任務來源">
+        <button type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button type="button" data-filter="subnet" aria-pressed="false">子網挑戰</button>
+        <button type="button" data-filter="market" aria-pressed="false">外部任務</button>
+      </div>
+      <span class="board-meta"><span class="sub" id="board-count">5 個任務</span></span>
+    </div>
+    <table class="board-table">
+      <thead>
+        <tr><th scope="col">任務</th><th scope="col">來源</th><th scope="col">切片長度</th><th scope="col">狀態</th><th scope="col">怎麼計酬</th><th scope="col"><span class="sr">操作</span></th></tr>
+      </thead>
+      <tbody>
+        <tr data-src="subnet">
+          <td>
+            <div class="task">
+              <a class="task-cover" href="https://commons.wikimedia.org/wiki/File:IAS-director_and_Leon_Levy_professor_Robbert_Dijkgraaf_interviews_networks_expert_Jennifer_Chayes_on_how_the_world_of_technology_will_shape_our_future-VPRO-The_Mind_of_the_Universe.ogv" target="_blank" rel="noopener" aria-label="在 Wikimedia Commons 觀看原影片：科技訪談：科技將如何塑造我們的未來">
+                <img src="assets/covers/tech-interview-vpro-chayes.jpg" alt="訪談畫面：Jennifer Chayes 坐在藍色地球網路背景前" width="800" height="450" loading="lazy" decoding="async">
+                <span class="task-dur num">1:25:02</span>
+              </a>
+              <div class="task-text">
+                <a class="task-title" href="https://commons.wikimedia.org/wiki/File:IAS-director_and_Leon_Levy_professor_Robbert_Dijkgraaf_interviews_networks_expert_Jennifer_Chayes_on_how_the_world_of_technology_will_shape_our_future-VPRO-The_Mind_of_the_Universe.ogv" target="_blank" rel="noopener"><b>科技訪談：科技將如何塑造我們的未來</b></a>
+                <span>VPRO《The Mind of the Universe》· Robbert Dijkgraaf 專訪 Jennifer Chayes · 英文</span>
+                <span class="task-lic">Wikimedia Commons · CC BY-SA 3.0 NL</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="ui-tag ui-tag--blue">子網挑戰</span></td>
+          <td class="num">15／30／60 秒</td>
+          <td><span class="state state--open">開放中</span><span>截止前上鏈承諾</span></td>
+          <td>選片分＋執行分，經共識分配排放</td>
+          <td><a class="btn btn--blue btn--sm" href="join/index.html">我要接</a></td>
+        </tr>
+        <tr data-src="market">
+          <td>
+            <div class="task">
+              <a class="task-cover" href="https://commons.wikimedia.org/wiki/File:Perish_--_Release_Stream.webm" target="_blank" rel="noopener" aria-label="在 Wikimedia Commons 觀看原影片：遊戲直播：《Perish》發售日直播">
+                <img src="assets/covers/game-stream-perish.jpg" alt="遊戲畫面：第一人稱視角的古代神殿場景" width="800" height="450" loading="lazy" decoding="async">
+                <span class="task-dur num">2:03:35</span>
+              </a>
+              <div class="task-text">
+                <a class="task-title" href="https://commons.wikimedia.org/wiki/File:Perish_--_Release_Stream.webm" target="_blank" rel="noopener"><b>遊戲直播：《Perish》發售日直播</b></a>
+                <span>HandyGames 官方直播 · 英文 · 橫式原片，切成直式</span>
+                <span class="task-lic">Wikimedia Commons · CC BY 3.0</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="ui-tag ui-tag--orange">外部任務</span></td>
+          <td class="num">30 秒</td>
+          <td><span class="state state--open">開放中</span><span>依任務市場規則</span></td>
+          <td>CPM 進獎勵池，發佈者分 75%</td>
+          <td><a class="btn btn--blue btn--sm" href="join/index.html">我要接</a></td>
+        </tr>
+        <tr data-src="market">
+          <td>
+            <div class="task">
+              <a class="task-cover" href="https://commons.wikimedia.org/wiki/File:Unveiling_of_Metro_Rail_Transit_Line_7_Trains_%E2%80%93_16_December_2021.webm" target="_blank" rel="noopener" aria-label="在 Wikimedia Commons 觀看原影片：發表會：馬尼拉捷運 7 號線新列車亮相">
+                <img src="assets/covers/launch-mrt7-trains.jpg" alt="新列車駕駛室內，有人操作控制台，窗外是發表會現場" width="800" height="450" loading="lazy" decoding="async">
+                <span class="task-dur num">44:19</span>
+              </a>
+              <div class="task-text">
+                <a class="task-title" href="https://commons.wikimedia.org/wiki/File:Unveiling_of_Metro_Rail_Transit_Line_7_Trains_%E2%80%93_16_December_2021.webm" target="_blank" rel="noopener"><b>發表會：馬尼拉捷運 7 號線新列車亮相</b></a>
+                <span>菲律賓總統府 RTVM 轉播 · 2021 年 12 月</span>
+                <span class="task-lic">Wikimedia Commons · 公有領域</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="ui-tag ui-tag--orange">外部任務</span></td>
+          <td class="num">15／30 秒</td>
+          <td><span class="state state--open">開放中</span><span>依任務市場規則</span></td>
+          <td>CPM 進獎勵池，發佈者分 75%</td>
+          <td><a class="btn btn--blue btn--sm" href="join/index.html">我要接</a></td>
+        </tr>
+        <tr data-src="subnet">
+          <td>
+            <div class="task">
+              <a class="task-cover" href="https://commons.wikimedia.org/wiki/File:Charles_Marohn_Strong_Towns_Curbside_Chat.webm" target="_blank" rel="noopener" aria-label="在 Wikimedia Commons 觀看原影片：知識講座：Strong Towns 談城市與交通">
+                <img src="assets/covers/lecture-strong-towns.jpg" alt="講者 Charles Marohn 手持麥克風站在投影幕旁" width="800" height="450" loading="lazy" decoding="async">
+                <span class="task-dur num">2:09:19</span>
+              </a>
+              <div class="task-text">
+                <a class="task-title" href="https://commons.wikimedia.org/wiki/File:Charles_Marohn_Strong_Towns_Curbside_Chat.webm" target="_blank" rel="noopener"><b>知識講座：Strong Towns 談城市與交通</b></a>
+                <span>Charles Marohn · 美國規劃協會華盛頓分會主辦 · 英文</span>
+                <span class="task-lic">Wikimedia Commons · CC BY 3.0</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="ui-tag ui-tag--blue">子網挑戰</span></td>
+          <td class="num">60 秒</td>
+          <td><span class="state state--score">評分中</span><span>觀察窗口內</span></td>
+          <td>選片分＋執行分，經共識分配排放</td>
+          <td><span class="sub">已截止</span></td>
+        </tr>
+        <tr data-src="subnet">
+          <td>
+            <div class="task">
+              <a class="task-cover" href="https://commons.wikimedia.org/wiki/File:FOMC_Press_Conference,_June_15,_2016.webm" target="_blank" rel="noopener" aria-label="在 Wikimedia Commons 觀看原影片：財經記者會：聯準會 2016 年 6 月利率決議">
+                <img src="assets/covers/finance-fomc-2016-06.jpg" alt="聯準會主席 Janet Yellen 在記者會上發言" width="800" height="450" loading="lazy" decoding="async">
+                <span class="task-dur num">54:04</span>
+              </a>
+              <div class="task-text">
+                <a class="task-title" href="https://commons.wikimedia.org/wiki/File:FOMC_Press_Conference,_June_15,_2016.webm" target="_blank" rel="noopener"><b>財經記者會：聯準會 2016 年 6 月利率決議</b></a>
+                <span>美國聯準會 FOMC 記者會 · Janet Yellen · 英文</span>
+                <span class="task-lic">Wikimedia Commons · 公有領域</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="ui-tag ui-tag--blue">子網挑戰</span></td>
+          <td class="num">30／60 秒</td>
+          <td><span class="state state--done">已結算</span><span>分數已公佈</span></td>
+          <td>選片分＋執行分，經共識分配排放</td>
+          <td><span class="sub">已結束</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="page-note">影片取自 Wikimedia Commons 的開放授權與公有領域內容，創作者、頻道與相關品牌都沒有參與本服務；點封面或標題開啟原影片，出處見 <a class="link" href="assets/covers/SOURCES.md">SOURCES.md</a>。挑戰週期與觀察窗口長度尚未定案。<a class="link" href="admin/index.html#analysis">在後台看一輪挑戰的候選切片 →</a></p>
+</section>
+
+<!-- 第三頁：怎麼運作 -->
+<section class="page page--how" id="how" aria-labelledby="how-h">
+  <div class="how-head" data-rise>
+    <h2 id="how-h" class="page-h">怎麼運作</h2>
+    <p>一輪挑戰四個環節，五種角色各做一段。</p>
+    <a class="link" href="admin/index.html#ledger">在後台看分成怎麼一步步算出來 →</a>
+  </div>
+  <ol class="flow-bar" data-ui>
+    <li class="stage" style="flex:1 1 0"><div class="seg seg--grey">子網主</div><h3>發佈挑戰</h3><p>公開影片檔案包、提示範本和切片約束；金標準不公開。</p></li>
+    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue">聚合礦工</div><h3>判斷切片範圍</h3><p>用自己的模型額度找候選切片，先上鏈承諾，截止後揭曉。</p></li>
+    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue-soft">發佈者</div><h3>加標題封面並發佈</h3><p>由所屬工會或官方礦工派片，在自己帳號發出去，合作內容照規範標示。</p></li>
+    <li class="stage" style="flex:1.6 1 0"><div class="seg seg--ink">驗證者</div><h3>兩段打分、共識、排放</h3><p>選片分評礦工，執行分評發佈者，經 Yuma 共識決定排放；礦工再按執行分轉給發佈者。</p></li>
+  </ol>
+  <div class="how-grid">
+    <div class="ui roles-table" data-ui>
+      <h4>誰拿什麼</h4>
+      <table>
+        <tbody>
+          <tr><th scope="row"><i style="background:var(--blue)"></i>聚合礦工</th><td>鏈上 UID。工會就是聚合礦工；平台的官方礦工也以一個 UID 參賽，同規則競爭。排放中礦工的 41%，按選片分＋旗下執行分在礦工之間分；可發放的部分抽服務費，比例公開。</td></tr>
+          <tr><th scope="row"><i style="background:var(--blue-soft)"></i>發佈者</th><td>不上鏈。參加工會，或選靈活參與、個人工作室歸屬官方礦工。礦工按執行分轉的 alpha，加上外部獎勵池的 75%（同樣經礦工轉出）；可換工會。</td></tr>
+          <tr><th scope="row"><i style="background:var(--ink)"></i>驗證者</th><td>要質押。排放的 41%，與質押者共享，越貼近共識拿越多；另得外部獎勵池的 10%。</td></tr>
+          <tr><th scope="row"><i style="background:#C9C9C9"></i>子網主</th><td>只定規則、評分程式、金標準與預設切法基準線。排放的 18%，金庫另得外部獎勵池的 15%（冷啟動期），支出每輪公開。</td></tr>
+          <tr><th scope="row"><i style="background:var(--orange)"></i>需求方</th><td>不上鏈。先是外部任務市場，之後加品牌與創作者；拿到切片和曝光，不保證曝光量。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ui sim" data-ui aria-live="polite">
+      <div class="ui-head"><h4>分數怎麼變成分帳</h4></div>
+      <div class="split" aria-hidden="true"><span style="flex:18;background:#C9C9C9"></span><span style="flex:41;background:var(--blue)"></span><span style="flex:41;background:var(--ink)"></span></div>
+      <p class="split-key"><span><i style="background:#C9C9C9"></i>子網主 18%</span><span><i style="background:var(--blue)"></i>礦工 41%</span><span><i style="background:var(--ink)"></i>驗證者與質押者 41%</span></p>
+      <p class="sub">外部 CPM（鏈下）：市場抽 10%，其餘進獎勵池，發佈者 75%／驗證者 10%／金庫 15%</p>
+      <p class="sub">礦工的 41% 當成 100 份：礦工分數 = 0.4 × 選片分 + 0.6 × 執行分（建議初始值），三位驗證者取共識；礦工份額平均分到每條帖子，沒有真實外部結算的那份燒掉</p>
+      <div id="clips"></div>
+      <div class="sim-ctl">
+        <label class="ctl-input">選片分權重 <input type="range" id="w" min="20" max="80" step="5" value="40" aria-label="選片分權重"> <output id="w-out" class="num">40%</output></label>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" id="outlier"> 一位驗證者給 B 滿分</label>
+          <label class="switch"><input type="checkbox" id="fraud"> A 有一條帖子刷量</label>
+          <label class="switch"><input type="checkbox" id="model"> D 謊報模型</label>
+        </div>
+      </div>
+      <p class="pool-foot" id="pool-foot">「份」只是比例單位，不代表任何金額或收益。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 第四頁：加入 + 常見問題 -->
+<section class="page page--join" id="join" data-tab="publisher" aria-labelledby="join-h">
+  <div class="join-grid">
+    <div class="join-form">
+      <h2 id="join-h" class="page-h">加入</h2>
+      <div class="tabs" role="tablist" aria-label="選擇身份">
+        <button type="button" role="tab" id="tab-publisher" aria-controls="panel-publisher" aria-selected="true">發佈者</button>
+        <button type="button" role="tab" id="tab-miner" aria-controls="panel-miner" aria-selected="false">聚合礦工</button>
+        <button type="button" role="tab" id="tab-brand" aria-controls="panel-brand" aria-selected="false">切片需求</button>
+      </div>
+
+      <div role="tabpanel" id="panel-publisher" aria-labelledby="tab-publisher">
+        <p class="desc">不用判斷切哪一段，也不用上鏈。綁定帳號後，選一種參與方式：</p>
+        <ul class="modes">
+          <li><b>參加工會</b><span>工會即聚合礦工，由工會判斷切片範圍、派片和帶教。</span></li>
+          <li><b>靈活參與</b><span>不加入工會，歸屬平台的官方礦工，按識別結果派片，隨時可改。</span></li>
+          <li><b>個人工作室</b><span>以工作室身份接片，歸屬官方礦工，可綁多個帳號。</span></li>
+        </ul>
+        <a class="btn btn--blue" href="join/index.html">開始加入</a>
+        <p class="modes-note">官方礦工以平台的聚合礦工 UID 參賽，與其他礦工同規則競爭；子網主仍只定框架。</p>
+      </div>
+
+      <div role="tabpanel" id="panel-miner" aria-labelledby="tab-miner" hidden>
+        <p class="desc">成立一個工會：你出模型額度、判斷切片範圍，帶一組發佈者。註冊 UID 流程在測試網開放時公佈。<a class="link" href="admin/index.html#dispatch">先看礦工後台長什麼樣 →</a></p>
+        <form class="demo-form">
+          <label class="field">怎麼稱呼你或團隊<input name="team" autocomplete="off" placeholder="暱稱即可"></label>
+          <label class="field">打算用的模型類型
+            <select name="model"><option>多模態理解（影音）</option><option>轉錄 + 文字模型</option><option>還在評估</option></select>
+          </label>
+          <label class="field">已有的發佈者人數
+            <select name="pubs"><option>還沒有</option><option>1–10 位</option><option>10 位以上</option></select>
+          </label>
+          <label class="field">Bittensor 經驗
+            <select name="tao"><option>沒有</option><option>跑過其他子網</option></select>
+          </label>
+          <label class="check"><input type="checkbox" required> 我了解模型額度須由自己合法取得並遵守廠商條款；服務費比例要公開；分數會以發佈者匿名 ID 公佈。</label>
+          <div class="form-end"><button class="btn btn--blue" type="submit">登記意向</button></div>
+          <p class="form-msg" role="status" hidden>報名還沒開放，這份資料沒有送出；開放時會在這裡公佈。</p>
+        </form>
+      </div>
+
+      <div role="tabpanel" id="panel-brand" aria-labelledby="tab-brand" hidden>
+        <p class="desc">眼下需求主要來自外部任務市場，品牌與創作者合作之後開放，可以先留下意向。</p>
+        <form class="demo-form">
+          <label class="field">品牌或公司名稱<input name="org" autocomplete="off" placeholder="例：某某生活"></label>
+          <label class="field">聯絡人稱呼<input name="who" autocomplete="off" placeholder="怎麼稱呼你"></label>
+          <label class="field field--wide">想切的內容<input name="note" autocomplete="off" placeholder="例：自家 Podcast 長片，可提供授權"></label>
+          <label class="check"><input type="checkbox" required> 我確認擁有相關影片的切片與二次發佈授權，並同意片段依平台規範標示為合作內容。</label>
+          <div class="form-end"><button class="btn btn--orange" type="submit">登記意向</button></div>
+          <p class="form-msg" role="status" hidden>報名還沒開放，這份資料沒有送出；開放時會在這裡公佈。</p>
+        </form>
+      </div>
+    </div>
+
+    <div class="faq">
+      <h2 class="faq-h">常見問題</h2>
+      <details open><summary>發佈者要自己判斷切哪一段嗎？</summary><p>不用。切片範圍由所屬工會或官方礦工用模型判斷，發佈者加標題和封面，在自己帳號發佈，表現看執行分。</p></details>
+      <details><summary>模型額度由誰出？</summary><p>聚合礦工自己出，須合法取得並遵守廠商條款。用哪個模型、怎麼下提示是礦工之間的競爭點；驗證者會抽查重跑，核對模型身份。</p></details>
+      <details><summary>礦工會不會少分給發佈者？</summary><p>驗證者以發佈者的匿名 ID 公佈每條切片的分數，可以拿來核對分潤；礦工服務費比例要公開。不滿意就換工會，或改成靈活參與。</p></details>
+      <details><summary>影片授權和原意怎麼處理？</summary><p>挑戰影片由子網主統一打包，外部任務照任務規則。切片不得改變原意，各平台的重複內容規則照樣適用，違規的切片不計分。</p></details>
+      <details><summary>要標示廣告嗎？怎麼防刷播放？</summary><p>付費合作內容須依平台規範標示。執行分只看相對帳號基線的比例指標，播放暴增但完播率沒跟上的帖子會被剔除，那一輪執行分作廢，那條帖子對應的 alpha 也會燒掉。</p></details>
+      <details><summary>18/41/41 代表保證收益嗎？</summary><p>不是，那是子網排放的預設分潤機制，而且只有過審、結算播放達 2,000、不是刷量的帖子才拿得到對應的 alpha，其餘燒掉。外部 CPM 的獎勵池比例是冷啟動期設定，之後會調整。alpha 不是現金，價格會波動，可能歸零。本頁不構成投資建議或收益承諾。</p></details>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span class="foot-name">Viraloom</span>
+    <p>機制仍在設計中。18/41/41 為預設排放分潤，不是收益承諾；不承諾任何收益或曝光量。服務條款、隱私權政策、風險揭露準備中。</p>
+    <span class="foot-links"><a class="link" href="admin/index.html">進入後台</a><a class="link" href="#home">回到頂端</a></span>
+  </footer>
+</section>
+
+</main>
+<script src="main.js"></script>
+</body>
+</html>
