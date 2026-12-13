@@ -65,6 +65,17 @@ h2 em { font-style: normal; color: var(--blue); }
 h2.gap { font-size: 46px; }
 .kicker { margin-top: 18px; font-size: 22px; line-height: 1.4; font-weight: 600; color: #D6D6D6; }
 .stats .cap { font-size: 18px; font-weight: 800; color: #FCC8AF; margin-bottom: -2px; }
+/* 角色頁：整頁一張表 */
+.page.roles .main { display: block; padding-top: 10px; }
+.page.roles h2 { font-size: 34px; margin-bottom: 12px; }
+.rt { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; font-size: 16px; line-height: 1.3; }
+.rt th, .rt td { text-align: left; vertical-align: top; padding: 8px 14px; border-top: 1px solid var(--line); }
+.rt thead th { border-top: 0; background: var(--blue-field); color: var(--blue-ink); font-size: 14px; font-weight: 800; padding-block: 6px; }
+.rt tbody th { font-size: 18px; font-weight: 800; white-space: nowrap; }
+.rt tbody th small { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+.rt td.get { font-weight: 700; color: var(--blue-ink); }
+.rt td.get em { font-style: normal; color: var(--orange-ink); }
+.rt i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; }
 </style>
 </head>
 <body>
@@ -79,8 +90,8 @@ h2.gap { font-size: 46px; }
     </div>
     <ol class="toc">
       <li>一輪分兩段打分</li>
-      <li>選片分：對隱藏的標準答案</li>
-      <li>執行分：只看比例，不看播放</li>
+      <li>五種角色：誰做什麼、拿什麼</li>
+      <li>兩把尺：選片分、執行分和播放量</li>
       <li>多位驗證者取共識，偏離的截掉</li>
       <li>鏈上排放按 18 / 41 / 41 分</li>
       <li>沒有真實結算的那份燒掉</li>
@@ -105,31 +116,36 @@ h2.gap { font-size: 46px; }
 </section>
 
 <!-- 2 -->
-<section class="page">
+<section class="page roles">
   <div class="top"><span class="idx">02 / 07</span><span class="brand">Viraloom</span></div>
   <div class="main">
-    <h2>選片分：<br>拿切片對<em>藏起來的</em><br>標準答案</h2>
-    <div class="stats">
-      <div class="stat"><b class="num">截止後才公開</b><span>金標準開賽只上鏈雜湊，切片鎖定後才交給驗證者</span></div>
-      <div class="stat o"><b class="num">抽 10% 重跑</b><span>同模型、同提示詞重跑，重疊太低就扣分</span></div>
-      <div class="stat"><b class="num">15 / 30 / 60 秒</b><span>只收三檔，開頭 3 秒要有高點，不得斷章取義</span></div>
-    </div>
+    <h2>五種角色：<em>誰做什麼、拿什麼</em></h2>
+    <table class="rt">
+      <thead><tr><th>角色</th><th>身份</th><th>做什麼</th><th>拿什麼</th></tr></thead>
+      <tbody>
+        <tr><th><i style="background:#C9C9C9"></i>子網主<small>同時是金庫</small></th><td>鏈上；只定框架，不下場</td><td>出題、定規則、藏標準答案、提供抽查用的 key</td><td class="get">排放 18% ＋ 外部獎勵池 15%</td></tr>
+        <tr><th><i style="background:var(--blue)"></i>聚合礦工<small>即工會</small></th><td>鏈上一個 UID；自己出 AI 額度</td><td>用 AI 挑片段、派給旗下發佈者、代為上鏈</td><td class="get">礦工池 41% 按成績分；可發放部分抽 <em>20% 服務費</em></td></tr>
+        <tr><th><i style="background:var(--blue-soft)"></i>發佈者<small>普通人</small></th><td>不上鏈；加入工會或官方礦工</td><td>加標題和封面，用自己的帳號發佈</td><td class="get">礦工按執行分轉的 alpha ＋ 外部獎勵池 75%</td></tr>
+        <tr><th><i style="background:var(--ink)"></i>驗證者<small>裁判</small></th><td>鏈上；要質押</td><td>抽查重跑、打兩段分、抓刷量、公佈每條分數</td><td class="get">排放 41%（與質押者共享）＋ 外部獎勵池 10%</td></tr>
+        <tr><th><i style="background:var(--orange)"></i>需求方<small>付錢的人</small></th><td>不上鏈；任務平台、品牌、創作者</td><td>出預算，按播放買切片和曝光</td><td class="get">切片與曝光；任務市場先抽 10%</td></tr>
+      </tbody>
+    </table>
   </div>
-  <p class="src">設計文件第 6、12 節；金標準冷啟動用 Mr. HiSum（NeurIPS 2023）加自標集，之後改用前幾輪實測表現</p>
+  <p class="src">設計文件第 5、7 節；20% 服務費與銷毀規則為暫定，待 pollux 確認；金庫 15% 為冷啟動期比例</p>
 </section>
 
 <!-- 3 -->
 <section class="page">
   <div class="top"><span class="idx">03 / 07</span><span class="brand">Viraloom</span></div>
   <div class="main">
-    <h2>執行分只看<em>比例</em>，<br>播放量只用來抓刷量</h2>
+    <h2>兩把尺評兩種人，<br><em>播放量</em>決定<br>能不能領、領多少</h2>
     <div class="stats">
-      <div class="stat"><b class="num">50 / 20 / 30</b><span>完播率、留言率、分享收藏率的權重</span></div>
-      <div class="stat"><b class="num">對自己比</b><span>每項都和發佈者自己帳號的基線比，小號不吃虧</span></div>
-      <div class="stat o"><b class="num">整輪作廢</b><span>播放暴增、完播沒跟上：剔除，該輪執行分歸零</span></div>
+      <div class="stat"><b class="num">選片分 → 礦工</b><span>對照截止後才公開的標準答案</span></div>
+      <div class="stat"><b class="num">執行分 → 發佈者</b><span>完播 50 / 留言 20 / 分享 30，對自己基線比</span></div>
+      <div class="stat o"><b class="num">播放量 → 門檻與美元</b><span>≥ 2,000 才結算，美元按播放計</span></div>
     </div>
   </div>
-  <p class="src">設計文件第 6、9 節；發佈帳號另有最低帳齡和粉絲門檻，防開小號</p>
+  <p class="src">設計文件第 6、7、12 節；抽 10% 重跑核對模型；播放暴增、完播沒跟上即剔除；金標準冷啟動用 Mr. HiSum（NeurIPS 2023）</p>
 </section>
 
 <!-- 4 -->
