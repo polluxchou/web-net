@@ -192,7 +192,7 @@ details.more summary { cursor: pointer; font-size: 14px; color: var(--muted); fo
 <main class="hero">
   <h1>加入發佈者</h1>
   <p>不用判斷切哪一段，也不用上鏈。綁定帳號，看看適合你的任務。</p>
-  <button type="button" class="btn btn--blue" id="open">開始加入</button>
+  <a class="btn btn--blue" href="../why/feed.html">開始加入</a>
 </main>
 
 <section class="why" aria-labelledby="why-h">
@@ -396,7 +396,7 @@ function render() {
 function go(i) { S.step = i; render(); }
 function open() { dlg.showModal(); render(); }
 
-$('#open').addEventListener('click', open);
+/* 「開始加入」先帶去三頁說明（why/feed.html），讀完第 3 頁再以 ?start=1 回來打開流程 */
 $('#close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
@@ -436,7 +436,7 @@ if (qs.get('q')) {
   choose(isBrandQ(S.q) ? (S.plat === 'xhs' ? 'xhs' : 'dy') : 'newbie', isBrandQ(S.q) ? '好好開店' : S.q);
   S.step = Math.min(4, Math.max(0, (parseInt(qs.get('step'), 10) || 2) - 1)); S.scanned = S.step > 2;
   open();
-}
+} else if (qs.get('start') === '1') open();
 })();
 </script>
 </body>
