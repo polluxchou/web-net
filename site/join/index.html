@@ -357,7 +357,7 @@ function vDone() {
     <dl class="sum"><dt>帳號</dt><dd>${S.name} · ${PLAT[S.plat]}</dd><dt>識別</dt><dd>${A().badge}</dd>
     <dt>參與方式</dt><dd>${modeText()}</dd><dt>推薦任務</dt><dd>${taskCount(A())} 個，在後台查看</dd></dl>
     <p class="small gap" style="text-align:center">原型頁面，沒有資料被送出。</p>`,
-    `<button type="button" class="btn btn--ghost" data-act="restart">重新開始</button><button type="button" class="btn btn--blue" data-act="close">完成</button>`];
+    `<button type="button" class="btn btn--ghost" data-act="restart">重新開始</button><a class="btn btn--blue" href="../admin/index.html?who=${A().brand ? 'pub-haohao' : 'pub-newbie'}#pub-tasks">前往後台看推薦任務</a>`];
 }
 
 function nav(back, label, ok = true) {
