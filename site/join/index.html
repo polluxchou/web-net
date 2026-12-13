@@ -429,14 +429,14 @@ foot.addEventListener('click', e => {
   else if (act === 'restart') { Object.assign(S, { step: 0, agreed: false, q: '', acct: null, scanned: false }); render(); }
 });
 
-/* 開頁直接打開彈窗（等同從首頁按鈕進來）；?step=&q=&p= 方便審閱時直達 */
+/* 開頁不自動彈窗，先看到「為什麼切片重要」卡片，按「開始加入」才打開；?step=&q=&p= 方便審閱時直達彈窗 */
 const qs = new URLSearchParams(location.search);
 if (qs.get('q')) {
   S.plat = qs.get('p') === 'xhs' ? 'xhs' : 'douyin'; S.q = qs.get('q'); S.agreed = true; S.nick = S.q;
   choose(isBrandQ(S.q) ? (S.plat === 'xhs' ? 'xhs' : 'dy') : 'newbie', isBrandQ(S.q) ? '好好開店' : S.q);
   S.step = Math.min(4, Math.max(0, (parseInt(qs.get('step'), 10) || 2) - 1)); S.scanned = S.step > 2;
+  open();
 }
-open();
 })();
 </script>
 </body>
