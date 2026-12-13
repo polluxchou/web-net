@@ -36,10 +36,10 @@ const median = (a) => [...a].sort((x, y) => x - y)[1];
 function minersNow() {
   const { outlier, fraud, model } = state;
   return [
-    { who: '礦工 A', pick: 80, exec: fraud ? 0 : 76, jitter: [0, -3, 2], posts: 4, settled: fraud ? 2 : 3 },
-    { who: '礦工 B', pick: 66, exec: 70, jitter: [0, 3, -2], forced: outlier ? 100 : null, posts: 4, settled: 3 },
-    { who: '礦工 C', pick: 58, exec: 62, jitter: [0, -2, 3], posts: 3, settled: 2 },
-    { who: '礦工 D', pick: 72, exec: 68, jitter: [0, 2, -3], zero: model, posts: 4, settled: 4 },
+    { who: '工會 A', pick: 80, exec: fraud ? 0 : 76, jitter: [0, -3, 2], posts: 4, settled: fraud ? 2 : 3 },
+    { who: '工會 B', pick: 66, exec: 70, jitter: [0, 3, -2], forced: outlier ? 100 : null, posts: 4, settled: 3 },
+    { who: '工會 C', pick: 58, exec: 62, jitter: [0, -2, 3], posts: 3, settled: 2 },
+    { who: '工會 D', pick: 72, exec: 68, jitter: [0, 2, -3], zero: model, posts: 4, settled: 4 },
   ];
 }
 
@@ -71,11 +71,11 @@ function render() {
   const burned = miners.reduce((t, m) => t + m.burn, 0);
   const b = miners[1];
   const notes = [];
-  if (state.outlier) notes.push(`B 的三個驗證者分數 ${b.votes.join('／')}，共識取 ${b.score}，滿分被截掉。`);
-  if (state.fraud) notes.push('A 那條刷量帖子的份額燒掉，那一輪執行分也作廢。');
-  if (state.model) notes.push('D 抽查重跑對不上，整份提交歸零。');
-  if (!notes.length) notes.push('深藍是共識分數，淺藍是可發放的份額，灰色是沒有真實外部結算、要燒掉的份額。');
-  foot.textContent = `${notes.join(' ')} 本輪共燒掉 ${burned.toFixed(1)} 份。「份」只是比例單位，不代表任何金額或收益。`;
+  if (state.outlier) notes.push(`三位驗證者給 B 打了 ${b.votes.join('／')}，系統取中間的 ${b.score}，亂打的滿分不算數。`);
+  if (state.fraud) notes.push('A 那條刷量帖子的獎勵作廢，這一輪的帖子表現分也歸零。');
+  if (state.model) notes.push('抽查重跑對不上，D 這一輪全部作廢。');
+  if (!notes.length) notes.push('深藍是成績，淺藍是實際拿到的獎勵，灰色是因帖子沒達標而作廢的部分。');
+  foot.textContent = `${notes.join(' ')} 這一輪共作廢 ${burned.toFixed(1)} 份。「份」只是比例單位，不代表任何金額或收益。`;
 }
 
 const wIn = document.getElementById('w');

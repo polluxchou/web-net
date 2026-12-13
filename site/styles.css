@@ -331,7 +331,9 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
   .task-text > .task-lic { display: block; white-space: normal; }
   .flow-bar { flex-direction: column; }
   .stage { flex: none !important; }
-  .roles-table th { white-space: normal; }
+  .roles-table tr { display: grid; }
+  .roles-table th { padding-bottom: 2px; }
+  .roles-table tr + tr td { border-top: 0; padding-top: 0; }
   form { grid-template-columns: 1fr; }
   .foot { grid-template-columns: 1fr; gap: 10px; }
   .faq { padding: 20px; }

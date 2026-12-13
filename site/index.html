@@ -241,41 +241,42 @@
 <section class="page page--how" id="how" aria-labelledby="how-h">
   <div class="how-head" data-rise>
     <h2 id="how-h" class="page-h">怎麼運作</h2>
-    <p>一輪挑戰四個環節，五種角色各做一段。</p>
-    <a class="link" href="admin/index.html#ledger">在後台看分成怎麼一步步算出來 →</a>
+    <p>一輪挑戰分四步：出題、挑片段、發出去、打分發獎勵。</p>
+    <a class="link" href="admin/index.html#ledger">看每一筆獎勵怎麼算出來 →</a>
   </div>
   <ol class="flow-bar" data-ui>
-    <li class="stage" style="flex:1 1 0"><div class="seg seg--grey">子網主</div><h3>發佈挑戰</h3><p>公開影片檔案包、提示範本和切片約束；金標準不公開。</p></li>
-    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue">聚合礦工</div><h3>判斷切片範圍</h3><p>用自己的模型額度找候選切片，先上鏈承諾，截止後揭曉。</p></li>
-    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue-soft">發佈者</div><h3>加標題封面並發佈</h3><p>由所屬工會或官方礦工派片，在自己帳號發出去，合作內容照規範標示。</p></li>
-    <li class="stage" style="flex:1.6 1 0"><div class="seg seg--ink">驗證者</div><h3>兩段打分、共識、排放</h3><p>選片分評礦工，執行分評發佈者，經 Yuma 共識決定排放；礦工再按執行分轉給發佈者。</p></li>
+    <li class="stage" style="flex:1 1 0"><div class="seg seg--grey">子網主</div><h3>出題</h3><p>放出一批長影片，說明要切成多長、什麼樣的片段。標準答案先藏起來。</p></li>
+    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue">聚合礦工</div><h3>挑出值得切的片段</h3><p>用 AI 看完整支影片，挑出最可能爆的幾段。答案先封存、截止後才公開，誰也抄不了誰。</p></li>
+    <li class="stage" style="flex:1.2 1 0"><div class="seg seg--blue-soft">發佈者</div><h3>加標題封面，發出去</h3><p>從工會領到片段，配上自己的標題和封面，發到自己的抖音、YouTube 等帳號。</p></li>
+    <li class="stage" style="flex:1.6 1 0"><div class="seg seg--ink">驗證者</div><h3>打分，發獎勵</h3><p>先看礦工挑得準不準，再看帖子有沒有人看完、留言、分享。幾位驗證者的分數取共識，按分數發獎勵。</p></li>
   </ol>
   <div class="how-grid">
     <div class="ui roles-table" data-ui>
-      <h4>誰拿什麼</h4>
+      <h4>誰做什麼、拿什麼</h4>
       <table>
         <tbody>
-          <tr><th scope="row"><i style="background:var(--blue)"></i>聚合礦工</th><td>鏈上 UID。工會就是聚合礦工；平台的官方礦工也以一個 UID 參賽，同規則競爭。排放中礦工的 41%，按選片分＋旗下執行分在礦工之間分；可發放的部分抽服務費，比例公開。</td></tr>
-          <tr><th scope="row"><i style="background:var(--blue-soft)"></i>發佈者</th><td>不上鏈。參加工會，或選靈活參與、個人工作室歸屬官方礦工。礦工按執行分轉的 alpha，加上外部獎勵池的 75%（同樣經礦工轉出）；可換工會。</td></tr>
-          <tr><th scope="row"><i style="background:var(--ink)"></i>驗證者</th><td>要質押。排放的 41%，與質押者共享，越貼近共識拿越多；另得外部獎勵池的 10%。</td></tr>
-          <tr><th scope="row"><i style="background:#C9C9C9"></i>子網主</th><td>只定規則、評分程式、金標準與預設切法基準線。排放的 18%，金庫另得外部獎勵池的 15%（冷啟動期），支出每輪公開。</td></tr>
-          <tr><th scope="row"><i style="background:var(--orange)"></i>需求方</th><td>不上鏈。先是外部任務市場，之後加品牌與創作者；拿到切片和曝光，不保證曝光量。</td></tr>
+          <tr><th scope="row"><i style="background:var(--blue)"></i>聚合礦工</th><td>就是工會：帶一群發佈者的團隊，用 AI 挑片段、派給發佈者。挑得越準、旗下帖子表現越好，分到越多；從中抽一小部分當服務費，比例公開。平台也有一個官方工會，照同樣規則參賽。</td></tr>
+          <tr><th scope="row"><i style="background:var(--blue-soft)"></i>發佈者</th><td>就是你，不用懂區塊鏈。加入一個工會，或直接跟官方工會合作。帖子表現越好，拿得越多；接廣告任務的收入你拿大頭（75%）。獎勵由工會轉給你，不滿意可以換工會。</td></tr>
+          <tr><th scope="row"><i style="background:var(--ink)"></i>驗證者</th><td>負責打分和抓作弊，要先押一筆保證金。打分跟其他人越一致，拿得越多；亂打分會吃虧。</td></tr>
+          <tr><th scope="row"><i style="background:#C9C9C9"></i>子網主</th><td>平台本身：出題、定規則，不下場比賽。拿固定一小份維護平台，每輪怎麼花都公開。</td></tr>
+          <tr><th scope="row"><i style="background:var(--orange)"></i>需求方</th><td>想要切片和曝光的人：先是任務平台，之後是品牌和創作者。付費買切片和曝光，曝光量不保證。</td></tr>
         </tbody>
       </table>
     </div>
     <div class="ui sim" data-ui aria-live="polite">
-      <div class="ui-head"><h4>分數怎麼變成分帳</h4></div>
+      <div class="ui-head"><h4>獎勵怎麼分</h4></div>
       <div class="split" aria-hidden="true"><span style="flex:18;background:#C9C9C9"></span><span style="flex:41;background:var(--blue)"></span><span style="flex:41;background:var(--ink)"></span></div>
-      <p class="split-key"><span><i style="background:#C9C9C9"></i>子網主 18%</span><span><i style="background:var(--blue)"></i>礦工 41%</span><span><i style="background:var(--ink)"></i>驗證者與質押者 41%</span></p>
-      <p class="sub">外部 CPM（鏈下）：市場抽 10%，其餘進獎勵池，發佈者 75%／驗證者 10%／金庫 15%</p>
-      <p class="sub">礦工的 41% 當成 100 份：礦工分數 = 0.4 × 選片分 + 0.6 × 執行分（建議初始值），三位驗證者取共識；礦工份額平均分到每條帖子，沒有真實外部結算的那份燒掉</p>
+      <p class="split-key"><span><i style="background:#C9C9C9"></i>平台 18%</span><span><i style="background:var(--blue)"></i>工會與發佈者 41%</span><span><i style="background:var(--ink)"></i>驗證者 41%</span></p>
+      <p class="sub">每一輪的獎勵按上面的比例分成三份。工會那份再按成績分給各工會，工會留一點服務費，其餘轉給旗下發佈者。</p>
+      <p class="sub">成績 = 挑片段準不準（40%）＋ 旗下帖子表現（60%）。帖子沒過審、播放不到 2,000 或刷量，那一份獎勵作廢。</p>
+      <p class="sub">接廣告任務的收入另外算：任務平台抽 10%，剩下的發佈者 75%、驗證者 10%、平台 15%。</p>
       <div id="clips"></div>
       <div class="sim-ctl">
-        <label class="ctl-input">選片分權重 <input type="range" id="w" min="20" max="80" step="5" value="40" aria-label="選片分權重"> <output id="w-out" class="num">40%</output></label>
+        <label class="ctl-input">「挑得準不準」佔成績 <input type="range" id="w" min="20" max="80" step="5" value="40" aria-label="挑片段準不準佔成績的比例"> <output id="w-out" class="num">40%</output></label>
         <div class="switches">
-          <label class="switch"><input type="checkbox" id="outlier"> 一位驗證者給 B 滿分</label>
+          <label class="switch"><input type="checkbox" id="outlier"> 有人給 B 亂打滿分</label>
           <label class="switch"><input type="checkbox" id="fraud"> A 有一條帖子刷量</label>
-          <label class="switch"><input type="checkbox" id="model"> D 謊報模型</label>
+          <label class="switch"><input type="checkbox" id="model"> D 謊報用的 AI</label>
         </div>
       </div>
       <p class="pool-foot" id="pool-foot">「份」只是比例單位，不代表任何金額或收益。</p>
