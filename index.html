@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切片子網模擬</title>
+<meta name="claude:search" content="An interactive simulation of a clip-market subnet: one long football match video yields six candidate clips, model miners commit predictions, distributors post clips over three rounds, validators reach consensus on real metrics, attribute results and settle rewards, and every round adds records to a dataset. Toggles inject view-botting and a dishonest validator to show the defenses. Deep green field, timeline of the match with crowd-noise waveform, bar charts and tables, like a mechanism-design explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eee9);--muted:light-dark(#4d5f59,#9fb3ab);--rule:light-dark(#d9e2de,#26332f);--panel:light-dark(#f2f7f4,#15201d);--green:light-dark(#00463c,#003a32);--g2:light-dark(#2f7d6b,#5fb39d);--lime:#e6f5c8;--coral:light-dark(#d9432f,#ff6f59)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans TC",system-ui,sans-serif;letter-spacing:-.01em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px);margin:0 0 12px;font-weight:700;line-height:1.05}
+h2{font-size:24px;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.hero{background:var(--green);color:#fff}
+.hero .lead{font-size:17px;max-width:60em;color:#eaf4ef}
+.hero .ctx{font-size:14px;color:#cfe3da;margin-bottom:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:16px 0 8px}
+.ctrl label{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);cursor:pointer;font-size:15px}
+.ctrl input{width:20px;height:20px;accent-color:#e6f5c8}
+button{font:inherit;font-size:15px;min-height:44px;padding:6px 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.hero button{background:var(--lime);color:#00463c;border-color:var(--lime);font-weight:600}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--coral);outline-offset:2px}
+#tl{display:block;width:100%;height:210px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 24px;margin-top:16px}
+.kpi b{display:block;font-family:"Inter Tight","Noto Sans TC",sans-serif;font-size:28px;line-height:1.15}
+.kpi span{font-size:14px;color:#cfe3da}
+.kpi.alert b{color:#ffb4a6}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-top:12px;padding-bottom:12px;font-size:15px}
+nav.scroll a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;padding:4px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--green);outline:none}
+section{border-bottom:1px solid var(--rule)}
+section>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:12px 44px}
+section>.wrap>header p{color:var(--muted);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--muted)}
+.ok{color:var(--g2);font-weight:600}
+.bad{color:var(--coral);font-weight:600}
+tr.flag td{background:color-mix(in srgb,var(--coral) 10%,transparent)}
+.bars{display:grid;gap:6px;margin:8px 0 14px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:22px;background:var(--panel);border-radius:4px;position:relative;overflow:hidden}
+.bar .f{position:absolute;top:0;bottom:0;background:var(--g2);border-radius:4px}
+.bar .f.neg{background:var(--coral)}
+.bar .f.win{background:var(--green)}
+:root[data-theme=dark] .bar .f.win{background:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bar .f.win{background:var(--lime)}}
+.bar .z{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.bar .v{text-align:end;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin:8px 0 12px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0;font-size:14px}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere;color:var(--muted)}
+.round{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.round .t{font-family:"Inter Tight","Noto Sans TC",sans-serif;font-weight:700}
+.round .t span{display:block;font-family:Inter,"Noto Sans TC",sans-serif;font-weight:400;font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border-radius:4px;border:1px solid color-mix(in srgb,var(--g2) 55%,transparent);background:color-mix(in srgb,var(--g2) 15%,transparent);font-size:13px;padding:2px 8px;white-space:nowrap}
+.chip.win{background:var(--green);color:#fff;border-color:var(--green)}
+.chip.out{opacity:.45;text-decoration:line-through}
+.big{font-family:"Inter Tight","Noto Sans TC",sans-serif;font-size:34px;font-weight:700;line-height:1.1}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px;font-size:13px;overflow-x:auto;margin:8px 0}
+.split{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:8px 0 6px;font-size:13px}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden;padding:0 6px}
+footer{font-size:14px;color:var(--muted)}
+@media (max-width:860px){section>.wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 4em}.round{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="hero band">
+  <div class="wrap">
+    <p class="ctx">Proof of Intelligence 黑客松 · 切片市場子網 · 機制模擬</p>
+    <h1>一場比賽影片，跑完三輪切片分發</h1>
+    <p class="lead">模型礦工先把預測加密上鏈，分發者按輪次發布，驗證者各自抓真實數據取共識、拆出片段和分發者各自的貢獻，再按結果結算。每一輪都留下帶真實傳播結果的數據。打開下面的攻擊開關，看機制怎麼擋。</p>
+    <div class="ctrl">
+      <button id="reseed" type="button">換一組隨機結果</button>
+      <label for="cheat"><input id="cheat" type="checkbox">分發者刷量攻擊</label>
+      <label for="badval"><input id="badval" type="checkbox">不誠實驗證者</label>
+      <span id="seedlbl" class="ctx"></span>
+    </div>
+    <svg id="tl" role="img" aria-label="比賽時間軸、看台聲量和 6 個候選片段的位置"></svg>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</div>
+
+<nav class="scroll band" aria-label="段落">
+  <a href="#clips">原片與候選</a><a href="#commit">預測上鏈</a><a href="#r1">第一輪</a><a href="#verify">驗證與歸因</a><a href="#acc">預測對照</a><a href="#r23">第二、三輪</a><a href="#settle">結算</a><a href="#data">數據集</a><a href="#attack">攻防表</a>
+</nav>
+
+<section id="clips" class="band"><div class="wrap">
+  <header><h2>品牌上傳原片，模型提出 6 個候選片段</h2><p>每個片段都先過切片約束：時長只能是 15、30、60 秒三檔；開頭 3 秒內要出現高點；品牌要露出；不能斷章取義。</p><p class="note">示例數據：虛構的業餘聯賽決賽和虛構品牌「青石運動」。</p></header>
+  <div class="scroll"><table class="stack" id="clipTable"></table></div>
+</div></section>
+
+<section id="commit" class="band"><div class="wrap">
+  <header><h2>分發開始前，4 位模型礦工的預測就已鎖定</h2><p>礦工提交「預測分數＋隨機鹽」的雜湊。分發結束前誰也看不到別人的預測，抄不了；揭曉時雜湊對不上就作廢。</p></header>
+  <div><div class="cards" id="commitCards"></div><h3>揭曉後的預測分數（0–100）</h3><div class="scroll"><table id="predTable"></table></div></div>
+</div></section>
+
+<section id="r1" class="band"><div class="wrap">
+  <header><h2>第一輪：6 個片段各交給 2 個小帳號試水</h2><p>探索輪優先派給不到 500 粉的帳號。每個分發者發 2 個不同片段，每個片段由 2 個分發者發，這樣才拆得開「片段好」還是「人會發」。</p><p>只看比例指標相對自己帳號基線的提升：完播率 50%、留言率 20%、分享收藏率 30%。播放量只拿來抓異常。</p></header>
+  <div class="scroll"><table class="stack" id="r1Table"></table></div>
+</div></section>
+
+<section id="verify" class="band"><div class="wrap">
+  <header><h2>驗證者各自抓數據取共識，再拆出片段效應和分發者效應</h2><p>3 位驗證者透過 OAuth 直接讀平台 API，各自上報。每個指標取質押加權中位數；偏離共識的上報被截斷，偏離者的驗證者收益按偏離程度扣減。</p><p>歸因用加性模型：提升 = 整體平均 + 片段效應 + 分發者效應，用交替平均法求解。</p></header>
+  <div>
+    <h3>驗證者共識</h3><div class="scroll"><table id="valTable"></table></div>
+    <div id="anomaly"></div>
+    <h3>第一輪片段效應（扣掉分發者的影響）</h3><div class="bars" id="clipEff"></div>
+    <h3>第一輪分發者效應（扣掉片段的影響）</h3><div class="bars" id="distEff"></div>
+  </div>
+</div></section>
+
+<section id="acc" class="band"><div class="wrap">
+  <header><h2>拿預測排序和實際排序比，誰選得準一目了然</h2><p>準確度用 Spearman 等級相關 ρ：1 是排序完全一致，0 是瞎猜，負數是反著猜。第一輪比 6 個片段，第二輪比 3 個，按 7:3 加權。</p></header>
+  <div><div class="bars" id="accBars"></div><div class="scroll"><table id="accTable"></table></div></div>
+</div></section>
+
+<section id="r23" class="band"><div class="wrap">
+  <header><h2>先探索、再收斂、再放大</h2><p>第二輪留下片段效應前 3 名，加入 500 粉以上的分發者和更多平台；第三輪勝出片段全量發布，品牌拿到最佳切片報告。</p></header>
+  <div><div id="rounds"></div><h3>第二輪片段效應</h3><div class="bars" id="r2Eff"></div><h3>第三輪：同一片段，誰發得最好</h3><div class="bars" id="r3Eff"></div></div>
+</div></section>
+
+<section id="settle" class="band"><div class="wrap">
+  <header><h2>獎勵跟著分數走：預測準、發得好、報得實才拿得多</h2><p>三輪共 500 α。每輪按子網預設比例切：子網主 18%、驗證者 41%、礦工 41%（模型礦工和分發者各一半）。預測上鏈時不發錢，全部在結果出來後結算。</p></header>
+  <div><div class="split" id="splitBar"></div><div class="cards" id="settleCards"></div><div class="scroll"><table class="stack" id="settleTable"></table></div></div>
+</div></section>
+
+<section id="data" class="band"><div class="wrap">
+  <header><h2>每一輪都沉澱成可授權的標準數據</h2><p>標籤來自真實觀眾行為，不是標註員主觀判斷；同一原片內兩兩比較的勝負就是現成的偏好對，可以賣給視頻理解模型團隊和內容平台。</p></header>
+  <div><div class="cards" id="dataCards"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3>一條記錄長這樣</h3><button id="copy" type="button">複製 JSON</button></div><pre id="sample"></pre></div>
+</div></section>
+
+<section id="attack" class="band"><div class="wrap">
+  <header><h2>攻防表：8 種作弊方式和對應防法</h2><p>標「本頁可演示」的兩項，打開頁首開關就能看到效果。</p></header>
+  <div class="scroll"><table class="stack" id="atkTable"></table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">本頁所有人物、帳號、品牌和數字都是模擬生成的示例，用來說明機制，不代表真實傳播表現。獎勵比例取自 Bittensor 子網預設值（18 / 41 / 41）。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>(x>=0?'+':'')+x.toFixed(d);
+const pc=(x,d=1)=>(x*100).toFixed(d)+'%';
+
+const CLIPS=[
+ {id:'C1',t:12*60+40,dur:15,title:'開場遠射中柱',sig:'看台聲量突升、球擊門柱聲',brand:'球衣胸前標誌',base:.08},
+ {id:'C2',t:27*60+5,dur:30,title:'門將連續兩次撲救',sig:'連續兩個聲量峰',brand:'門將手套特寫',base:.16},
+ {id:'C3',t:41*60+30,dur:15,title:'禁區衝突與勸架',sig:'聲量峰＋哨聲',brand:'場邊廣告牌',base:.04,keepCtx:true},
+ {id:'C4',t:63*60+12,dur:30,title:'戲劇性扳平進球',sig:'進球＋全場最大聲量之一',brand:'球衣胸前標誌',base:.28},
+ {id:'C5',t:88*60+47,dur:60,title:'絕殺頭球與看台沸騰',sig:'進球＋聲量峰持續 40 秒',brand:'看台橫幅',base:.31},
+ {id:'C6',t:95*60+20,dur:60,title:'賽後更衣室慶祝',sig:'歌聲、擁抱',brand:'品牌球衣特寫',base:.13}
+];
+const MATCH=97*60;
+const DISTS=[
+ {id:'D1',name:'阿哲剪球',pf:'抖音',tier:'<500'},
+ {id:'D2',name:'小林看球',pf:'小紅書',tier:'<500'},
+ {id:'D3',name:'足球冷知識',pf:'B站',tier:'<500'},
+ {id:'D4',name:'周末野球',pf:'視頻號',tier:'<500'},
+ {id:'D5',name:'Kiki運動日記',pf:'小紅書',tier:'<500'},
+ {id:'D6',name:'綠茵快剪',pf:'抖音',tier:'<500'},
+ {id:'D7',name:'球場速遞',pf:'抖音',tier:'500–5k'},
+ {id:'D8',name:'野球帝',pf:'B站',tier:'500–5k'},
+ {id:'D9',name:'運動切片社',pf:'視頻號',tier:'5k–50k'},
+ {id:'D10',name:'進球瞬間',pf:'抖音',tier:'5k–50k'}
+];
+const TIERV={'<500':260,'500–5k':2400,'5k–50k':18000};
+const MINERS=[
+ {id:'M1',desc:'多模態模型，看畫面＋聲音＋字幕',noise:.05},
+ {id:'M2',desc:'只看畫面動作強度',noise:.10},
+ {id:'M3',desc:'小模型，訓練數據少',noise:.18},
+ {id:'M4',desc:'只看看台聲量高低',loud:true}
+];
+const VALS=[{id:'V1',stake:.45},{id:'V2',stake:.35},{id:'V3',stake:.20}];
+const POOLS=[100,150,250];
+const ATTACKS=[
+ ['刷量（買播放、機器人分享）','播放暴增但完播率和留言沒跟上→判異常，該帖權重歸零、當輪分發獎勵作廢；只看比例指標不看總播放','本頁可演示'],
+ ['分發者自報假數據','OAuth 授權後由驗證者直接讀平台 API，分發者碰不到數字',''],
+ ['驗證者偏袒熟人帳號','多驗證者各自抓數取質押加權中位數；偏離共識被截斷並扣驗證收益（Yuma 共識）','本頁可演示'],
+ ['模型礦工抄別人的預測','承諾—揭曉：分發前只上鏈雜湊，揭曉時才公開，抄不到；雜湊不符作廢',''],
+ ['礦工看到結果再改預測','預測在第一輪分發前鎖定，事後改動雜湊對不上',''],
+ ['大帳號壟斷收益','分層任務池，只在同粉絲區間、同平台、同時長檔內比較；探索輪優先派給小帳號',''],
+ ['斷章取義博流量','切片約束「不得改變原意」，驗證者抽查；違規片段不計分並扣信譽',''],
+ ['女巫攻擊（一人開多號）','註冊需綁定平台帳號且有帳齡與歷史基線；同設備、同 IP 的帳號互相不可比較',''],
+];
+
+let seed=20261261;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function fnv(str){let h=0x811c9dc5;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}let out='';let x=h;for(let i=0;i<8;i++){x=Math.imul(x^(x>>>13),0x5bd1e995)>>>0;out+=x.toString(16).padStart(8,'0')}return '0x'+out.slice(0,40)}
+function ranks(a){const idx=a.map((v,i)=>[v,i]).sort((p,q)=>q[0]-p[0]);const r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;for(let k=i;k<=j;k++)r[idx[k][1]]=(i+j)/2+1;i=j+1}return r}
+function spearman(a,b){const ra=ranks(a),rb=ranks(b),n=a.length,ma=(n+1)/2;let num=0,da=0,db=0;for(let i=0;i<n;i++){num+=(ra[i]-ma)*(rb[i]-ma);da+=(ra[i]-ma)**2;db+=(rb[i]-ma)**2}return da&&db?num/Math.sqrt(da*db):0}
+function wmedian(vals,ws){const p=vals.map((v,i)=>[v,ws[i]]).sort((a,b)=>a[0]-b[0]);let c=0;for(const [v,w] of p){c+=w;if(c>=.5)return v}return p[p.length-1][0]}
+function attribute(posts,clipIds,distIds){
+  const ok=posts.filter(p=>!p.flag);const mu=ok.reduce((s,p)=>s+p.L,0)/ok.length;
+  const a=Object.fromEntries(clipIds.map(c=>[c,0])),b=Object.fromEntries(distIds.map(d=>[d,0]));
+  for(let it=0;it<40;it++){
+    for(const c of clipIds){const ps=ok.filter(p=>p.c===c);if(ps.length)a[c]=ps.reduce((s,p)=>s+p.L-mu-b[p.d],0)/ps.length}
+    for(const d of distIds){const ps=ok.filter(p=>p.d===d);if(ps.length)b[d]=ps.reduce((s,p)=>s+p.L-mu-a[p.c],0)/ps.length}
+    const ma=clipIds.reduce((s,c)=>s+a[c],0)/clipIds.length;for(const c of clipIds)a[c]-=ma;
+  }
+  return {mu,a,b};
+}
+
+function simulate(seed,cheat,badval){
+  const r=rng(seed);
+  const appeal={};CLIPS.forEach(c=>appeal[c.id]=c.base+gauss(r)*.06);
+  const skill={},base={};
+  DISTS.forEach(d=>{skill[d.id]=-.06+r()*.18;base[d.id]={views:TIERV[d.tier]*(.7+r()*.6),comp:.30+r()*.15,com:.008+r()*.012,share:.010+r()*.02}});
+  const loud={C1:.55,C2:.6,C3:.75,C4:.85,C5:.95,C6:.35};
+  const preds={};const salts={};
+  MINERS.forEach(m=>{preds[m.id]=CLIPS.map(c=>{let v=m.loud?loud[c.id]*80+gauss(r)*4:(appeal[c.id]+.1)*160+gauss(r)*m.noise*160;return Math.max(1,Math.min(99,Math.round(v)))});salts[m.id]=Math.floor(r()*1e9).toString(36)});
+  const commits=Object.fromEntries(MINERS.map(m=>[m.id,fnv(m.id+':'+preds[m.id].join(',')+':'+salts[m.id])]));
+  const valStats=VALS.map(v=>({...v,dev:[],n:0}));
+  let flags=[];
+  function post(round,c,d){
+    const lift=appeal[c]+skill[d]+gauss(r)*.07,B=base[d];
+    let truth={views:B.views*(1+lift*2.2)*(.8+r()*.4),comp:B.comp*(1+lift*.6+gauss(r)*.03),com:B.com*(1+lift*.9+gauss(r)*.05),share:B.share*(1+lift*1.1+gauss(r)*.05)};
+    const isCheat=cheat&&d==='D7';
+    if(isCheat){truth.views*=9;truth.share*=2.6;truth.comp*=.85;truth.com*=1.05}
+    const reports=VALS.map(v=>{const o={};for(const k in truth)o[k]=truth[k]*(1+gauss(r)*.006);if(badval&&v.id==='V3'&&d==='D2'){for(const k of ['views','comp','share'])o[k]*=1.4}return o});
+    const cons={};for(const k in truth)cons[k]=wmedian(reports.map(x=>x[k]),VALS.map(v=>v.stake));
+    reports.forEach((rep,i)=>{let dv=0;for(const k of ['comp','com','share'])dv+=Math.abs(rep[k]/cons[k]-1)/3;valStats[i].dev.push(dv);});
+    const rv={views:cons.views/B.views,comp:cons.comp/B.comp,com:cons.com/B.com,share:cons.share/B.share};
+    const L=.5*(rv.comp-1)+.2*(rv.com-1)+.3*(rv.share-1);
+    const flag=rv.views>3&&(rv.comp<1.1||rv.com<rv.views/4);
+    const p={round,c,d,cons,rv,L,flag,reports};if(flag)flags.push(p);return p;
+  }
+  // Round 1
+  const r1Dists=['D1','D2','D3','D4','D5','D6'];
+  const r1=[];r1Dists.forEach((d,k)=>{r1.push(post(1,CLIPS[k].id,d));r1.push(post(1,CLIPS[(k+1)%6].id,d))});
+  const at1=attribute(r1,CLIPS.map(c=>c.id),r1Dists);
+  const top3=CLIPS.map(c=>c.id).sort((x,y)=>at1.a[y]-at1.a[x]).slice(0,3);
+  // Round 2
+  const r2Dists=['D1','D2','D5','D7','D8','D9'];
+  const pairs=[[0,1],[1,2],[2,0],[0,1],[1,2],[2,0]];
+  const r2=[];r2Dists.forEach((d,k)=>pairs[k].forEach(j=>r2.push(post(2,top3[j],d))));
+  const at2=attribute(r2,top3,r2Dists);
+  const winner=[...top3].sort((x,y)=>at2.a[y]-at2.a[x])[0];
+  // Round 3
+  const r3Dists=DISTS.map(d=>d.id);
+  const r3=r3Dists.map(d=>post(3,winner,d));
+  const ok3=r3.filter(p=>!p.flag);const mu3=ok3.reduce((s,p)=>s+p.L,0)/ok3.length;
+  const b3=Object.fromEntries(r3.map(p=>[p.d,p.L-mu3]));
+  // Miner accuracy
+  const acc=MINERS.map(m=>{
+    const p=preds[m.id];
+    const rho1=spearman(p,CLIPS.map(c=>at1.a[c.id]));
+    const rho2=spearman(top3.map(c=>p[CLIPS.findIndex(x=>x.id===c)]),top3.map(c=>at2.a[c]));
+    const rho=.7*rho1+.3*rho2;const s=((rho+1)/2)**2;
+    return {...m,rho1,rho2,rho,s};
+  });
+  // Settlement
+  const tot=POOLS.reduce((a,b)=>a+b,0);
+  const pay={};const add=(k,v)=>pay[k]=(pay[k]||0)+v;
+  add('owner',tot*.18);
+  const mPool=tot*.205,sS=acc.reduce((a,m)=>a+m.s,0);acc.forEach(m=>add(m.id,mPool*m.s/sS));
+  const agree=valStats.map(v=>{const d=v.dev.reduce((a,b)=>a+b,0)/v.dev.length;return {...v,avg:d,f:Math.max(0,Math.min(1,1-(d-.02)/.08))}});
+  // 驗證者按質押×收益係數領；因偏離共識沒發出的部分退回獎勵池
+  const vPool=tot*.41;agree.forEach(v=>pay[v.id]=vPool*v.stake*v.f);
+  const burned=vPool-agree.reduce((a,v)=>a+pay[v.id],0);
+  const roundDist=[[r1,at1.b],[r2,at2.b],[r3,b3]];
+  roundDist.forEach(([posts,b],i)=>{
+    const pool=POOLS[i]*.205;const ds=Object.keys(b);
+    const sc=ds.map(d=>posts.some(p=>p.d===d&&p.flag)?0:Math.exp(3*b[d]));
+    const sum=sc.reduce((a,x)=>a+x,0);ds.forEach((d,j)=>add(d,pool*sc[j]/sum));
+  });
+  const flaggedD=[...new Set(flags.map(p=>p.d))];
+  return {appeal,base,preds,salts,commits,r1,r2,r3,at1,at2,b3,top3,winner,acc,pay,agree,burned,flags,flaggedD,tot,valStats};
+}
+
+function bars(el,items,{max,winId}={}){
+  const m=max||Math.max(...items.map(x=>Math.abs(x.v)),.01);
+  const hasNeg=items.some(x=>x.v<0);
+  el.innerHTML=items.map(x=>{
+    const w=Math.abs(x.v)/m*(hasNeg?50:100);const left=hasNeg?(x.v<0?50-w:50):0;
+    return `<div class="bar"><span>${x.k}</span><div class="tr">${hasNeg?'<i class="z" style="left:50%"></i>':''}<div class="f ${x.v<0?'neg':''} ${x.id===winId?'win':''}" style="left:${left}%;width:${w}%"></div></div><span class="v">${x.t??fmt(x.v)}</span></div>`}).join('');
+}
+const clipName=id=>{const c=CLIPS.find(x=>x.id===id);return c.id+' '+c.title};
+const distName=id=>{const d=DISTS.find(x=>x.id===id);return d.id+' '+d.name};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+let S;
+function drawTL(){
+  const svg=$('tl');const W=svg.clientWidth||800,H=210;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const r=rng(7);const pad=8,base=120,x=t=>pad+t/MATCH*(W-2*pad);
+  const n=Math.max(60,Math.floor(W/5));let wave='';
+  for(let i=0;i<n;i++){const t=i/n*MATCH;let h=8+r()*10;for(const c of CLIPS){const d=Math.abs(t-c.t-c.dur/2);h+=Math.max(0,60*(1-d/150))*(c.base+.2)}const bw=(W-2*pad)/n*.6;wave+=`<rect x="${x(t).toFixed(1)}" y="${base-h}" width="${bw.toFixed(1)}" height="${h}" rx="1" fill="rgba(230,245,200,.35)"/>`}
+  const st=id=>id===S.winner?'win':S.top3.includes(id)?'r2':'r1';
+  const marks=CLIPS.map((c,i)=>{const cx=x(c.t+c.dur/2),s=st(c.id);const fill=s==='win'?'#e6f5c8':s==='r2'?'#8fd3bf':'rgba(255,255,255,.35)';const ly=i%2?176:150;
+    return `<line x1="${cx}" x2="${cx}" y1="${base-70}" y2="${ly-14}" stroke="${fill}" stroke-width="${s==='win'?3:1.5}"/><circle cx="${cx}" cy="${base-70}" r="${s==='win'?7:5}" fill="${fill}"/><text x="${cx}" y="${ly}" fill="${s==='r1'?'#cfe3da':'#fff'}" font-size="13" font-weight="${s==='win'?700:400}" text-anchor="${cx<60?'start':cx>W-60?'end':'middle'}">${c.id}${W>640?' '+c.title:''}${s==='win'?' · 勝出':''}</text>`}).join('');
+  const ticks=[0,15,30,45,60,75,90].map(m=>`<text x="${x(m*60)}" y="${H-4}" fill="#cfe3da" font-size="12" text-anchor="${m?'middle':'start'}">${m}′</text>`).join('');
+  svg.innerHTML=`<text x="${pad}" y="16" fill="#cfe3da" font-size="13">看台聲量 · 原片 97 分鐘</text>${wave}<line x1="${pad}" x2="${W-pad}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.4)"/>${marks}${ticks}`;
+}
+
+function render(){
+  const cheat=$('cheat').checked,bad=$('badval').checked;
+  S=simulate(seed,cheat,bad);
+  $('seedlbl').textContent='模擬編號 '+seed;
+  const best=[...S.acc].sort((a,b)=>b.rho-a.rho)[0];
+  const blocked=S.flags.length+(bad?1:0);
+  const nRec=S.r1.length+S.r2.length+S.r3.length;
+  $('kpis').innerHTML=[
+    [clipName(S.winner),'勝出片段，第三輪全量發布'],
+    [best.id+' · ρ '+best.rho.toFixed(2),'選片最準的模型礦工'],
+    [String(blocked),'被攔下的作弊（帖子或驗證者）',blocked>0],
+    [nRec+' 條 · 18 對','數據記錄 · 偏好對']
+  ].map(([b,s,al])=>`<div class="kpi ${al?'alert':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+  drawTL();
+
+  $('clipTable').innerHTML='<thead><tr><th>片段</th><th>位置</th><th>時長檔</th><th>高光信號</th><th>品牌露出</th><th>約束</th></tr></thead><tbody>'+CLIPS.map(c=>`<tr><td><b>${c.id}</b> ${c.title}</td><td class="n">${mmss(c.t)}</td><td class="n">${c.dur} 秒</td><td>${c.sig}</td><td>${c.brand}</td><td><span class="ok">4/4 通過</span>${c.keepCtx?'<br><span class="note">保留衝突起因，避免斷章取義</span>':''}</td></tr>`).join('')+'</tbody>';
+
+  $('commitCards').innerHTML=MINERS.map(m=>`<div class="card"><h3>${m.id}</h3><p>${m.desc}</p><p class="hash">承諾 ${S.commits[m.id]}</p><p class="ok">揭曉校驗通過</p></div>`).join('');
+  $('predTable').innerHTML='<thead><tr><th>礦工</th>'+CLIPS.map(c=>`<th class="n">${c.id}</th>`).join('')+'</tr></thead><tbody>'+MINERS.map(m=>`<tr><td>${m.id}</td>${S.preds[m.id].map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+  const postRows=ps=>ps.map(p=>{const d=DISTS.find(x=>x.id===p.d);return `<tr class="${p.flag?'flag':''}"><td>${clipName(p.c)}</td><td>${distName(p.d)}<br><span class="note">${d.pf} · ${d.tier} 粉</span></td><td class="n">${Math.round(p.cons.views)}<br><span class="note">×${p.rv.views.toFixed(1)}</span></td><td class="n">${pc(p.cons.comp)}</td><td class="n">${pc(p.cons.com,2)}</td><td class="n">${pc(p.cons.share,2)}</td><td class="n">${p.flag?'<span class="bad">異常·不計</span>':`<b>${fmt(p.L)}</b>`}</td></tr>`}).join('');
+  const head='<thead><tr><th>片段</th><th>分發者</th><th class="n">播放（對基線）</th><th class="n">完播率</th><th class="n">留言率</th><th class="n">分享收藏率</th><th class="n">相對提升</th></tr></thead>';
+  $('r1Table').innerHTML=head+'<tbody>'+postRows(S.r1)+'</tbody>';
+
+  // validator table
+  $('valTable').innerHTML='<thead><tr><th>驗證者</th><th class="n">質押</th><th class="n">平均偏離共識</th><th class="n">收益係數</th><th>狀態</th></tr></thead><tbody>'+S.agree.map(v=>`<tr><td>${v.id}</td><td class="n">${pc(v.stake,0)}</td><td class="n">${pc(v.avg,1)}</td><td class="n">${v.f.toFixed(2)}</td><td>${v.f<.95?`<span class="bad">偏袒 D2 小林看球，上報被截斷到共識</span>`:'<span class="ok">與共識一致</span>'}</td></tr>`).join('')+'</tbody>';
+  const an=S.flags;
+  $('anomaly').innerHTML=an.length?`<h3>異常偵測攔下 ${an.length} 帖</h3><p>${[...new Set(an.map(p=>distName(p.d)))].join('、')}：播放是自己基線的 ${Math.min(...an.map(p=>p.rv.views)).toFixed(1)}–${Math.max(...an.map(p=>p.rv.views)).toFixed(1)} 倍，完播率卻幾乎沒動（基線的 ${pc(Math.min(...an.map(p=>p.rv.comp)),0)}–${pc(Math.max(...an.map(p=>p.rv.comp)),0)}），也就是買來的播放沒人真的看完。這些帖子不進歸因，該分發者在相應輪次的獎勵歸零。</p>`:'<p class="note">本次模擬沒有觸發異常偵測。打開頁首「分發者刷量攻擊」試試。</p>';
+  const cl1=CLIPS.map(c=>({k:c.id+' '+c.title.slice(0,5),v:S.at1.a[c.id],id:c.id})).sort((a,b)=>b.v-a.v);
+  bars($('clipEff'),cl1,{winId:S.winner});
+  bars($('distEff'),Object.entries(S.at1.b).map(([d,v])=>({k:distName(d),v})).sort((a,b)=>b.v-a.v));
+
+  bars($('accBars'),[...S.acc].sort((a,b)=>b.rho-a.rho).map(m=>({k:m.id,v:m.rho,t:'ρ '+m.rho.toFixed(2)})),{max:1});
+  $('accTable').innerHTML='<thead><tr><th>礦工</th><th>做法</th><th class="n">第一輪 ρ</th><th class="n">第二輪 ρ</th><th class="n">加權 ρ</th></tr></thead><tbody>'+S.acc.map(m=>`<tr><td>${m.id}</td><td>${m.desc}</td><td class="n">${m.rho1.toFixed(2)}</td><td class="n">${m.rho2.toFixed(2)}</td><td class="n"><b>${m.rho.toFixed(2)}</b></td></tr>`).join('')+'</tbody>';
+
+  const chip=(id,cls)=>`<span class="chip ${cls}">${id}</span>`;
+  $('rounds').innerHTML=[
+    ['第一輪','探索 · 100 α',CLIPS.map(c=>chip(c.id,S.top3.includes(c.id)?'':'out')).join(''),`6 位小帳號分發者、12 帖。留下 ${S.top3.join('、')}。`],
+    ['第二輪','收斂 · 150 α',S.top3.map(c=>chip(c,c===S.winner?'win':'')).join(''),`加入 500 粉以上帳號，6 位分發者、12 帖。${clipName(S.winner)} 勝出。`],
+    ['第三輪','放大 · 250 α',chip(S.winner,'win'),'10 位分發者全量發布，產出最佳切片報告。']
+  ].map(([t,s,c,p])=>`<div class="round"><div class="t">${t}<span>${s}</span></div><div><div class="chips">${c}</div><p class="note" style="margin:6px 0 0">${p}</p></div></div>`).join('');
+  bars($('r2Eff'),S.top3.map(c=>({k:c+' '+CLIPS.find(x=>x.id===c).title.slice(0,5),v:S.at2.a[c],id:c})).sort((a,b)=>b.v-a.v),{winId:S.winner});
+  bars($('r3Eff'),S.r3.map(p=>({k:distName(p.d),v:p.flag?0:S.b3[p.d],t:p.flag?'異常':fmt(S.b3[p.d])})).sort((a,b)=>b.v-a.v));
+
+  const T=S.tot;
+  $('splitBar').innerHTML=[['子網主 18%',18,'#4d5f59'],['驗證者 41%',41,'#00463c'],['模型礦工 20.5%',20.5,'#2f7d6b'],['分發者 20.5%',20.5,'#5fb39d']].map(([l,w,c])=>`<div style="width:${w}%;background:${c}">${l}</div>`).join('');
+  const sumDist=DISTS.reduce((a,d)=>a+(S.pay[d.id]||0),0);
+  $('settleCards').innerHTML=[
+    [T+' α','三輪獎勵總額'],
+    [(S.pay[best.id]).toFixed(1)+' α',best.id+' 選片最準，拿走模型池 '+pc(S.pay[best.id]/(T*.205),0)],
+    [S.burned.toFixed(1)+' α',S.burned>.05?'不誠實驗證者被扣下的收益，退回獎勵池':'驗證者全部與共識一致，無扣減']
+  ].map(([b,p])=>`<div class="card"><div class="big">${b}</div><p>${p}</p></div>`).join('');
+  const rows=[...MINERS.map(m=>[m.id,'模型礦工',S.pay[m.id],`加權 ρ ${S.acc.find(x=>x.id===m.id).rho.toFixed(2)}`]),
+    ...DISTS.map(d=>[distName(d.id),'分發者',S.pay[d.id]||0,S.flaggedD.includes(d.id)?'<span class="bad">刷量被抓，相應輪次歸零</span>':`${d.pf} · ${d.tier} 粉`]),
+    ...S.agree.map(v=>[v.id,'驗證者',S.pay[v.id],v.f<.95?`<span class="bad">收益係數 ${v.f.toFixed(2)}</span>`:`質押 ${pc(v.stake,0)}`]),
+    ['子網主','子網主',S.pay.owner,'固定 18%']];
+  $('settleTable').innerHTML='<thead><tr><th>參與者</th><th>角色</th><th class="n">獲得（α）</th><th>依據</th></tr></thead><tbody>'+rows.map(([a,b,c,d])=>`<tr><td>${a}</td><td>${b}</td><td class="n">${c.toFixed(1)}</td><td>${d}</td></tr>`).join('')+'</tbody>';
+
+  const all=[...S.r1,...S.r2,...S.r3];
+  $('dataCards').innerHTML=[
+    [all.length,'條帖子級記錄：片段 × 分發者 × 平台 × 真實指標'],
+    [all.filter(p=>p.flag).length,'條標為異常，保留做反作弊訓練的負樣本'],
+    [18,'個片段偏好對：第一輪 6 選 2 共 15 對，第二輪 3 對'],
+    [4,'份模型預測與實際排序的對照，可直接當評測集']
+  ].map(([b,p])=>`<div class="card"><div class="big">${b}</div><p>${p}</p></div>`).join('');
+  const p0=S.r2.find(p=>p.c===S.winner&&!p.flag)||S.r2[0];
+  const loser=S.top3.find(c=>c!==S.winner);
+  const rec={source:{type:'業餘足球聯賽決賽',length_s:MATCH,brand_category:'運動服飾',lang:'zh'},
+    clip:{id:p0.c,start:mmss(CLIPS.find(c=>c.id===p0.c).t),duration_tier:CLIPS.find(c=>c.id===p0.c).dur,constraints_passed:4},
+    predictions:Object.fromEntries(MINERS.map(m=>[m.id,S.preds[m.id][CLIPS.findIndex(c=>c.id===p0.c)]])),
+    outcome:{platform:DISTS.find(d=>d.id===p0.d).pf,round:2,follower_tier:DISTS.find(d=>d.id===p0.d).tier,completion:+p0.cons.comp.toFixed(3),comment_rate:+p0.cons.com.toFixed(4),share_save_rate:+p0.cons.share.toFixed(4),relative_lift:+p0.L.toFixed(3),anomaly:p0.flag},
+    attribution:{clip_effect:+S.at2.a[p0.c].toFixed(3),distributor_effect:+S.at2.b[p0.d].toFixed(3)},
+    preference_pair:{winner:S.winner,loser,margin:+(S.at2.a[S.winner]-S.at2.a[loser]).toFixed(3)}};
+  $('sample').textContent=JSON.stringify(rec,null,2);
+
+  $('atkTable').innerHTML='<thead><tr><th>攻擊</th><th>防法</th><th>演示</th></tr></thead><tbody>'+ATTACKS.map(([a,d,x])=>`<tr><td><b>${a}</b></td><td>${d}</td><td>${x?`<span class="ok">${x}</span>`:''}</td></tr>`).join('')+'</tbody>';
+}
+
+$('reseed').addEventListener('click',()=>{seed=Math.floor(Math.random()*9e7)+1e7;render()});
+$('cheat').addEventListener('change',render);
+$('badval').addEventListener('change',render);
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('sample').textContent);b.textContent='已複製'}catch(e){b.textContent='無法複製，請手動選取'}setTimeout(()=>b.textContent='複製 JSON',1600)});
+const ro=new ResizeObserver(()=>S&&drawTL());ro.observe($('tl'));
+render();
+}
+</script>
+</body>
+</html>
