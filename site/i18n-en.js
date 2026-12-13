@@ -58,7 +58,7 @@ I18N.add({
   '礦工已派發': 'Dispatched',
   '#400 · 30 秒 · 模型分 100': '#400 · 30s · model score 100',
   '開頭句「Well, of course…」': 'Opens with “Well, of course…”',
-  '選片分 → 播放分 → 分帳': 'Selection score → View score → Payout',
+  '選片分 → 播放分 → 分帳': 'Pick → Views → Payout',
   '封面由發佈者製作，範圍由聚合礦工判斷': 'Covers by publishers, clip ranges by aggregator miners',
   'Lex Fridman Podcast #426 切片封面': 'Lex Fridman Podcast #426 clip cover',
   'Edward Gibson 在 Lex Fridman Podcast #426 錄音現場，32:34 的畫面': 'Edward Gibson on the set of Lex Fridman Podcast #426, frame at 32:34',
