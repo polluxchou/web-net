@@ -665,7 +665,7 @@ tbody tr.now td:first-child{box-shadow:inset 4px 0 var(--orange)}
   <div class="kpis" data-kpis></div>
   <div class="grid2">
     <div class="card">
-      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">銷毀規則待 pollux 確認</span></div>
+      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">銷毀規則暫定</span></div>
       <div class="split" aria-label="排放分潤 18/41/41">
         <div style="flex:18;background:var(--grey);color:var(--ink)">子網主 18%</div>
         <div style="flex:41;background:var(--blue);color:#fff">礦工 41%</div>
@@ -708,7 +708,7 @@ tbody tr.now td:first-child{box-shadow:inset 4px 0 var(--orange)}
     <p>錢從兩個來源進來，各自按固定比例一層層往下分。上面兩張圖是分配結構，下面的明細表把同一棵樹攤開成行；點任何帶底線的金額看推導。</p></div></div>
   <div class="fgrid">
     <div class="card" id="lgL1">
-      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">銷毀規則待 pollux 確認</span></div>
+      <div class="card-h"><h2>第一層：鏈上 alpha 排放</h2><span class="tag t-sim">銷毀規則暫定</span></div>
       <p class="sub">每輪排放 200 α，先按 18 / 41 / 41 分三份；礦工那份按權重（0.4 選片分 + 0.6 執行分）分給各礦工，再按帖子結算情況拆成銷毀、服務費、轉給發佈者。</p>
       <div id="lgF1"></div>
     </div>
@@ -874,7 +874,7 @@ const minerSteps=r=>[
   ['銷毀',`未結算的 ${r.n-r.k} 條對應份額`,al(r.burn)],
   ['礦工服務費',`實發 × ${FEE*100}%`,al(r.fee)],
   ['轉給發佈者','實發 − 服務費',al(r.toPub)]];
-const MNOTE='銷毀規則為暫定定義，待 pollux 確認：礦工分到的 alpha 平均攤到每條帖子，只有真實外部結算的帖子那一份發出，其餘燒掉。';
+const MNOTE='銷毀規則為暫定定義：礦工分到的 alpha 平均攤到每條帖子，只有真實外部結算的帖子那一份發出，其餘燒掉。';
 const aKey=r=>A('m-'+r.m.id,al(r.paid),`礦工 ${r.m.id} 實發 alpha`,minerSteps(r),MNOTE);
 const bKey=r=>A('mb-'+r.m.id,al(r.burn),`礦工 ${r.m.id} 銷毀 alpha`,minerSteps(r),MNOTE);
 const pubA=(r,x)=>A('pa-'+x.p.id,al(x.a),`${x.p.name} 分到的 alpha`,[
@@ -1028,7 +1028,7 @@ function ranking(rs){
 
 // ---------- 分成計算 ----------
 function ledger(rs){
-  const N=rs.net,tag=t=>t==='p'?'<span class="tag t-sim">待 pollux 確認</span>':t==='e'?'<span class="tag t-grey">暫定</span>':'';
+  const N=rs.net,tag=t=>t==='p'?'<span class="tag t-sim">暫定</span>':t==='e'?'<span class="tag t-grey">暫定</span>':'';
   const P=[['排放分潤','18 / 41 / 41',''],['礦工權重',`${W1} 選片 + ${W2} 執行，再正規化`,''],['礦工服務費',`${FEE*100}%`,'e'],['銷毀規則','未結算帖子的份額燒掉','p'],['CPM',`$${CPM}`,''],['播放門檻',nv(MIN_V),''],['單條上限',nv(CAP_V)+' 播放','e'],['過審率','約 70%',''],['外部市場抽成','10%',''],['獎勵池分帳','發佈者 75 / 驗證者 10 / 金庫 15',''],['金庫穩定期','降到 5–8%','']];
   $('params').innerHTML=P.map(([a,b,t])=>`<div><span>${a}</span><b>${b} ${tag(t)}</b></div>`).join('');
   const viral=ext(50000,true),base=splitG(7.60);
@@ -1078,7 +1078,7 @@ function ledger(rs){
   // 明細表：同一棵樹攤平
   const rows=(t,root,ly,d=0,last=[])=>{
     const tre=d?last.slice(0,-1).map(x=>x?'　':'│').join('')+(last[last.length-1]?'└':'├'):'';
-    const r=`<tr class="${t.kids?'mid':'end'}" style="--d:${d}"><td class="c-n"><span class="nm">${t.kind?`<i class="dot-k k-${t.kind}"></i>`:''}<b>${esc(t.label)}</b>${t.kids&&d?'<i>小計</i>':''}</span></td><td class="c-ly"><span class="ly ly${ly}">第${ly==1?'一':'二'}層</span></td><td class="c-r">${esc(t.rule)}${t.pending?' <span class="tag t-sim">待 pollux 確認</span>':''}</td><td class="n c-v">${t.amt}</td><td class="n c-p">${pc(share(t.v,root))}</td></tr>`;
+    const r=`<tr class="${t.kids?'mid':'end'}" style="--d:${d}"><td class="c-n"><span class="nm">${t.kind?`<i class="dot-k k-${t.kind}"></i>`:''}<b>${esc(t.label)}</b>${t.kids&&d?'<i>小計</i>':''}</span></td><td class="c-ly"><span class="ly ly${ly}">第${ly==1?'一':'二'}層</span></td><td class="c-r">${esc(t.rule)}${t.pending?' <span class="tag t-sim">暫定</span>':''}</td><td class="n c-v">${t.amt}</td><td class="n c-p">${pc(share(t.v,root))}</td></tr>`;
     return r+(t.kids||[]).map((c,i,a)=>rows(c,root,ly,d+1,[...last,i===a.length-1])).join('');
   };
   const chk=(root,tot,lbl)=>{const s=leaves(root).reduce((a,l)=>a+l.v,0);return `<tr class="chk"><td class="c-n" colspan="3"><b>核對合計</b>：所有終點加總</td><td class="n c-v">${root.u(s)} = ${lbl} ${root.u(tot)}</td><td class="n c-p">${pc(s/tot)}</td></tr>`;};
