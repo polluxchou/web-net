@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cutline 後台</title>
-<meta name="claude:search" content="Cutline 影片切片挑戰子網的營運後台：左側欄導航，切片分析頁可上傳影片並觀看模擬的上傳與分析進度，有影片選擇、模型分析時間軸、候選切片表和挑戰六個階段；礦工看板有選擇分發、72 小時效果追蹤、獎勵結算和礦工與模型排行。可切換聚合礦工或子網主營運身份，表格可篩選。像一個 SaaS 管理後台或礦池控制台。">
+<title>Viraloom 後台</title>
+<meta name="claude:search" content="Viraloom 影片切片挑戰子網的營運後台：左側欄導航，切片分析頁先上傳影片或選示例影片，看約 10 秒的上傳與分析進度後才顯示模型分析時間軸、候選切片表和挑戰六個階段；礦工看板有選擇分發、72 小時效果追蹤、獎勵結算和礦工與模型排行。可切換聚合礦工或子網主營運身份，表格可篩選。像一個 SaaS 管理後台或礦池控制台。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -202,6 +202,10 @@ tbody tr.me{background:var(--blue-field)}
 .params b{text-align:right}
 @media(max-width:600px){.why{top:auto;bottom:0;right:0;left:0;width:auto;max-height:72vh;border-radius:16px 16px 0 0}}
 [hidden]{display:none!important}
+.results{display:grid;gap:20px}
+.samples{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;flex-basis:100%}
+.samples .btn{min-height:44px;padding:0 18px;font-size:15px}
+.stage-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#fff;font-weight:800;font-size:18px;letter-spacing:-.02em;background:linear-gradient(135deg,#1A6CCB,#191919)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .drop{border:2px dashed var(--grey);border-radius:14px;padding:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;transition:border-color .18s ease,background-color .18s ease}
 .drop.over{border-color:var(--blue);background:var(--blue-field)}
@@ -245,7 +249,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 <body>
 <div class="shell" id="shell">
 <aside class="side" id="side" aria-label="後台導航">
-  <a class="brand" href="#analysis">Cutline<small>後台</small></a>
+  <a class="brand" href="#analysis">Viraloom<small>後台</small></a>
   <div class="who">
     <label for="who">目前身份</label>
     <select id="who"></select>
@@ -284,20 +288,20 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
 <section class="view" id="v-analysis" aria-labelledby="h-analysis">
   <div class="head">
     <div><h1 id="h-analysis">挑戰與候選切片</h1>
-    <p>子網主發佈的影片檔案包裡有兩段 10 分鐘訪談。這裡看模型怎麼讀整段影片、交出哪些候選範圍，以及這輪挑戰走到哪一步。</p></div>
+    <p>上傳一支影片，模型讀完整段後交出候選切片。也可以先用挑戰 #12 影片檔案包裡的兩段 10 分鐘訪談試跑，看模型怎麼切、這輪挑戰走到哪一步。</p></div>
   </div>
-  <div class="vids" id="vids" role="group" aria-label="選擇影片"></div>
   <div class="card" id="upCard">
-    <div class="card-h"><h2>上傳影片分析</h2><span class="tag t-sim">分析結果為模擬</span></div>
+    <div class="card-h"><h2>上傳影片分析</h2><span class="tag t-sim">上傳影片的結果為模擬</span><span class="tag t-real">示例影片的結果為真實</span></div>
     <div class="drop" id="upDrop">
       <p><b>把影片拖到這裡</b>，或</p>
       <input type="file" id="upFile" class="sr" accept="video/*">
       <label class="btn" for="upFile">選擇影片檔</label>
-      <p class="note">展示版：影片只在你的瀏覽器裡讀取，不會傳到任何伺服器。分析約 10 秒，切點和特徵是模擬產生的，不是真的辨識結果；重新整理後不保留。</p>
+      <div class="samples" id="samples"><span class="sub">或用示例影片試跑：</span><button type="button" class="btn ghost" data-sample="musk">#400 · Elon Musk</button><button type="button" class="btn ghost" data-sample="gibson">#426 · Edward Gibson</button></div>
+      <p class="note">展示版：影片只在你的瀏覽器裡讀取，不會傳到任何伺服器。分析約 10 秒；上傳影片的切點和特徵是模擬產生的，不是真的辨識結果，重新整理後不保留。示例影片的切點和特徵來自真實分析。</p>
     </div>
     <div id="upRun" hidden>
       <div class="up-grid">
-        <div class="stage" id="upStage"><video id="upVid" muted playsinline preload="metadata"></video><span class="scan" id="upScan"></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="stage" id="upStage"><video id="upVid" muted playsinline preload="metadata"></video><span class="stage-t" id="upStageT" hidden></span><span class="scan" id="upScan"></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
         <div>
           <p class="up-name" id="upName"></p>
           <div class="prog" role="progressbar" aria-label="分析進度" aria-valuemin="0" aria-valuemax="100" id="upProg"><i id="upBar"></i></div>
@@ -309,6 +313,8 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
       <p class="log" id="upLog" aria-live="polite"></p>
     </div>
   </div>
+  <div class="results" id="results" hidden>
+  <div class="vids" id="vids" role="group" aria-label="已分析的影片"></div>
   <div class="card" id="upPlayer" hidden>
     <div class="card-h"><h2 id="upPlayT">影片預覽</h2><span class="tag t-grey">點候選切片，跳到那一段播放</span></div>
     <video id="upPlay" controls playsinline preload="metadata"></video>
@@ -335,6 +341,7 @@ input[type=file]:focus-visible+label,.drop:focus-within .btn{outline:3px solid v
     <div class="card" id="detail"></div>
   </div>
   <p class="note">模型分是子網主提供的預設切法基準線：來賓占比、語速、音量起伏、音高變化、開頭 3 秒密度加權，再加「有沒有提問」。礦工的切法要勝過它。</p>
+  </div>
 </section>
 
 <!-- 選擇分發 -->
@@ -599,7 +606,7 @@ const pubU=(r,x)=>A('pu-'+x.p.id,us(x.u),`${x.p.name} 分到的外部收入`,[
 const postG=p=>A('g-'+p.key,p.e.gross?us(p.e.gross):'$0',`${p.c.id}（${vshort(p.vid)}）· ${p.p.name} 的外部收入`,extSteps(p.e,p.views,p.bot));
 
 // ---------- 狀態 ----------
-const S={who:store.get('who','A'),view:'analysis',vid:'musk',step:NOW,selC:null,tier:'all',sort:'s',q:'',dMiner:'all',dVid:'all',dPub:'all',tMiner:'all',tStat:'all',tSort:'exec'};
+const S={done:new Set(),who:store.get('who','A'),view:'analysis',vid:'musk',step:NOW,selC:null,tier:'all',sort:'s',q:'',dMiner:'all',dVid:'all',dPub:'all',tMiner:'all',tStat:'all',tSort:'exec'};
 if(!['A','B','C','ops'].includes(S.who))S.who='A';
 const isOps=()=>S.who==='ops';
 const scopeMiners=f=>isOps()?(f==='all'?MINERS:MINERS.filter(m=>m.id===f)):MINERS.filter(m=>m.id===S.who);
@@ -613,7 +620,7 @@ function drawWho(){$('who').value=S.who;
 }
 
 // ---------- 切片分析 ----------
-function drawVids(){$('vids').innerHTML=V.map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(vname(v))}</b><span>30:00–40:00 · ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-real">真實逐字稿與音訊</span></span></button>`).join('')+UP.map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(v.title)}</b><span>${tc(0,0)}–${tc(v.duration,0)} · 約 ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-sim">自行上傳 · 模擬分析</span></span></button>`).join('');
+function drawVids(){$('vids').innerHTML=V.filter(v=>S.done.has(v.id)).map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(vname(v))}</b><span>30:00–40:00 · ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-real">真實逐字稿與音訊</span></span></button>`).join('')+UP.map(v=>`<button class="vid" data-v="${v.id}" aria-pressed="${v.id===S.vid}"><b>${esc(v.title)}</b><span>${tc(0,0)}–${tc(v.duration,0)} · 約 ${v.words.toLocaleString()} 字 · ${v.candidates.length} 個候選</span><span><span class="tag t-sim">自行上傳 · 模擬分析</span></span></button>`).join('');
   const u=!!cur().up;$('stepsCard').hidden=u;$('upPlayer').hidden=!u;
   if(u){const v=cur();if($('upPlay').dataset.v!==v.id){$('upPlay').src=v.url;$('upPlay').dataset.v=v.id;}$('upPlayT').textContent=v.title;}
   $('tlTags').innerHTML=u?'<span class="tag t-sim">說話人、音量、切點：全部模擬</span>':'<span class="tag t-real">說話人、音量、切點：真實</span> <span class="tag t-sim">熱度、礦工選片：模擬</span>';
@@ -795,12 +802,23 @@ let upJob=null;
 function startUpload(file){
   if(!file)return;
   if(!/^video\//.test(file.type)&&!/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(file.name)){$('upLog').textContent='';showErr('這不是影片檔，請選 mp4、mov、webm 等格式。');return;}
-  cancelUpload();
   const url=URL.createObjectURL(file),vid=$('upVid');let dur=0;
+  runJob({name:file.name,size:file.size,url,first:'上傳影片',log0:'正在把影片傳到分析節點（模擬，實際沒有離開你的瀏覽器）',words:()=>Math.round((dur||600)/60*155),
+    finish:()=>{const v=genAnalysis(file,dur,url);UP.push(v);return v.id;}});
   vid.src=url;vid.onloadedmetadata=()=>{dur=vid.duration;try{vid.currentTime=Math.min(5,dur/3);}catch(e){}};
+}
+function startSample(id){
+  const v=V.find(v=>v.id===id);if(!v)return;
+  runJob({name:`${vname(v)}（挑戰 #12 示例）`,size:Math.round(v.duration*0.3*1048576),url:null,first:'讀取檔案包',log0:'從挑戰 #12 的影片檔案包讀取 30:00–40:00 片段',words:()=>v.words,
+    finish:()=>{S.done.add(id);return id;}});
+}
+function runJob(job){
+  cancelUpload();
+  const vid=$('upVid');
+  $('upStageT').hidden=!!job.url;$('upStageT').textContent=job.url?'':job.name;
+  if(!job.url)vid.removeAttribute('src');
   $('upDrop').hidden=true;$('upRun').hidden=false;$('upStage').classList.add('running');
-  $('upName').textContent=file.name;
-  const words=()=>Math.round((dur||600)/60*155);
+  $('upName').textContent=job.name;
   const t0=performance.now();let last=-1;
   const tick=now=>{
     const el=(now-t0)/1000,f=Math.min(1,el/UPTOTAL);let acc=0,cur=UPSTEPS.length-1;
@@ -808,31 +826,32 @@ function startUpload(file){
     const sf=Math.min(1,(el-acc)/UPSTEPS[cur][1]);
     $('upBar').style.width=(f*100).toFixed(1)+'%';$('upProg').setAttribute('aria-valuenow',Math.round(f*100));
     $('upScan').style.left=`calc(${((el*0.45)%1*100).toFixed(1)}% - 1px)`;
-    const upB=cur===0?file.size*sf:file.size;
-    $('upPct').textContent=`${Math.round(f*100)}% · 已上傳 ${mb(upB)} / ${mb(file.size)} · 剩約 ${Math.max(0,Math.ceil(UPTOTAL-el))} 秒`;
+    const upB=cur===0?job.size*sf:job.size;
+    $('upPct').textContent=`${Math.round(f*100)}% · ${job.url?'已上傳':'已讀取'} ${mb(upB)} / ${mb(job.size)} · 剩約 ${Math.max(0,Math.ceil(UPTOTAL-el))} 秒`;
     $('upSteps').innerHTML=UPSTEPS.map((x,i)=>{const st=f>=1||i<cur?'ok':i===cur?'on':'';
-      const d=i===0?(st==='ok'?mb(file.size):st==='on'?mb(upB):''):i===2?(st==='ok'?`${words().toLocaleString()} 字`:st==='on'?`${Math.round(words()*sf).toLocaleString()} 字`:''):st==='ok'?'完成':'';
-      return `<li class="${st}"><span>${x[0]}</span><small>${d}</small></li>`;}).join('');
-    if(cur!==last){last=cur;$('upLog').textContent=['正在把影片傳到分析節點（模擬，實際沒有離開你的瀏覽器）','抽出單聲道 16 kHz 音訊','轉錄逐字稿，按句切分','辨識來賓與主持人兩個說話人','逐秒計算音量、音高變化、語速','用預設切法基準線為 15、30、60 秒候選打分'][cur];}
+      const d=i===0?(st==='ok'?mb(job.size):st==='on'?mb(upB):''):i===2?(st==='ok'?`${job.words().toLocaleString()} 字`:st==='on'?`${Math.round(job.words()*sf).toLocaleString()} 字`:''):st==='ok'?'完成':'';
+      return `<li class="${st}"><span>${i===0?job.first:x[0]}</span><small>${d}</small></li>`;}).join('');
+    if(cur!==last){last=cur;$('upLog').textContent=[job.log0,'抽出單聲道 16 kHz 音訊','轉錄逐字稿，按句切分','辨識來賓與主持人兩個說話人','逐秒計算音量、音高變化、語速','用預設切法基準線為 15、30、60 秒候選打分'][cur];}
     if(f<1)upJob.raf=requestAnimationFrame(tick);
-    else finishUpload(file,url,()=>dur);
+    else finishJob(job);
   };
-  upJob={raf:requestAnimationFrame(tick),url};
+  upJob={raf:requestAnimationFrame(tick),url:job.url};
 }
-function finishUpload(file,url,dur){
+function finishJob(job){
   upJob=null;$('upStage').classList.remove('running');
-  const v=genAnalysis(file,dur(),url);UP.push(v);
+  const id=job.finish();
   $('upVid').removeAttribute('src');$('upVid').load();
   $('upRun').hidden=true;$('upDrop').hidden=false;$('upFile').value='';
   $('upLog').textContent='';
-  S.vid=v.id;S.selC=null;S.tier='all';S.q='';$('candQ').value='';
+  S.vid=id;S.step=NOW;S.selC=null;S.tier='all';S.q='';$('candQ').value='';
   render();
-  $('upPlayer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  $('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
-function cancelUpload(){if(!upJob)return;cancelAnimationFrame(upJob.raf);URL.revokeObjectURL(upJob.url);upJob=null;
+function cancelUpload(){if(!upJob)return;cancelAnimationFrame(upJob.raf);if(upJob.url)URL.revokeObjectURL(upJob.url);upJob=null;
   $('upStage').classList.remove('running');$('upVid').removeAttribute('src');$('upRun').hidden=true;$('upDrop').hidden=false;$('upFile').value='';}
 function showErr(m){const n=$('upDrop').querySelector('.note');n.textContent=m;n.style.color='var(--orange-ink)';}
 $('upFile').addEventListener('change',e=>startUpload(e.target.files[0]));
+$('samples').addEventListener('click',e=>{const b=e.target.closest('[data-sample]');if(b)startSample(b.dataset.sample);});
 $('upCancel').addEventListener('click',()=>{cancelUpload();$('upLog').textContent='已取消';});
 const dz=$('upDrop');
 ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over');}));
@@ -848,7 +867,7 @@ function render(){
   document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
   $('crumb').innerHTML=`${VIEWS[v][0]} / <b>${VIEWS[v][1]}</b>`;
   $('stagePill').textContent=`階段：${STEPS[NOW][0]}`;
-  if(v==='analysis'){drawVids();drawSteps();drawTL();drawCands();return;}
+  if(v==='analysis'){const has=S.done.size+UP.length>0;$('results').hidden=!has;if(!has)return;drawVids();drawSteps();drawTL();drawCands();return;}
   const rs=all();kpis(rs);
   ({dispatch,tracking,rewards,ranking,ledger})[v](rs);
 }
@@ -873,7 +892,7 @@ $('tStat').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(
 $('dTbl').addEventListener('change',e=>{if(e.target.dataset.k){assign[e.target.dataset.k]=e.target.value;render();}});
 $('cheat').addEventListener('change',e=>{cheat=e.target.checked;closeWhy();render();});
 addEventListener('hashchange',route);
-const tlObs=new ResizeObserver(()=>{if(S.view==='analysis')drawTL();});tlObs.observe($('tl'));
+const tlObs=new ResizeObserver(()=>{if(S.view==='analysis'&&!$('results').hidden)drawTL();});tlObs.observe($('tl'));
 route();
 }
 </script>
