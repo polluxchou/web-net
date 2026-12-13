@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>加入發佈者｜Viraloom</title>
-<meta name="description" content="Viraloom 加入發佈者流程原型：註冊、綁定帳號、內容識別、推薦任務、選擇聚合礦工。">
+<meta name="description" content="加入 Viraloom 成為發佈者：註冊、綁定帳號、內容識別、選擇參與方式。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -185,7 +185,7 @@ details.more summary { cursor: pointer; font-size: 14px; color: var(--muted); fo
   <button type="button" class="btn btn--blue" id="open">開始加入</button>
 </main>
 
-<p class="foot">原型頁面：識別結果、任務與礦工為示例資料，不連接任何平台，不收集或送出資料。「好好開店」帳號僅用於流程示範，並非 Viraloom 的合作方或使用者。計酬依執行分，不保證收益或曝光。</p>
+<p class="foot">本頁不連接任何平台，不收集或送出資料。「好好開店」帳號僅用於流程展示，並非 Viraloom 的合作方或使用者。計酬依執行分，不保證收益或曝光。</p>
 
 <dialog class="join" id="join" aria-labelledby="j-title">
   <div class="j-head"><div class="j-dots" id="dots" aria-hidden="true"></div><button type="button" class="j-x" id="close" aria-label="關閉">×</button></div>
@@ -197,14 +197,14 @@ details.more summary { cursor: pointer; font-size: 14px; color: var(--muted); fo
 (() => {
 'use strict';
 
-/* ---------- 資料（示例） ---------- */
+/* ---------- 資料 ---------- */
 const PLAT = { douyin: '抖音', xhs: '小紅書' };
 
 /* 推薦任務不在註冊流程裡選，加入後放到後台 */
 const MODES = {
-  flex:   { name: '靈活參與', desc: '不加入工會，按識別結果接片，隨時可改。' },
-  studio: { name: '個人工作室', desc: '以工作室身份接片，可綁多個帳號、多人協作。' },
-  guild:  { name: '參加工會', desc: '加入一個工會，由工會派片和帶教。' }
+  flex:   { name: '靈活參與', desc: '不加入工會，由平台按識別結果派片，隨時可改。' },
+  studio: { name: '個人工作室', desc: '以工作室身份接片，由平台派片，可綁多個帳號。' },
+  guild:  { name: '參加工會', desc: '工會即聚合礦工，由工會判斷切片範圍、派片和帶教。' }
 };
 
 const GUILDS = {
@@ -275,7 +275,7 @@ function vRegister() {
   return [`<h2 id="j-title">建立發佈者身份</h2>
     <p class="j-sub">不上鏈、不用錢包，分數以匿名 ID 公佈。</p>
     <label class="field gap">怎麼稱呼你<input class="input" id="nick" autocomplete="off" value="${S.nick}" placeholder="暱稱即可"></label>
-    <label class="check gap"><input type="checkbox" id="agree" ${S.agreed ? 'checked' : ''}> 我了解片段範圍由礦工判斷，我負責標題、封面和發佈；依執行分計酬，不保證金額或曝光。</label>`,
+    <label class="check gap"><input type="checkbox" id="agree" ${S.agreed ? 'checked' : ''}> 我了解片段由工會或平台派發，我負責標題、封面和發佈；依執行分計酬，不保證金額或曝光。</label>`,
     nav(false, '下一步', S.agreed)];
 }
 
@@ -299,7 +299,7 @@ function vBind() {
       <input class="input" id="q" type="search" autocomplete="off" placeholder="搜尋${PLAT[S.plat]}帳號名稱" value="${S.q.replace(/"/g, '&quot;')}" aria-label="搜尋帳號"></div>
     <div class="results" id="results">${results()}</div>
     ${picked ? `<div class="auth fade"><b>授權後 Viraloom 會讀取</b><ul><li>公開作品、標題、標籤與時長</li><li>公開互動數</li><li class="no">不會發文、讀私訊或改資料</li></ul>
-      ${A().brand ? '<p class="small" style="margin-top:6px">此帳號僅作流程示範，並非 Viraloom 的合作方或使用者。</p>' : ''}</div>` : ''}`,
+      ${A().brand ? '<p class="small" style="margin-top:6px">此帳號僅作流程展示，並非 Viraloom 的合作方或使用者。</p>' : ''}</div>` : ''}`,
     nav(true, picked ? '授權並識別' : '下一步', picked)];
 }
 
@@ -356,7 +356,7 @@ function vDone() {
   return [`<div class="done"><div class="done-mark" aria-hidden="true">✓</div><h2 id="j-title">已加入 Viraloom</h2><p class="j-sub">推薦任務已放到後台，有片段可接時會通知你。</p></div>
     <dl class="sum"><dt>帳號</dt><dd>${S.name} · ${PLAT[S.plat]}</dd><dt>識別</dt><dd>${A().badge}</dd>
     <dt>參與方式</dt><dd>${modeText()}</dd><dt>推薦任務</dt><dd>${taskCount(A())} 個，在後台查看</dd></dl>
-    <p class="small gap" style="text-align:center">原型頁面，沒有資料被送出。</p>`,
+    <p class="small gap" style="text-align:center">沒有資料被送出。</p>`,
     `<button type="button" class="btn btn--ghost" data-act="restart">重新開始</button><a class="btn btn--blue" href="../admin/index.html?who=${A().brand ? 'pub-haohao' : 'pub-newbie'}#pub-tasks">前往後台看推薦任務</a>`];
 }
 
@@ -412,7 +412,7 @@ foot.addEventListener('click', e => {
   else if (act === 'restart') { Object.assign(S, { step: 0, agreed: false, q: '', acct: null, scanned: false }); render(); }
 });
 
-/* 開頁直接打開彈窗（模擬從首頁按鈕進來）；?step=&q=&p= 方便審閱時直達 */
+/* 開頁直接打開彈窗（等同從首頁按鈕進來）；?step=&q=&p= 方便審閱時直達 */
 const qs = new URLSearchParams(location.search);
 if (qs.get('q')) {
   S.plat = qs.get('p') === 'xhs' ? 'xhs' : 'douyin'; S.q = qs.get('q'); S.agreed = true; S.nick = S.q;
