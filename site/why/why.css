@@ -28,7 +28,7 @@ a { color: inherit; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px var(--margin); }
 .wordmark { font-weight: 800; font-size: 1.375rem; letter-spacing: -0.04em; text-decoration: none; }
 .steps { display: flex; gap: 6px; font-size: 14px; font-weight: 600; }
-.steps a { text-decoration: none; padding: 6px 12px; border-radius: 999px; color: var(--muted); }
+.steps a { white-space: nowrap; text-decoration: none; padding: 6px 12px; border-radius: 999px; color: var(--muted); }
 .steps a:hover { color: var(--ink); background: #fff; }
 .steps a[aria-current="page"] { background: var(--ink); color: #fff; }
 
@@ -140,6 +140,7 @@ td:first-child { font-weight: 800; white-space: nowrap; }
   .pager .next { grid-column: auto; }
   .steps a { padding: 6px 9px; }
   .top { flex-wrap: wrap; }
+  .top .steps { order: 3; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }

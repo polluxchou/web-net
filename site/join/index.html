@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>加入發佈者｜Viraloom</title>
 <meta name="description" content="加入 Viraloom 成為發佈者：註冊、綁定帳號、內容識別、選擇參與方式。">
+<script src="../i18n.js"></script>
+<script src="../i18n-en.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -43,7 +45,7 @@ button, input { font: inherit; color: inherit; }
 .hero h1 { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
 .hero p { color: var(--muted); margin: 14px auto 28px; max-width: 30em; font-size: 18px; }
 /* 為什麼切片重要：三頁入口 */
-.why { max-width: 720px; margin: 56px auto 0; padding: 0 20px; }
+section.why { max-width: 720px; margin: 56px auto 0; padding: 0 20px; }
 .why h2 { font-size: 15px; font-weight: 800; color: var(--muted); text-align: center; margin-bottom: 12px; }
 .why-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .why-list a { display: grid; gap: 4px; height: 100%; background: var(--card); border-radius: 18px; padding: 16px 18px; text-decoration: none; transition: transform 160ms var(--ease-out), box-shadow 160ms ease; }
@@ -187,7 +189,7 @@ details.more summary { cursor: pointer; font-size: 14px; color: var(--muted); fo
 </head>
 <body>
 
-<header class="top"><a class="wordmark" href="../index.html">Viraloom</a></header>
+<header class="top"><a class="wordmark" href="../index.html">Viraloom</a><span data-lang-switch></span></header>
 
 <main class="hero">
   <h1>加入發佈者</h1>
@@ -285,7 +287,7 @@ function choose(key, name) {
   S.acct = key; S.name = name; S.scanned = false;
   const a = A();
   S.mode = a.mode; S.guild = a.guild;
-  S.studio = a.brand ? a.handle + '工作室' : '';
+  S.studio = a.brand ? I18N.t('{h}工作室', { h: I18N.t(a.handle) }) : '';
 }
 const taskCount = a => Object.values(a.fit).filter(s => s === null || s >= 45).length;
 
